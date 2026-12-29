@@ -1,38 +1,20 @@
 /**
- * Loads the bundled catalog and photos into AWS once, then publishes it.
+ * Loads the bundled catalog into AWS once (the site brings the photos), then publishes it.
  * Safe to run again: products and brands that already exist are left alone.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import type { CatalogFile } from '../../src/types/product.ts';
 import { ConflictError, handle, STAFF_GROUP } from '../src/api.ts';
 import { createDynamoStore, createS3Files } from '../src/aws.ts';
 import { fromPublishedCatalog, MAX_BATCH } from '../src/catalog.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
-const outputs = JSON.parse(readFileSync(join(ROOT, 'backend/outputs.json'), 'utf8')).BudaBelleza;
+const outputs = JSON.parse(
+  readFileSync(join(ROOT, 'backend/outputs.json'), 'utf8'),
+).BudaBellezaSite;
 const catalog: CatalogFile = JSON.parse(readFileSync(join(ROOT, 'src/data/catalog.json'), 'utf8'));
 const store = createDynamoStore(outputs.TableName);
-
-const photos = readdirSync(join(ROOT, 'public/products')).filter((name) => name.endsWith('.webp'));
-const s3 = new S3Client({});
-for (let index = 0; index < photos.length; index += 20) {
-  await Promise.all(
-    photos.slice(index, index + 20).map((name) =>
-      s3.send(
-        new PutObjectCommand({
-          Bucket: outputs.MediaBucket,
-          Key: `products/${name}`,
-          Body: readFileSync(join(ROOT, 'public/products', name)),
-          ContentType: 'image/webp',
-          CacheControl: 'public, max-age=31536000, immutable',
-        }),
-      ),
-    ),
-  );
-}
-console.log(`${photos.length} fotos subidas`);
 
 for (const brand of catalog.brands) {
   await store.addBrand(brand).catch((error: unknown) => {
@@ -53,7 +35,7 @@ if (existing.size === 0) {
   const result = await handle(
     { method: 'POST', path: '/api/publish', user },
     store,
-    createS3Files(outputs.MediaBucket),
+    createS3Files(outputs.BucketName),
   );
   if (result.status !== 200) throw new Error(JSON.stringify(result.body));
   console.log('Catálogo publicado');

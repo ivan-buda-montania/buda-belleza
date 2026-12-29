@@ -14,11 +14,8 @@ writeFileSync(join(siteDirectory, 'index.html'), '<!doctype html>');
 const template = Template.fromStack(
   new BudaBellezaStack(new App(), 'Test', {
     env: { account: '111111111111', region: 'us-east-1' },
-    admin: {
-      budgetUsd: 20,
-      alertEmail: 'alertas@example.com',
-      allowedOrigins: ['https://example.com'],
-    },
+    budgetUsd: 20,
+    alertEmail: 'alertas@example.com',
     siteDirectory,
   }),
 );
@@ -65,9 +62,13 @@ test('files are private, and data has backups and survives stack removal', () =>
   });
 });
 
-test('spending alerts reach the owner', () => {
+test('spending alerts reach the owner and count only this project', () => {
   template.hasResourceProperties('AWS::Budgets::Budget', {
-    Budget: { BudgetLimit: { Amount: 20, Unit: 'USD' }, TimeUnit: 'MONTHLY' },
+    Budget: {
+      BudgetLimit: { Amount: 20, Unit: 'USD' },
+      TimeUnit: 'MONTHLY',
+      CostFilters: { TagKeyValue: ['user:Project$buda-belleza'] },
+    },
     NotificationsWithSubscribers: Match.arrayWith([
       Match.objectLike({
         Subscribers: [{ Address: 'alertas@example.com', SubscriptionType: 'EMAIL' }],
@@ -83,20 +84,33 @@ test('group claims are read as API Gateway sends them', () => {
   assert.deepEqual(parseGroups(undefined), []);
 });
 
-test('the site can be installed alone', () => {
-  const alone = Template.fromStack(
-    new BudaBellezaStack(new App(), 'Alone', {
-      env: { account: '111111111111', region: 'us-east-1' },
-      siteDirectory,
-    }),
-  );
-  alone.resourceCountIs('AWS::CloudFront::Distribution', 1);
-  for (const type of ['DynamoDB::GlobalTable', 'Cognito::UserPool', 'ApiGatewayV2::Api']) {
-    alone.resourceCountIs(`AWS::${type}`, 0);
+test('the live store is updated, never replaced', () => {
+  // Ids of the resources already serving buda.beauty.
+  for (const [type, id] of [
+    ['S3::Bucket', 'SiteBucket397A1860'],
+    ['CloudFront::Distribution', 'SiteDistribution3FF9535D'],
+    ['CertificateManager::Certificate', 'Certificate4E7ABB08'],
+  ]) {
+    assert.deepEqual(Object.keys(template.findResources(`AWS::${type}`)), [id]);
   }
-  // Adding the panel later must update the same distribution and bucket, not replace them.
-  const ids = (from: Template, type: string) => Object.keys(from.findResources(type));
-  const type = 'AWS::CloudFront::Distribution';
-  assert.deepEqual(ids(alone, type), ids(template, type));
-  assert.ok(ids(template, 'AWS::S3::Bucket').includes(ids(alone, 'AWS::S3::Bucket')[0]));
+});
+
+test("the API's errors reach the panel", () => {
+  template.hasResourceProperties('AWS::CloudFront::Distribution', {
+    DistributionConfig: { CustomErrorResponses: Match.absent() },
+  });
+});
+
+test('pages use the app shell and www goes to the main address', () => {
+  const [resource] = Object.values(template.findResources('AWS::CloudFront::Function'));
+  const handler = new Function(`${resource.Properties.FunctionCode}; return handler;`)();
+  const visit = (host: string, uri: string, querystring = {}) =>
+    handler({ request: { uri, querystring, headers: { host: { value: host } } } });
+
+  assert.equal(visit('buda.beauty', '/catalogo').uri, '/index.html');
+  assert.equal(visit('buda.beauty', '/').uri, '/index.html');
+  assert.equal(visit('buda.beauty', '/assets/app.js').uri, '/assets/app.js');
+  const redirect = visit('www.buda.beauty', '/catalogo', { marca: { value: 'x' } });
+  assert.equal(redirect.statusCode, 301);
+  assert.equal(redirect.headers.location.value, 'https://buda.beauty/catalogo?marca=x');
 });
