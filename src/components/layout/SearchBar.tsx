@@ -1,20 +1,18 @@
-import { CornerDownLeft, Search } from 'lucide-react';
+import { CornerDownLeft, Search, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { categoryIconMap } from '../icons/categoryIconMap';
 import { getBrandById } from '../../data/brands';
-import { categories } from '../../data/categories';
 import { products } from '../../data/products';
 import { cn } from '../../lib/cn';
-import { normalizeText, productMatches } from '../../lib/text';
-import { formatReferences } from '../../lib/format';
+import { findCategories, searchCatalog, sortByRelevance } from '../../lib/catalog-search';
+import { formatProductCount } from '../../lib/format';
 import type { Category } from '../../types/category';
 import type { Product } from '../../types/product';
+import { ProductThumb } from '../product/ProductThumb';
 
 interface SearchBarProps {
-  onSubmit?: (q: string) => void;
   className?: string;
-  autoFocus?: boolean;
 }
 
 type Suggestion =
@@ -23,27 +21,35 @@ type Suggestion =
 
 const MAX_SUGGESTIONS = 6;
 
-export function SearchBar({ onSubmit, className, autoFocus = false }: SearchBarProps) {
+export function SearchBar({ className }: SearchBarProps) {
   const navigate = useNavigate();
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { pathname } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // On the catalog this is *the* search field, so it always mirrors the active query.
+  const activeQuery = pathname === '/catalogo' ? (searchParams.get('q') ?? '') : '';
+  const [query, setQuery] = useState(activeQuery);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
 
-  // Same normalisation as the catalog, so both surfaces resolve a query identically.
-  const term = normalizeText(query.trim());
+  useEffect(() => setQuery(activeQuery), [activeQuery, pathname]);
+
+  const term = query.trim();
 
   const suggestions = useMemo<Suggestion[]>(() => {
     if (term.length < 2) return [];
 
-    const categoryHits = categories
-      .filter((category) => normalizeText(category.name).includes(term))
+    const { scores } = searchCatalog(term);
+    const categoryHits = findCategories(term)
       .slice(0, 2)
       .map((category): Suggestion => ({ kind: 'category', key: `cat-${category.slug}`, category }));
 
-    const productHits = products
-      .filter((product) => productMatches(product, term))
+    const productHits = sortByRelevance(
+      products.filter((product) => scores.has(product.id)),
+      term,
+    )
       .slice(0, MAX_SUGGESTIONS - categoryHits.length)
       .map((product): Suggestion => ({
         kind: 'product',
@@ -74,18 +80,39 @@ export function SearchBar({ onSubmit, className, autoFocus = false }: SearchBarP
 
   const goToSearch = (value: string) => {
     setOpen(false);
-    onSubmit?.(value);
+    setActiveIndex(-1);
+    setQuery(value);
+    // Dismisses the phone keyboard, which would otherwise cover the results.
+    inputRef.current?.blur();
     navigate(`/catalogo?q=${encodeURIComponent(value)}`);
+    // Searching again from the catalog keeps the pathname, so ScrollToTop won't fire.
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const clearSearch = () => {
+    setQuery('');
+    setActiveIndex(-1);
+    inputRef.current?.focus();
+    if (!activeQuery) return;
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('q');
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const selectSuggestion = (suggestion: Suggestion) => {
-    setOpen(false);
-    onSubmit?.(query.trim());
-    if (suggestion.kind === 'category') {
-      navigate(`/categoria/${suggestion.category.slug}`);
+    if (suggestion.kind === 'product') {
+      goToSearch(suggestion.product.name);
       return;
     }
-    navigate(`/categoria/${suggestion.product.categorySlug}`);
+    setOpen(false);
+    setQuery('');
+    inputRef.current?.blur();
+    navigate(`/categoria/${suggestion.category.slug}`);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -94,8 +121,7 @@ export function SearchBar({ onSubmit, className, autoFocus = false }: SearchBarP
         setOpen(false);
         setActiveIndex(-1);
       } else {
-        setQuery('');
-        setActiveIndex(-1);
+        clearSearch();
       }
       return;
     }
@@ -133,17 +159,18 @@ export function SearchBar({ onSubmit, className, autoFocus = false }: SearchBarP
           if (value.length === 0) return;
           goToSearch(value);
         }}
-        className="group/search bg-ink-100/70 ring-ink-900/[0.07] focus-within:ring-brand-300 focus-within:bg-surface flex h-11 items-center gap-2.5 rounded-full px-4 ring-1 transition-[background-color,box-shadow] duration-250 ease-[var(--ease-out-quint)] focus-within:shadow-[0_0_0_4px_rgb(240_159_198/0.25)]"
+        className="group/search bg-ink-100/70 ring-ink-900/[0.07] focus-within:ring-brand-300 focus-within:bg-surface flex h-11 items-center gap-2.5 rounded-full pr-1 pl-4 ring-1 transition-[background-color,box-shadow] duration-250 ease-[var(--ease-out-quint)] focus-within:shadow-[0_0_0_4px_rgb(240_159_198/0.25)]"
       >
         <Search
           className="text-ink-400 group-focus-within/search:text-brand-600 h-4 w-4 shrink-0 transition-colors"
           aria-hidden="true"
         />
         <input
+          ref={inputRef}
           type="search"
+          enterKeyHint="search"
           role="combobox"
           value={query}
-          autoFocus={autoFocus}
           onChange={(event) => {
             setQuery(event.target.value);
             setActiveIndex(-1);
@@ -155,10 +182,20 @@ export function SearchBar({ onSubmit, className, autoFocus = false }: SearchBarP
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined}
-          aria-label="Buscar productos, marcas o SKU"
-          placeholder="Busca por producto, marca o SKU"
-          className="text-ink-900 placeholder:text-ink-400 h-full w-full min-w-0 bg-transparent text-sm outline-none [&::-webkit-search-cancel-button]:hidden"
+          aria-label="Buscar productos, marcas, tonos o claves"
+          placeholder="Busca producto, marca o tono"
+          className="text-ink-900 placeholder:text-ink-400 h-full w-full min-w-0 bg-transparent text-base outline-none sm:text-sm [&::-webkit-search-cancel-button]:hidden"
         />
+        {query.length > 0 && (
+          <button
+            type="button"
+            onClick={clearSearch}
+            aria-label="Borrar la búsqueda"
+            className="text-ink-500 hover:text-ink-900 grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
       </form>
 
       {isOpen && (
@@ -193,7 +230,7 @@ export function SearchBar({ onSubmit, className, autoFocus = false }: SearchBarP
                         {suggestion.category.name}
                       </span>
                       <span className="text-ink-500 block text-xs">
-                        Categoría · {formatReferences(suggestion.category.productCount)}
+                        Categoría · {formatProductCount(suggestion.category.productCount)}
                       </span>
                     </span>
                   </li>
@@ -211,17 +248,10 @@ export function SearchBar({ onSubmit, className, autoFocus = false }: SearchBarP
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => selectSuggestion(suggestion)}
                 >
-                  {suggestion.product.image ? (
-                    <img
-                      src={suggestion.product.image}
-                      alt=""
-                      className="ring-ink-900/[0.06] h-11 w-11 shrink-0 rounded-xl bg-white object-contain p-1 ring-1"
-                    />
-                  ) : (
-                    <span className="bg-ink-100 text-ink-500 grid h-11 w-11 shrink-0 place-items-center rounded-xl">
-                      <Search className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  )}
+                  <ProductThumb
+                    product={suggestion.product}
+                    className="ring-ink-900/[0.06] h-11 w-11 shrink-0 rounded-xl p-1 ring-1"
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="text-ink-900 block truncate text-sm font-medium">
                       {suggestion.product.name}

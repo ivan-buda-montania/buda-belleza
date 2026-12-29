@@ -2,9 +2,9 @@ import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { categories } from '../../data/categories';
 import { socialLinks } from '../../data/social-links';
+import { OrderBar } from '../quote/OrderBar';
 import { QuoteDrawer } from '../quote/QuoteDrawer';
 import { AnnouncementBar } from './AnnouncementBar';
-import { FloatingActions } from './FloatingActions';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 import { RouteFallback } from './RouteFallback';
@@ -31,8 +31,8 @@ export function Layout() {
       </main>
 
       <Footer categories={categories} socialLinks={socialLinks} />
+      <OrderBar />
       <QuoteDrawer />
-      <FloatingActions />
     </div>
   );
 }

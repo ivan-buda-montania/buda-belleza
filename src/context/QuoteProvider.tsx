@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { products } from '../data/products';
-import { QuoteContext, QUOTE_STORAGE_KEY, type QuoteLine } from './quote-store';
+import {
+  DETAILS_STORAGE_KEY,
+  EMPTY_DETAILS,
+  MAX_QUANTITY,
+  QUOTE_STORAGE_KEY,
+  QuoteContext,
+  type OrderDetails,
+  type QuoteLine,
+} from './quote-store';
 import type { Product } from '../types/product';
 
 interface StoredLine {
@@ -8,96 +16,106 @@ interface StoredLine {
   quantity: number;
 }
 
-function readStored(): QuoteLine[] {
-  if (typeof window === 'undefined') return [];
+function readStorage<T>(key: string, parse: (value: unknown) => T, fallback: T): T {
   try {
-    const raw = window.localStorage.getItem(QUOTE_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: StoredLine[] = JSON.parse(raw);
-    return parsed
-      .map((line) => {
-        const product = products.find((candidate) => candidate.id === line.id);
-        return product ? { product, quantity: Math.max(1, line.quantity) } : null;
-      })
-      .filter((line): line is QuoteLine => line !== null);
+    const raw = window.localStorage.getItem(key);
+    return raw ? parse(JSON.parse(raw)) : fallback;
   } catch {
-    return [];
+    return fallback;
   }
 }
 
+function writeStorage(key: string, value: unknown) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* storage unavailable (private mode): the list just won't persist */
+  }
+}
+
+const parseLines = (value: unknown): QuoteLine[] =>
+  (value as StoredLine[]).flatMap((line) => {
+    const product = products.find((candidate) => candidate.id === line.id);
+    const quantity = Math.min(MAX_QUANTITY, Math.max(1, Math.trunc(line.quantity) || 1));
+    return product ? [{ product, quantity }] : [];
+  });
+
+function parseDetails(value: unknown): OrderDetails {
+  const stored = value as Partial<OrderDetails>;
+  return {
+    name: typeof stored.name === 'string' ? stored.name : '',
+    city: typeof stored.city === 'string' ? stored.city : '',
+    delivery: stored.delivery === 'pickup' || stored.delivery === 'shipping' ? stored.delivery : '',
+  };
+}
+
 /**
- * Quote (cotización) state. Wholesale buyers build a request, not a checkout —
- * so this persists locally and is submitted as a single quote request.
+ * The shopper's list. It is a request, not a checkout: it lives in this browser and
+ * reaches the store as a WhatsApp message.
  */
 export function QuoteProvider({ children }: { children: ReactNode }) {
-  const [lines, setLines] = useState<QuoteLine[]>(readStored);
+  const [lines, setLines] = useState<QuoteLine[]>(() =>
+    readStorage(QUOTE_STORAGE_KEY, parseLines, []),
+  );
+  const [details, setAllDetails] = useState<OrderDetails>(() =>
+    readStorage(DETAILS_STORAGE_KEY, parseDetails, EMPTY_DETAILS),
+  );
   const [isOpen, setIsOpen] = useState(false);
-  const [lastAddedId, setLastAddedId] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      const payload: StoredLine[] = lines.map((line) => ({
-        id: line.product.id,
-        quantity: line.quantity,
-      }));
-      window.localStorage.setItem(QUOTE_STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      /* storage unavailable (private mode) — the quote just won't persist */
-    }
+    const stored: StoredLine[] = lines.map(({ product, quantity }) => ({
+      id: product.id,
+      quantity,
+    }));
+    writeStorage(QUOTE_STORAGE_KEY, stored);
   }, [lines]);
 
-  useEffect(() => {
-    if (!lastAddedId) return;
-    const timer = window.setTimeout(() => setLastAddedId(null), 1600);
-    return () => window.clearTimeout(timer);
-  }, [lastAddedId]);
+  useEffect(() => writeStorage(DETAILS_STORAGE_KEY, details), [details]);
 
-  const add = useCallback((product: Product, quantity = 1) => {
-    setLines((current) => {
-      const existing = current.find((line) => line.product.id === product.id);
-      if (existing) {
-        return current.map((line) =>
-          line.product.id === product.id ? { ...line, quantity: line.quantity + quantity } : line,
-        );
-      }
-      return [...current, { product, quantity }];
-    });
-    setLastAddedId(product.id);
-  }, []);
-
-  const remove = useCallback((productId: string) => {
-    setLines((current) => current.filter((line) => line.product.id !== productId));
+  const add = useCallback((product: Product) => {
+    setLines((current) =>
+      current.some((line) => line.product.id === product.id)
+        ? current
+        : [...current, { product, quantity: 1 }],
+    );
   }, []);
 
   const setQuantity = useCallback((productId: string, quantity: number) => {
     setLines((current) =>
       quantity <= 0
         ? current.filter((line) => line.product.id !== productId)
-        : current.map((line) => (line.product.id === productId ? { ...line, quantity } : line)),
+        : current.map((line) =>
+            line.product.id === productId
+              ? { ...line, quantity: Math.min(MAX_QUANTITY, quantity) }
+              : line,
+          ),
     );
   }, []);
 
+  const setDetails = useCallback(
+    (changes: Partial<OrderDetails>) => setAllDetails((current) => ({ ...current, ...changes })),
+    [],
+  );
   const clear = useCallback(() => setLines([]), []);
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
 
-  const value = useMemo(() => {
-    const totalUnits = lines.reduce((sum, line) => sum + line.quantity, 0);
-
-    return {
+  const value = useMemo(
+    () => ({
       lines,
       itemCount: lines.length,
-      totalUnits,
+      totalUnits: lines.reduce((sum, line) => sum + line.quantity, 0),
+      details,
       isOpen,
       add,
-      remove,
       setQuantity,
+      setDetails,
       clear,
       open,
       close,
-      lastAddedId,
-    };
-  }, [lines, isOpen, add, remove, setQuantity, clear, open, close, lastAddedId]);
+    }),
+    [lines, details, isOpen, add, setQuantity, setDetails, clear, open, close],
+  );
 
   return <QuoteContext.Provider value={value}>{children}</QuoteContext.Provider>;
 }

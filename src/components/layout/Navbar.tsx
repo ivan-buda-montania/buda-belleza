@@ -2,18 +2,18 @@ import { ChevronDown, Menu, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { categoryIconMap } from '../icons/categoryIconMap';
+import { WhatsAppIcon } from '../icons/SocialIcons';
 import { socialIconMap } from '../icons/socialIconMap';
 import { categories } from '../../data/categories';
 import { products } from '../../data/products';
 import { socialLinks } from '../../data/social-links';
 import { cn } from '../../lib/cn';
-import { formatReferences } from '../../lib/format';
+import { formatInteger, formatProductCount } from '../../lib/format';
 import { IMG } from '../../lib/images';
 import { buildWhatsappHref, socialLinkHref, whatsappMessages } from '../../lib/whatsapp';
 import { ButtonAnchor, ButtonLink } from '../ui/Button';
 import { Eyebrow } from '../ui/Eyebrow';
 import { SmartImage } from '../ui/SmartImage';
-import { AccountMenu } from './AccountMenu';
 import { CartQuoteButton } from './CartQuoteButton';
 import { Logotype } from './Logotype';
 import { SearchBar } from './SearchBar';
@@ -25,11 +25,9 @@ const leadingLinks = [
 
 const trailingLinks = [
   { label: 'Marcas', to: '/marcas' },
-  { label: 'Mayoristas', to: '/mayoristas' },
+  { label: 'Mayoreo', to: '/mayoristas' },
   { label: 'Contacto', to: '/contacto' },
 ];
-
-const whatsapp = socialLinks.find((link) => link.id === 'whatsapp');
 
 function NavItem({ to, label }: { to: string; label: string }) {
   return (
@@ -203,12 +201,21 @@ export function Navbar() {
         )}
       >
         <div className="shell hidden h-20 items-center gap-6 lg:flex">
-          <Link to="/" className="shrink-0 rounded-lg" aria-label="Buda Belleza · Inicio">
+          <Link to="/" className="shrink-0 rounded-lg">
             <Logotype />
           </Link>
           <SearchBar className="mx-auto w-full max-w-xl flex-1" />
           <div className="flex shrink-0 items-center gap-2">
-            <AccountMenu />
+            <ButtonAnchor
+              href={buildWhatsappHref(whatsappMessages.general)}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="ghost"
+              className="px-4!"
+            >
+              <WhatsAppIcon className="h-4 w-4" aria-hidden="true" />
+              WhatsApp
+            </ButtonAnchor>
             <CartQuoteButton />
           </div>
         </div>
@@ -333,7 +340,7 @@ export function Navbar() {
                                         {category.tagline}
                                       </span>
                                       <span className="text-ink-500 mt-2 block text-[0.6875rem] font-semibold tracking-[0.04em] tabular-nums">
-                                        {formatReferences(category.productCount)}
+                                        {formatProductCount(category.productCount)}
                                       </span>
                                     </span>
                                   </Link>
@@ -347,7 +354,7 @@ export function Navbar() {
                               {megaEverOpened && (
                                 <SmartImage
                                   id={IMG.salonInterior}
-                                  alt="Interior de un salón abastecido por Buda Belleza"
+                                  alt=""
                                   width={520}
                                   height={760}
                                   wrapperClassName="h-full w-full"
@@ -360,9 +367,9 @@ export function Navbar() {
                               className="from-ink-950 via-ink-950/75 absolute inset-0 bg-gradient-to-t to-transparent"
                             />
                             <div className="relative flex h-full flex-col justify-end gap-3.5 p-6">
-                              <Eyebrow tone="onDark">Catálogo vigente</Eyebrow>
+                              <Eyebrow tone="onDark">Catálogo completo</Eyebrow>
                               <p className="font-display text-display-sm font-medium text-white">
-                                {formatReferences(products.length)} listas para cotizar
+                                {formatInteger(products.length)} productos para pedir por WhatsApp
                               </p>
                               <ButtonLink
                                 to="/catalogo"
@@ -390,7 +397,7 @@ export function Navbar() {
           </div>
         </div>
 
-        <div className="shell flex h-16 items-center justify-between gap-3 lg:hidden">
+        <div className="shell flex h-14 items-center justify-between gap-3 lg:hidden">
           <button
             ref={hamburgerRef}
             type="button"
@@ -416,11 +423,14 @@ export function Navbar() {
             />
           </button>
 
-          <Link to="/" className="rounded-lg" aria-label="Buda Belleza · Inicio">
+          <Link to="/" className="rounded-lg">
             <Logotype />
           </Link>
 
           <CartQuoteButton />
+        </div>
+        <div className="shell pb-2.5 lg:hidden">
+          <SearchBar />
         </div>
       </header>
 
@@ -449,8 +459,8 @@ export function Navbar() {
           aria-modal="true"
           aria-label="Menú principal"
           className={cn(
-            'bg-surface absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col shadow-[var(--shadow-e4)] transition-transform duration-300 ease-[var(--ease-out-quint)]',
-            mobileOpen ? 'translate-x-0' : 'translate-x-full',
+            'bg-surface absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col transition-transform duration-300 ease-[var(--ease-out-quint)]',
+            mobileOpen ? 'translate-x-0 shadow-[var(--shadow-e4)]' : 'translate-x-full',
           )}
         >
           <div className="border-line flex h-16 shrink-0 items-center justify-between border-b px-5">
@@ -467,9 +477,7 @@ export function Navbar() {
           </div>
 
           <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5">
-            <SearchBar onSubmit={() => setMobileOpen(false)} />
-
-            <nav aria-label="Navegación principal móvil" className="mt-6">
+            <nav aria-label="Navegación principal móvil">
               <ul className="flex flex-col">
                 {leadingLinks.map((link) => (
                   <li key={link.to}>
@@ -548,21 +556,15 @@ export function Navbar() {
 
           <div className="border-line shrink-0 border-t px-5 py-5">
             <div className="flex flex-col gap-2.5">
-              <ButtonLink to="/mayoristas" variant="primary" size="md" className="w-full">
-                Registrarme como mayorista
-              </ButtonLink>
-              {whatsapp && (
-                <ButtonAnchor
-                  href={buildWhatsappHref(whatsappMessages.general)}
-                  target="_blank"
-                  rel="noreferrer"
-                  variant="outline"
-                  size="md"
-                  className="w-full"
-                >
-                  Hablar por WhatsApp
-                </ButtonAnchor>
-              )}
+              <ButtonAnchor
+                href={buildWhatsappHref(whatsappMessages.general)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full"
+              >
+                <WhatsAppIcon className="h-4 w-4" aria-hidden="true" />
+                Hablar por WhatsApp
+              </ButtonAnchor>
             </div>
 
             <ul className="mt-5 flex items-center gap-2.5">

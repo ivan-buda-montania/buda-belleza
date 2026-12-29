@@ -116,11 +116,7 @@
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 
-  --animate-marquee: marquee 42s linear infinite;
-  --animate-marquee-slow: marquee 68s linear infinite;
-  --animate-ken-burns: ken-burns 16s ease-out both;
   --animate-shimmer: shimmer 2.2s linear infinite;
-  --animate-float: float 7s ease-in-out infinite;
   --animate-fade-up: fade-up 0.6s var(--ease-out-quint) both;
 
   /* ---------- Layout ---------------------------------------------------- */
@@ -131,40 +127,12 @@
    Keyframes
    ========================================================================== */
 
-@keyframes marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes ken-burns {
-  from {
-    transform: scale(1.04) translate3d(0, 0, 0);
-  }
-  to {
-    transform: scale(1.14) translate3d(0, -1.2%, 0);
-  }
-}
-
 @keyframes shimmer {
   from {
     background-position: -180% 0;
   }
   to {
     background-position: 180% 0;
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -10px, 0);
   }
 }
 
@@ -191,7 +159,9 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
-    scroll-padding-top: 7rem;
+    scroll-padding-top: 8.5rem;
+    /* Keeps focused controls clear of the sticky order bar. */
+    scroll-padding-bottom: 5.5rem;
   }
 
   body {

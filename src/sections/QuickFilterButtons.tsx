@@ -7,7 +7,6 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { cn } from '../lib/cn';
-import { formatInteger } from '../lib/format';
 
 export type QuickFilter = 'bestseller' | 'new';
 
@@ -32,16 +31,10 @@ const options: QuickFilterOption[] = [
 interface QuickFilterButtonsProps {
   active: QuickFilter;
   onChange: (filter: QuickFilter) => void;
-  counts?: Record<QuickFilter, number>;
   className?: string;
 }
 
-export function QuickFilterButtons({
-  active,
-  onChange,
-  counts,
-  className,
-}: QuickFilterButtonsProps) {
+export function QuickFilterButtons({ active, onChange, className }: QuickFilterButtonsProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef(new Map<QuickFilter, HTMLButtonElement>());
@@ -127,7 +120,6 @@ export function QuickFilterButtons({
 
         {options.map((option) => {
           const isActive = option.id === active;
-          const count = counts?.[option.id];
 
           return (
             <button
@@ -150,20 +142,6 @@ export function QuickFilterButtons({
               )}
             >
               {option.label}
-              {count !== undefined && (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      '-translate-y-[0.45em] rounded-full px-1.5 py-0.5 text-[0.625rem] leading-none font-bold tabular-nums transition-colors duration-250 ease-[var(--ease-out-quint)]',
-                      isActive ? 'bg-white/20 text-white' : 'bg-ink-900/[0.06] text-ink-600',
-                    )}
-                  >
-                    {formatInteger(count)}
-                  </span>
-                  <span className="sr-only">({formatInteger(count)} referencias)</span>
-                </>
-              )}
             </button>
           );
         })}
