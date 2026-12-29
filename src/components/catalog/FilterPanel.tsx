@@ -11,7 +11,7 @@ import type { Product, ProductTag } from '../../types/product';
 import { Button } from '../ui/Button';
 
 export const TAG_LABELS: Record<ProductTag, string> = {
-  bestseller: 'Más vendidos',
+  bestseller: 'Destacados',
   new: 'Novedades',
 };
 

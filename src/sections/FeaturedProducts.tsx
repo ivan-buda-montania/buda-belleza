@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ProductGrid } from '../components/product/ProductGrid';
 import { ButtonLink } from '../components/ui/Button';
-import { getBestSellers, getNewArrivals } from '../data/products';
+import { getFeatured, getNewArrivals } from '../data/products';
 import {
   QUICK_FILTER_PANEL_ID,
   QuickFilterButtons,
@@ -11,7 +11,7 @@ import {
 
 const VISIBLE = 8;
 
-const collections = { bestseller: getBestSellers(), new: getNewArrivals() };
+const collections = { bestseller: getFeatured(), new: getNewArrivals() };
 const moreHref: Record<QuickFilter, string> = {
   bestseller: '/catalogo?orden=mas-vendidos',
   new: '/catalogo?tag=new&orden=novedades',

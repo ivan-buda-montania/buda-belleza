@@ -24,7 +24,7 @@ interface QuickFilterOption {
 }
 
 const options: QuickFilterOption[] = [
-  { id: 'bestseller', label: 'Más vendidos' },
+  { id: 'bestseller', label: 'Destacados' },
   { id: 'new', label: 'Nuevos ingresos' },
 ];
 

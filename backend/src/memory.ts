@@ -1,0 +1,41 @@
+/** In-memory store with the same rules as DynamoDB, for the local server and tests. */
+import type { CatalogFile } from '../../src/types/product.ts';
+import { ConflictError, type Store } from './api.ts';
+import { fromPublishedCatalog, type AdminCatalog } from './catalog.ts';
+
+export function createMemoryStore(seed: CatalogFile, saved?: AdminCatalog) {
+  const now = new Date();
+  const catalog: AdminCatalog = saved ?? {
+    products: fromPublishedCatalog(seed, now),
+    brands: seed.brands,
+    published: { at: now.toISOString(), by: 'carga inicial', count: seed.products.length },
+  };
+  const products = new Map(catalog.products.map((product) => [product.id, product]));
+  const brands = new Map(catalog.brands.map((brand) => [brand.id, brand]));
+  let published = catalog.published;
+
+  const snapshot = (): AdminCatalog => ({
+    products: [...products.values()],
+    brands: [...brands.values()],
+    published,
+  });
+
+  const store: Store = {
+    readCatalog: async () => snapshot(),
+    readBrands: async () => [...brands.values()],
+    readProducts: async (ids) => ids.flatMap((id) => products.get(id) ?? []),
+    async writeProducts(next) {
+      const lost = next.filter((item) => (products.get(item.id)?.rev ?? 0) !== item.rev - 1);
+      if (lost.length > 0) throw new ConflictError(lost.map((item) => item.id));
+      for (const item of next) products.set(item.id, item);
+    },
+    async addBrand(brand) {
+      if (brands.has(brand.id)) throw new ConflictError([brand.id]);
+      brands.set(brand.id, brand);
+    },
+    async writePublication(next) {
+      published = next;
+    },
+  };
+  return { store, snapshot };
+}

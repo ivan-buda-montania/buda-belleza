@@ -1,0 +1,182 @@
+/**
+ * Catalog rules shared by the Lambda, the local server, the seed script and the admin panel.
+ * No runtime imports, so every one of them can load it.
+ */
+import type { CategorySlug } from '../../src/types/category.ts';
+import type { CatalogFile, CatalogProduct, ProductTag } from '../../src/types/product.ts';
+
+export interface Brand {
+  id: string;
+  name: string;
+}
+
+/** What staff can edit. */
+export interface ProductInput {
+  id: string;
+  name: string;
+  categorySlug: CategorySlug;
+  brandId?: string;
+  image?: string;
+  /** Retail price in MXN. Kept private until the site shows prices (phase 3). */
+  price?: number;
+  visible: boolean;
+  featured: boolean;
+  /** Deleting only marks the product, so it can always be restored. */
+  deleted: boolean;
+  /** Revision being edited; 0 for a new product. A stale one is rejected. */
+  rev: number;
+}
+
+export interface AdminProduct extends ProductInput {
+  /** YYYY-MM-DD. Drives the "Nuevo" label. */
+  createdAt: string;
+  /** Position among featured products; the ones without it go last. */
+  featuredRank?: number;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface Publication {
+  /** Changes saved before this instant are live. */
+  at: string;
+  by: string;
+  count: number;
+}
+
+export interface AdminCatalog {
+  products: AdminProduct[];
+  brands: Brand[];
+  published: Publication | null;
+}
+
+export const CATEGORY_SLUGS: readonly CategorySlug[] = [
+  'tintes',
+  'capilar',
+  'barberia',
+  'unas',
+  'accesorios',
+  'cosmeticos',
+  'otros',
+];
+
+/** DynamoDB accepts at most 100 items per transaction. */
+export const MAX_BATCH = 100;
+export const MAX_PRICE = 1_000_000;
+export const MAX_NAME = 120;
+export const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/;
+const IMAGE_PATTERN = /^\/products\/[A-Za-z0-9-]+\.(webp|jpg)$/;
+const NEW_FOR_DAYS = 90;
+
+/** Returns the clean product, or the reason (in Spanish, shown to staff) it is not valid. */
+export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): ProductInput | string {
+  if (typeof value !== 'object' || value === null) return 'Producto no válido.';
+  const raw = value as Record<string, unknown>;
+  const { id, categorySlug, brandId, image, price, visible, featured, deleted, rev } = raw;
+  const name = typeof raw.name === 'string' ? raw.name.trim().replace(/\s+/g, ' ') : '';
+
+  if (typeof id !== 'string' || !ID_PATTERN.test(id)) {
+    return 'La clave solo puede tener letras, números, puntos y guiones (máximo 40).';
+  }
+  if (!name || name.length > MAX_NAME)
+    return `El nombre es obligatorio (máximo ${MAX_NAME} letras).`;
+  if (!CATEGORY_SLUGS.includes(categorySlug as CategorySlug)) return 'Elige una categoría válida.';
+  if (brandId !== undefined && (typeof brandId !== 'string' || !brandIds.has(brandId))) {
+    return 'Esa marca no existe.';
+  }
+  if (image !== undefined && (typeof image !== 'string' || !IMAGE_PATTERN.test(image))) {
+    return 'La foto no es válida.';
+  }
+  if (price !== undefined && (typeof price !== 'number' || !(price > 0 && price <= MAX_PRICE))) {
+    return 'El precio debe ser mayor que cero.';
+  }
+  if (
+    typeof visible !== 'boolean' ||
+    typeof featured !== 'boolean' ||
+    typeof deleted !== 'boolean' ||
+    !Number.isInteger(rev) ||
+    (rev as number) < 0
+  ) {
+    return 'Producto no válido.';
+  }
+
+  return {
+    id,
+    name,
+    categorySlug: categorySlug as CategorySlug,
+    ...(brandId !== undefined && { brandId }),
+    ...(image !== undefined && { image }),
+    ...(price !== undefined && { price: Math.round(price * 100) / 100 }),
+    visible,
+    featured,
+    deleted,
+    rev: rev as number,
+  };
+}
+
+export function slugify(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 40);
+}
+
+/** The public file: only visible products, and never prices or who edited what. */
+export function toPublishedCatalog(
+  products: AdminProduct[],
+  brands: Brand[],
+  now: Date,
+): CatalogFile {
+  const newSince = new Date(now.getTime() - NEW_FOR_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const live = products
+    .filter((product) => product.visible && !product.deleted)
+    .sort((a, b) => a.name.localeCompare(b.name, 'es-MX', { numeric: true }));
+  const ranks = new Map(
+    live
+      .filter((product) => product.featured)
+      .sort((a, b) => (a.featuredRank ?? Infinity) - (b.featuredRank ?? Infinity) || 0)
+      .map((product, index) => [product.id, index + 1]),
+  );
+
+  return {
+    brands: brands.map(({ id, name }) => ({ id, name })),
+    products: live.map((product): CatalogProduct => {
+      const salesRank = ranks.get(product.id);
+      const tags: ProductTag[] = [
+        ...(salesRank ? (['bestseller'] as const) : []),
+        ...(product.createdAt >= newSince ? (['new'] as const) : []),
+      ];
+      return {
+        id: product.id,
+        name: product.name,
+        categorySlug: product.categorySlug,
+        firstSeen: product.createdAt,
+        ...(product.brandId && { brandId: product.brandId }),
+        ...(product.image && { image: product.image }),
+        ...(salesRank && { salesRank }),
+        ...(tags.length > 0 && { tags }),
+      };
+    }),
+  };
+}
+
+/** One-time conversion of the bundled catalog into editable products. */
+export function fromPublishedCatalog(catalog: CatalogFile, now: Date): AdminProduct[] {
+  return catalog.products.map((product) => ({
+    id: product.id,
+    name: product.name,
+    categorySlug: product.categorySlug,
+    ...(product.brandId && { brandId: product.brandId }),
+    ...(product.image && { image: product.image }),
+    visible: true,
+    featured: product.salesRank !== undefined,
+    ...(product.salesRank !== undefined && { featuredRank: product.salesRank }),
+    deleted: false,
+    rev: 1,
+    createdAt: product.firstSeen ?? '2020-01-01',
+    updatedAt: now.toISOString(),
+    updatedBy: 'carga inicial',
+  }));
+}

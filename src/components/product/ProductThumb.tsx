@@ -1,4 +1,5 @@
 import { getCategoryBySlug } from '../../data/categories';
+import { mediaUrl } from '../../data/source';
 import { cn } from '../../lib/cn';
 import type { Product } from '../../types/product';
 import { categoryIconMap } from '../icons/categoryIconMap';
@@ -17,7 +18,7 @@ export function ProductThumb({ product, className, iconClassName, alt = '' }: Pr
     return (
       <span className={cn('block overflow-hidden bg-white', className)}>
         <img
-          src={product.image}
+          src={mediaUrl(product.image)}
           alt={alt}
           loading="lazy"
           decoding="async"

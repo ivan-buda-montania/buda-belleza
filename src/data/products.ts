@@ -1,14 +1,9 @@
 import type { CategorySlug } from '../types/category';
-import type { CatalogFile, Product } from '../types/product';
-import catalogJson from './catalog.json';
+import type { Product } from '../types/product';
+import { getCatalog } from './source';
 
-/**
- * The published catalog, generated from the store's POS by `npm run catalog:build`.
- * Do not edit catalog.json by hand — change scripts/catalog/config.ts and rebuild.
- */
-const catalog = catalogJson as CatalogFile;
+const catalog = getCatalog();
 
-export const catalogSource = catalog.source;
 export const catalogBrands = catalog.brands;
 
 export const products: Product[] = catalog.products.map((product) => ({
@@ -16,14 +11,14 @@ export const products: Product[] = catalog.products.map((product) => ({
   sku: product.id,
 }));
 
-/** Ordered by units sold in the bestseller window, best first. */
-export function getBestSellers() {
+/** In the order chosen for the home page. */
+export function getFeatured() {
   return products
     .filter((product) => product.salesRank !== undefined)
     .sort((a, b) => (a.salesRank ?? 0) - (b.salesRank ?? 0));
 }
 
-/** Most recent first appearance in the POS first. */
+/** Most recent first. */
 export function getNewArrivals() {
   return products
     .filter((product) => product.tags?.includes('new'))

@@ -31,3 +31,10 @@ db/*.sqlite.partial
 # Playwright
 test-results
 playwright-report
+
+# Local admin data and AWS build output
+.local
+dist-*
+backend/cdk.out
+backend/outputs.json
+backend/cdk.context.json

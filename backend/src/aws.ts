@@ -1,0 +1,159 @@
+/** DynamoDB and S3 implementations. One table: PRODUCT, BRAND and META partitions. */
+import {
+  ConditionalCheckFailedException,
+  DynamoDBClient,
+  TransactionCanceledException,
+} from '@aws-sdk/client-dynamodb';
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  BatchGetCommand,
+  type BatchGetCommandOutput,
+  DynamoDBDocumentClient,
+  GetCommand,
+  PutCommand,
+  QueryCommand,
+  TransactWriteCommand,
+} from '@aws-sdk/lib-dynamodb';
+import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
+import { ConflictError, type Files, type Store } from './api.ts';
+import type { AdminProduct, Brand, Publication } from './catalog.ts';
+
+const MAX_PHOTO_BYTES = 3_000_000;
+const PUBLICATION_KEY = { pk: 'META', sk: 'PUBLICATION' };
+
+/** Removes the table keys before data leaves the store. */
+function strip<T>(item: Record<string, unknown>): T {
+  const { pk: _pk, sk: _sk, ...rest } = item;
+  return rest as T;
+}
+
+export function createDynamoStore(table: string): Store {
+  const db = DynamoDBDocumentClient.from(new DynamoDBClient({}), {
+    marshallOptions: { removeUndefinedValues: true },
+  });
+
+  async function readPartition<T>(pk: string): Promise<T[]> {
+    const items: T[] = [];
+    let start: Record<string, unknown> | undefined;
+    do {
+      const page = await db.send(
+        new QueryCommand({
+          TableName: table,
+          KeyConditionExpression: 'pk = :pk',
+          ExpressionAttributeValues: { ':pk': pk },
+          ConsistentRead: true,
+          ExclusiveStartKey: start,
+        }),
+      );
+      items.push(...(page.Items ?? []).map((item) => strip<T>(item)));
+      start = page.LastEvaluatedKey;
+    } while (start);
+    return items;
+  }
+
+  const readBrands = () => readPartition<Brand>('BRAND');
+
+  return {
+    readBrands,
+    async readCatalog() {
+      const [products, brands, publication] = await Promise.all([
+        readPartition<AdminProduct>('PRODUCT'),
+        readBrands(),
+        db.send(new GetCommand({ TableName: table, Key: PUBLICATION_KEY, ConsistentRead: true })),
+      ]);
+      const published = publication.Item ? strip<Publication>(publication.Item) : null;
+      return { products, brands, published };
+    },
+    async readProducts(ids) {
+      let pending: Record<string, unknown>[] | undefined = ids.map((sk) => ({ pk: 'PRODUCT', sk }));
+      const found: AdminProduct[] = [];
+      for (let attempt = 0; pending?.length; attempt += 1) {
+        if (attempt === 5) throw new Error('DynamoDB kept throttling the read');
+        if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 50 * 2 ** attempt));
+        const result: BatchGetCommandOutput = await db.send(
+          new BatchGetCommand({
+            RequestItems: { [table]: { Keys: pending, ConsistentRead: true } },
+          }),
+        );
+        found.push(...(result.Responses?.[table] ?? []).map((item) => strip<AdminProduct>(item)));
+        pending = result.UnprocessedKeys?.[table]?.Keys;
+      }
+      return found;
+    },
+    async writeProducts(products) {
+      try {
+        await db.send(
+          new TransactWriteCommand({
+            TransactItems: products.map((product) => ({
+              Put: {
+                TableName: table,
+                Item: { pk: 'PRODUCT', sk: product.id, ...product },
+                ...(product.rev === 1
+                  ? { ConditionExpression: 'attribute_not_exists(pk)' }
+                  : {
+                      ConditionExpression: 'rev = :previous',
+                      ExpressionAttributeValues: { ':previous': product.rev - 1 },
+                    }),
+              },
+            })),
+          }),
+        );
+      } catch (error) {
+        if (!(error instanceof TransactionCanceledException)) throw error;
+        const lost = products.filter((_, index) =>
+          ['ConditionalCheckFailed', 'TransactionConflict'].includes(
+            error.CancellationReasons?.[index]?.Code ?? '',
+          ),
+        );
+        if (lost.length === 0) throw error;
+        throw new ConflictError(lost.map((product) => product.id));
+      }
+    },
+    async addBrand(brand) {
+      try {
+        await db.send(
+          new PutCommand({
+            TableName: table,
+            Item: { pk: 'BRAND', sk: brand.id, ...brand },
+            ConditionExpression: 'attribute_not_exists(pk)',
+          }),
+        );
+      } catch (error) {
+        if (error instanceof ConditionalCheckFailedException) throw new ConflictError([brand.id]);
+        throw error;
+      }
+    },
+    async writePublication(publication) {
+      await db.send(
+        new PutCommand({ TableName: table, Item: { ...PUBLICATION_KEY, ...publication } }),
+      );
+    },
+  };
+}
+
+export function createS3Files(bucket: string): Files {
+  const s3 = new S3Client({});
+  return {
+    createUpload(path) {
+      const CacheControl = 'public, max-age=31536000, immutable';
+      return createPresignedPost(s3, {
+        Bucket: bucket,
+        Key: path.slice(1),
+        Expires: 300,
+        Fields: { 'Content-Type': 'image/jpeg', 'Cache-Control': CacheControl },
+        Conditions: [['content-length-range', 1, MAX_PHOTO_BYTES]],
+      });
+    },
+    async writeCatalog(catalog) {
+      await s3.send(
+        new PutObjectCommand({
+          Bucket: bucket,
+          Key: 'catalog/catalog.json',
+          Body: JSON.stringify(catalog),
+          ContentType: 'application/json; charset=utf-8',
+          CacheControl: 'public, max-age=60, stale-while-revalidate=600',
+        }),
+      );
+    },
+  };
+}
