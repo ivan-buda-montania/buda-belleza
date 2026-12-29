@@ -10,6 +10,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "preview": "vite preview",
+    "test": "playwright test",
     "db:import": "node --disable-warning=ExperimentalWarning scripts/db/import-eleventa.ts",
     "db:ui": "node --disable-warning=ExperimentalWarning scripts/db/ui/server.ts",
     "catalog:build": "node --disable-warning=ExperimentalWarning scripts/catalog/build-catalog.ts",
@@ -18,7 +19,6 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "clsx": "^2.1.1",
-    "embla-carousel-react": "^8.6.0",
     "lucide-react": "^1.33.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
@@ -26,6 +26,8 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",

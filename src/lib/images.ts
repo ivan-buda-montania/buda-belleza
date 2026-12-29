@@ -53,12 +53,6 @@ export function unsplashSrcSet(id: string, width: number, height?: number, faces
 }
 
 export const IMG = {
-  // ── Hero -----------------------------------------------------------------
-  heroColor: '1470259078422-826894b933aa',
-  heroBarber: '1585747860715-2ba37e788b70',
-  heroCosmetics: '1631730486572-226d1f595b68',
-  heroSalon: '1633681926022-84c23e8cb2d6',
-
   // ── Categories -----------------------------------------------------------
   catTintes: '1580618672591-eb180b1a973f',
   catCapilar: '1522337360788-8b13dee7a37e',
@@ -68,14 +62,6 @@ export const IMG = {
   catCosmeticos: '1596462502278-27bfdc403348',
 
   // ── Institutional --------------------------------------------------------
-  teamAdvisors: '1559599101-f09722fb4948',
   salonInterior: '1560066984-138dadb4c035',
   warehouseLineup: '1631729371254-42c2892f0e6e',
-  barberTools: '1621607512214-68297480165e',
-
-  // ── Testimonial portraits ------------------------------------------------
-  faceA: '1487412720507-e7ab37603c6f',
-  faceB: '1583001809873-a128495da465',
-  faceC: '1617391258031-f8d80b22fb35',
-  faceD: '1599351431202-1e0f0137899a',
 } as const;

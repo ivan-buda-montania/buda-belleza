@@ -1,97 +1,85 @@
-import { Minus, Plus, ShoppingCart, Trash2, X } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { QUOTE_MINIMUM_MXN, useQuote, type QuoteLine } from '../../context/quote-store';
+import { ShoppingCart, Trash2, X } from 'lucide-react';
+import { useEffect, useId, useRef } from 'react';
+import { useQuote, type DeliveryMethod } from '../../context/quote-store';
 import { getBrandById } from '../../data/brands';
-import { getCategoryBySlug } from '../../data/categories';
+import { branch } from '../../data/business';
 import { cn } from '../../lib/cn';
-import { formatInteger, formatPrice } from '../../lib/format';
-import { buildWhatsappHref, cartWhatsappMessage } from '../../lib/whatsapp';
-import { categoryIconMap } from '../icons/categoryIconMap';
+import { formatInteger } from '../../lib/format';
+import { buildWhatsappHref, orderWhatsappMessage } from '../../lib/whatsapp';
+import { FormField } from '../forms/FormField';
 import { WhatsAppIcon } from '../icons/SocialIcons';
+import { ProductThumb } from '../product/ProductThumb';
 import { ButtonAnchor, ButtonLink } from '../ui/Button';
+import { QuantityStepper } from './QuantityStepper';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-interface QuantityStepperProps {
-  line: QuoteLine;
-  onChange: (quantity: number) => void;
-}
+const DELIVERY_OPTIONS: { value: DeliveryMethod; label: string }[] = [
+  { value: 'pickup', label: `Recoger en ${branch.city}` },
+  { value: 'shipping', label: 'Envío a domicilio' },
+];
 
-/**
- * Lines move one piece at a time and never fall below one (the POS has no case sizes).
- * The minus button disables itself at that floor, so it hands focus to the plus button
- * rather than dropping it on `<body>` inside a modal.
- */
-function QuantityStepper({ line, onChange }: QuantityStepperProps) {
-  const { product, quantity } = line;
-  const step = 1;
-  const plusRef = useRef<HTMLButtonElement>(null);
-  const [draft, setDraft] = useState<string | null>(null);
-  const atMinimum = quantity <= step;
-
-  const decrement = () => {
-    const next = Math.max(step, quantity - step);
-    onChange(next);
-    if (next <= step) plusRef.current?.focus();
-  };
-
-  const commitDraft = () => {
-    if (draft === null) return;
-    const parsed = Number.parseInt(draft, 10);
-    onChange(Number.isNaN(parsed) ? step : Math.max(step, parsed));
-    setDraft(null);
-  };
+function OrderDetailsFields() {
+  const { details, setDetails } = useQuote();
+  const groupName = useId();
 
   return (
-    <div className="border-line inline-flex items-center rounded-full border">
-      <button
-        type="button"
-        onClick={decrement}
-        disabled={atMinimum}
-        aria-label={`Quitar una pieza de ${product.name}`}
-        className="text-ink-600 hover:text-brand-600 flex h-11 w-9 items-center justify-center rounded-l-full transition-colors duration-250 disabled:opacity-30"
-      >
-        <Minus className="h-4 w-4" aria-hidden="true" />
-      </button>
-      <input
-        type="number"
-        inputMode="numeric"
-        min={step}
-        step={step}
-        value={draft ?? quantity}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={commitDraft}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') {
-            event.preventDefault();
-            commitDraft();
-          }
-        }}
-        aria-label={`Cantidad de ${product.name} en piezas`}
-        className="text-ink-900 h-11 w-11 [appearance:textfield] bg-transparent text-center text-sm font-semibold tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-      />
-      <button
-        ref={plusRef}
-        type="button"
-        onClick={() => onChange(quantity + step)}
-        aria-label={`Agregar una pieza de ${product.name}`}
-        className="text-ink-600 hover:text-brand-600 flex h-11 w-9 items-center justify-center rounded-r-full transition-colors duration-250"
-      >
-        <Plus className="h-4 w-4" aria-hidden="true" />
-      </button>
-    </div>
+    <fieldset className="border-line border-t py-5">
+      <legend className="sr-only">Datos para tu pedido, opcionales</legend>
+      <p aria-hidden="true" className="text-ink-900 text-sm font-semibold">
+        Datos para tu pedido <span className="text-ink-500 font-normal">(opcional)</span>
+      </p>
+
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <FormField
+          id="pedido-nombre"
+          name="nombre"
+          label="Nombre"
+          autoComplete="name"
+          value={details.name}
+          onChange={(event) => setDetails({ name: event.target.value })}
+        />
+        <FormField
+          id="pedido-ciudad"
+          name="ciudad"
+          label="Ciudad"
+          autoComplete="address-level2"
+          value={details.city}
+          onChange={(event) => setDetails({ city: event.target.value })}
+        />
+      </div>
+
+      <div role="radiogroup" aria-label="Entrega" className="mt-3 grid grid-cols-2 gap-2">
+        {DELIVERY_OPTIONS.map((option) => (
+          <label
+            key={option.value}
+            className="border-line-strong text-ink-700 has-checked:border-brand-600 has-checked:bg-brand-50 has-checked:text-brand-700 has-focus-visible:outline-brand-600 flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-2 py-2 text-center text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+          >
+            <input
+              type="radio"
+              name={groupName}
+              value={option.value}
+              checked={details.delivery === option.value}
+              onChange={() => setDetails({ delivery: option.value })}
+              className="sr-only"
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
 export function QuoteDrawer() {
-  const { lines, itemCount, totalUnits, isOpen, remove, setQuantity, clear, close } = useQuote();
+  const { lines, itemCount, totalUnits, details, isOpen, setQuantity, clear, close } = useQuote();
 
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Emptying the list unmounts whatever button was clicked, so hand focus back
+  // Removing a line unmounts whatever button was clicked, so hand focus back
   // to the header rather than letting it fall out of the trapped panel.
   const focusClose = () => closeButtonRef.current?.focus();
 
@@ -141,7 +129,12 @@ export function QuoteDrawer() {
     };
   }, [isOpen, close]);
 
-  const whatsappHref = useMemo(() => buildWhatsappHref(cartWhatsappMessage(lines)), [lines]);
+  const whatsappHref = buildWhatsappHref(orderWhatsappMessage(lines, details));
+
+  const changeQuantity = (productId: string, quantity: number) => {
+    setQuantity(productId, quantity);
+    if (quantity <= 0) focusClose();
+  };
 
   return (
     <>
@@ -162,15 +155,15 @@ export function QuoteDrawer() {
         inert={!isOpen}
         className={cn(
           'bg-surface fixed inset-y-0 right-0 z-[70] flex w-full max-w-md flex-col',
-          'lg:rounded-l-panel shadow-[var(--shadow-e4)]',
+          'lg:rounded-l-panel',
           'transition-[translate] duration-[320ms] ease-[var(--ease-out-quint)]',
-          isOpen ? 'translate-x-0' : 'translate-x-full',
+          isOpen ? 'translate-x-0 shadow-[var(--shadow-e4)]' : 'translate-x-full',
         )}
       >
-        <header className="border-line flex items-start justify-between gap-4 border-b px-5 py-5 sm:px-6">
+        <div className="border-line flex items-start justify-between gap-4 border-b px-5 py-5 sm:px-6">
           <div className="min-w-0">
             <h2 id={titleId} className="font-display text-display-sm text-ink-900 font-medium">
-              Tu Carrito
+              Mi lista
             </h2>
             <p className="text-ink-500 mt-1 text-xs">
               {itemCount === 0
@@ -182,12 +175,12 @@ export function QuoteDrawer() {
             ref={closeButtonRef}
             type="button"
             onClick={close}
-            aria-label="Cerrar el carrito"
+            aria-label="Cerrar mi lista"
             className="text-ink-500 hover:bg-ink-100 hover:text-ink-900 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors duration-250 ease-[var(--ease-out-quint)]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
-        </header>
+        </div>
 
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
@@ -195,87 +188,59 @@ export function QuoteDrawer() {
               <ShoppingCart className="h-7 w-7" aria-hidden="true" />
             </span>
             <p className="font-display text-display-sm text-ink-900 font-medium">
-              Tu carrito está vacío
+              Tu lista está vacía
             </p>
             <p className="text-ink-500 max-w-xs text-sm leading-relaxed">
-              Agrega productos desde el catálogo y arma tu pedido. Te respondemos con precios en
-              firme el mismo día hábil.
+              Añade productos del catálogo y envíanos tu lista por WhatsApp para confirmar precio y
+              existencias.
             </p>
             <ButtonLink to="/catalogo" variant="primary" size="md" onClick={close} className="mt-2">
               Explorar el catálogo
             </ButtonLink>
           </div>
         ) : (
-          <ul className="divide-line flex-1 divide-y overflow-y-auto px-5 sm:px-6">
-            {lines.map((line) => {
-              const { product } = line;
-              const brand = getBrandById(product.brandId);
-              const category = getCategoryBySlug(product.categorySlug);
-              const Icon = category
-                ? categoryIconMap[category.icon as keyof typeof categoryIconMap]
-                : undefined;
-
-              return (
+          <div className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6">
+            <ul className="divide-line divide-y">
+              {lines.map(({ product, quantity }) => (
                 <li key={product.id} className="flex gap-4 py-4">
-                  {product.image ? (
-                    <img
-                      src={product.image}
-                      alt=""
-                      loading="lazy"
-                      className="ring-ink-900/[0.06] h-18 w-18 shrink-0 rounded-[0.875rem] bg-white object-contain p-1.5 ring-1"
-                    />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className="from-brand-50 to-gold-50 text-brand-600 grid h-18 w-18 shrink-0 place-items-center rounded-[0.875rem] bg-gradient-to-br"
-                    >
-                      {Icon && <Icon className="h-6 w-6" />}
-                    </span>
-                  )}
-
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    <div className="min-w-0">
-                      {brand && <span className="eyebrow text-ink-400 block">{brand.name}</span>}
-                      <p className="text-ink-900 mt-1 line-clamp-2 text-sm leading-snug font-semibold">
-                        {product.name}
-                      </p>
-                      <p className="text-ink-400 mt-0.5 text-xs tabular-nums">
-                        Clave {product.sku}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                  <ProductThumb
+                    product={product}
+                    className="ring-ink-900/[0.06] h-18 w-18 shrink-0 rounded-[0.875rem] p-1.5 ring-1"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="eyebrow text-ink-500">{getBrandById(product.brandId)?.name}</p>
+                    <p className="text-ink-900 mt-1 text-sm leading-snug font-semibold">
+                      {product.name}
+                    </p>
+                    <p className="text-ink-500 mt-0.5 text-xs tabular-nums">Clave {product.sku}</p>
+                    <div className="mt-2 flex items-center justify-between">
                       <QuantityStepper
-                        line={line}
-                        onChange={(next) => setQuantity(product.id, next)}
+                        productName={product.name}
+                        quantity={quantity}
+                        onChange={(next) => changeQuantity(product.id, next)}
+                        className="w-36"
                       />
-
-                      <div className="flex items-center gap-0.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            remove(product.id);
-                            focusClose();
-                          }}
-                          aria-label={`Quitar ${product.name} del carrito`}
-                          className="text-ink-400 hover:bg-danger-100 hover:text-danger-700 -mr-1 flex h-11 w-10 items-center justify-center rounded-full transition-colors duration-250 ease-[var(--ease-out-quint)]"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => changeQuantity(product.id, 0)}
+                        aria-label={`Eliminar ${product.name} de mi lista`}
+                        className="text-ink-500 hover:bg-danger-100 hover:text-danger-700 -mr-2 grid h-11 w-11 cursor-pointer place-items-center rounded-full transition-colors"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+            <OrderDetailsFields />
+          </div>
         )}
 
         {lines.length > 0 && (
-          <footer className="border-line bg-surface border-t px-5 py-5 sm:px-6">
+          <div className="border-line bg-surface border-t px-5 pt-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6">
             <p className="text-ink-500 text-xs leading-relaxed">
-              Te respondemos con precios, existencias y flete el mismo día hábil. Pedido mínimo de{' '}
-              {formatPrice(QUOTE_MINIMUM_MXN)} por orden.
+              Te confirmamos precio, existencias y envío en el chat.
             </p>
 
             <ButtonAnchor
@@ -284,10 +249,10 @@ export function QuoteDrawer() {
               rel="noopener noreferrer"
               variant="primary"
               size="lg"
-              className="mt-4 w-full px-4!"
+              className="mt-3 w-full px-4!"
             >
               <WhatsAppIcon className="h-5 w-5" aria-hidden="true" />
-              Enviar pedido por WhatsApp
+              Pedir por WhatsApp
             </ButtonAnchor>
 
             <button
@@ -296,11 +261,11 @@ export function QuoteDrawer() {
                 clear();
                 focusClose();
               }}
-              className="text-ink-400 hover:text-danger-700 mx-auto mt-2 flex h-11 items-center justify-center px-4 text-xs font-semibold transition-colors duration-250 ease-[var(--ease-out-quint)]"
+              className="text-ink-400 hover:text-danger-700 mx-auto mt-1 flex h-11 cursor-pointer items-center justify-center px-4 text-xs font-semibold transition-colors duration-250 ease-[var(--ease-out-quint)]"
             >
-              Vaciar carrito
+              Vaciar lista
             </button>
-          </footer>
+          </div>
         )}
       </div>
     </>

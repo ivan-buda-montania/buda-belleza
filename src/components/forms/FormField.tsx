@@ -37,7 +37,7 @@ interface FormFieldProps {
 }
 
 const controlBase =
-  'bg-ink-50 text-ink-900 placeholder:text-ink-400 ring-line hover:ring-line-strong focus:bg-surface focus:ring-brand-500 w-full rounded-xl px-4 text-sm ring-1 outline-none transition-[background-color,box-shadow] duration-200 ease-[var(--ease-out-quint)] focus:ring-2';
+  'bg-ink-50 text-ink-900 placeholder:text-ink-400 ring-line hover:ring-line-strong focus:bg-surface focus:ring-brand-500 w-full rounded-xl px-4 text-base ring-1 sm:text-sm outline-none transition-[background-color,box-shadow] duration-200 ease-[var(--ease-out-quint)] focus:ring-2';
 
 export function FormField({
   id,

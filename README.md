@@ -1,8 +1,7 @@
 # Buda Belleza
 
-Sitio institucional y catálogo mayorista de **Buda Belleza**, distribuidor de productos de
-belleza profesional en México: tintes, tratamiento capilar, barbería, uñas, accesorios y
-cosméticos para salones, barberías y estudios.
+Catálogo en línea de **Buda Belleza**, tienda de productos de belleza profesional en Ciudad Madero,
+Tamaulipas, para salones y público en general. El cliente arma una lista y la pide por WhatsApp.
 
 ## Stack
 
@@ -12,9 +11,9 @@ cosméticos para salones, barberías y estudios.
 | UI             | React 19 + TypeScript                                       |
 | Estilos        | Tailwind CSS v4 (CSS-first `@theme`, sin `tailwind.config`) |
 | Ruteo          | react-router-dom 7                                          |
-| Carruseles     | embla-carousel-react                                        |
 | Iconos         | lucide-react                                                |
 | Lint / formato | oxlint + Prettier                                           |
+| Pruebas        | Playwright + axe                                            |
 
 ## Comandos
 
@@ -23,6 +22,7 @@ npm install
 npm run dev           # servidor de desarrollo
 npm run build         # tsc -b && vite build
 npm run preview       # sirve el build de producción
+npm test              # pruebas en teléfono y escritorio (npx playwright install chromium la primera vez)
 npm run lint          # oxlint
 npm run format        # prettier --write .
 npm run db:import -- /ruta/Database.fdb   # importa el punto de venta a db/eleventa.sqlite
@@ -88,7 +88,7 @@ valores crudos (hex, px de sombra, curvas de easing) en los componentes.**
 - **Forma** — `rounded-card | rounded-panel | rounded-panel-lg | rounded-hero`.
 - **Elevación** — cuatro niveles `--shadow-e1` … `--shadow-e4`, más `--shadow-brand` y `--shadow-gold`.
 - **Movimiento** — `--ease-out-quint` (por defecto), `--ease-out-expo`, `--ease-spring`;
-  animaciones `animate-marquee`, `animate-ken-burns`, `animate-float`, `animate-fade-up`.
+  animación `animate-fade-up`.
 - **Utilidades propias** — `shell` (contenedor), `eyebrow`, `grain`, `edge-fade-x`,
   `rule-fade`, `text-gradient-brand`, `text-gradient-gold`, `no-scrollbar`, `reveal`.
 
@@ -99,36 +99,42 @@ Todo el movimiento respeta `prefers-reduced-motion` de forma global.
 ```
 src/
 ├─ components/
-│  ├─ ui/          primitivas del sistema (Section, Button, Badge, Reveal, SmartImage…)
-│  ├─ layout/      navbar, footer, barra de anuncios, acciones flotantes
-│  ├─ product/     tarjeta y grid de producto
-│  ├─ catalog/     panel de filtros
-│  ├─ carousel/    carrusel accesible sobre embla
-│  ├─ quote/       cajón de cotización
-│  ├─ forms/       campos de formulario
+│  ├─ ui/          primitivas del sistema (Button, Badge, SmartImage…)
+│  ├─ layout/      navbar, buscador, footer, barra de avisos
+│  ├─ product/     tarjeta, foto y botón «Añadir» / − 1 +
+│  ├─ catalog/     filtros, orden y paginación
+│  ├─ quote/       «Mi lista»: panel lateral y barra fija del teléfono
+│  ├─ forms/       campos y formularios que terminan en WhatsApp
 │  └─ icons/       glifos de marca y mapas de iconos
 ├─ sections/       secciones de la home
 ├─ pages/          rutas
-├─ data/           contenido de demostración (catálogo, marcas, institucional)
-├─ context/        estado de la cotización (persistido en localStorage)
-├─ lib/            utilidades (formato MXN, imágenes, cn)
+├─ data/           catálogo, datos del negocio y textos legales
+├─ context/        estado de la lista (persistido en localStorage)
+├─ lib/            búsqueda, mensajes de WhatsApp, formato
 └─ styles/         theme.css — el sistema de diseño
+tests/             flujo de pedido, formularios, búsqueda y accesibilidad
 ```
 
-## Cotización, no carrito
+## Datos del negocio
 
-El comprador mayorista arma una **cotización**, no una compra. `src/context/` mantiene las
-líneas en `localStorage`, calcula subtotal y ahorro contra precio de lista, valida el pedido
-mínimo y genera un mensaje de WhatsApp con SKU × cantidad.
+`src/data/business.ts` es la única fuente de sucursal, horario, teléfono, envío gratis y crédito. No
+se publican cifras ni promesas que el negocio no haya confirmado; `tests/accessibility.spec.ts`
+falla si reaparecen las del demo.
 
-## Antes de producción
+## Pedidos y formularios
 
-- Las fotografías son de Unsplash y se resuelven por id en `src/lib/images.ts`.
-  Sustituir por fotografía propia cambiando únicamente ese archivo.
-- Las marcas se dibujan como logotipos tipográficos (`BrandWordmark`) porque el demo no
-  incluye archivos de logo licenciados.
-- Los glifos sociales en `src/components/icons/SocialIcons.tsx` son originales simplificados;
-  reemplazar por los assets oficiales de cada plataforma.
-- `src/data/` es contenido de demostración: catálogo, precios, sucursales y testimonios deben
-  reemplazarse con datos reales antes de publicar.
-# buda-belleza
+No hay backend. La lista y los formularios escriben un mensaje (`src/lib/whatsapp.ts`) y abren
+WhatsApp; el sitio no sabe si el mensaje se envió, así que nunca debe decir «enviado».
+
+## Búsqueda
+
+`src/lib/search.ts` exige todas las palabras en cualquier orden, entiende sinónimos y abreviaturas
+del punto de venta (`SYNONYM_GROUPS`), tolera errores de dedo y trata los tonos como exactos: «6.3»
+nunca devuelve «6.31».
+
+## Antes de publicar
+
+- Revisar `src/data/legal.ts` con el negocio: razón social, devoluciones y garantías.
+- Confirmar las cuentas de `src/data/social-links.ts`.
+- Los testimonios están ocultos hasta agregar reales en `src/data/institutional.ts`.
+- Las fotos de categoría son de Unsplash (`src/lib/images.ts`).

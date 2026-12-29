@@ -14,6 +14,7 @@ export function NotFoundPage() {
         <div className="relative isolate flex w-full max-w-3xl flex-col items-center overflow-x-clip text-center">
           <span
             aria-hidden="true"
+            data-decorative
             className="font-display text-display-2xl text-brand-100 pointer-events-none absolute inset-x-0 -top-2 -z-10 origin-top scale-[1.7] leading-none font-semibold select-none"
           >
             404
@@ -29,8 +30,7 @@ export function NotFoundPage() {
             </h1>
             <p className="text-lead text-ink-600 max-w-xl">
               Es probable que el enlace haya cambiado al reorganizar el catálogo o que la clave que
-              buscabas ya se haya dado de baja. Tu carrito sigue guardado: desde aquí puedes
-              retomarlo en el punto donde la dejaste.
+              buscabas ya se haya dado de baja. Tu lista sigue guardada en este dispositivo.
             </p>
             <div className="mt-3 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
               <ButtonLink to="/" variant="primary" size="lg" className="w-full sm:w-auto">
@@ -74,7 +74,7 @@ export function NotFoundPage() {
                 to="/contacto"
                 className="text-brand-600 decoration-brand-200 hover:decoration-brand-600 font-semibold underline decoration-1 underline-offset-4 transition-colors duration-250 ease-[var(--ease-out-quint)]"
               >
-                escríbenos y la conseguimos
+                Escríbenos
               </Link>
               .
             </p>

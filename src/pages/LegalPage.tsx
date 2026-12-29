@@ -108,14 +108,8 @@ export function LegalPage() {
 
             <div className="bg-surface ring-line rounded-panel mt-10 p-7 ring-1">
               <p className="text-ink-700">
-                ¿Tienes dudas sobre este documento? Escríbenos a{' '}
-                <a
-                  href="mailto:ventas@budabelleza.mx"
-                  className="text-brand-700 font-semibold underline underline-offset-4"
-                >
-                  ventas@budabelleza.mx
-                </a>{' '}
-                o habla con tu asesor asignado.
+                ¿Tienes dudas sobre este documento? Escríbenos por WhatsApp o visítanos en la
+                sucursal.
               </p>
               <ButtonLink to="/contacto" variant="outline" size="sm" className="mt-5">
                 Ir a contacto

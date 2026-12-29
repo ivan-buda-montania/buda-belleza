@@ -18,27 +18,28 @@ export const legalDocuments: LegalDocument[] = [
     title: 'Aviso de privacidad',
     eyebrow: 'Legal',
     summary:
-      'Cómo Buda Belleza S.A. de C.V. recaba, usa y protege los datos personales de sus clientes mayoristas.',
-    updated: '1 de julio de 2026',
+      'Cómo Buda Belleza S.A. de C.V. recaba, usa y protege los datos personales de sus clientes.',
+    updated: '28 de diciembre de 2026',
     sections: [
       {
         heading: 'Responsable',
         body: [
-          'Buda Belleza S.A. de C.V., con domicilio en Av. Insurgentes Sur 1425, Col. Insurgentes Mixcoac, Ciudad de México, es responsable del tratamiento de tus datos personales conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.',
+          'Buda Belleza S.A. de C.V., con domicilio en Primero de Mayo, 89400 Ciudad Madero, Tamaulipas, es responsable del tratamiento de tus datos personales conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.',
         ],
       },
       {
         heading: 'Datos que recabamos',
         body: [
-          'Para dar de alta una cuenta mayorista recabamos nombre del titular, nombre comercial, RFC, domicilio fiscal y de entrega, correo electrónico y teléfono de contacto.',
-          'Para la operación de crédito podemos solicitar referencias comerciales y estados de cuenta. No recabamos datos personales sensibles.',
+          'Cuando nos escribes por WhatsApp recibimos tu número de teléfono y los datos que decidas compartir: nombre, ciudad, negocio y los productos que te interesan. Los formularios de este sitio solo preparan ese mensaje: no lo guardan en un servidor.',
+          'Tu lista de productos, tu nombre y tu ciudad se conservan en tu propio navegador para que no tengas que escribirlos de nuevo.',
+          'Solo si solicitas factura o crédito te pediremos RFC, datos fiscales o referencias comerciales. No recabamos datos personales sensibles.',
         ],
       },
       {
         heading: 'Finalidades',
         body: [
-          'Finalidades primarias: validar tu alta como cliente mayorista, emitir cotizaciones y facturas CFDI 4.0, procesar y entregar pedidos, atender garantías y evaluar líneas de crédito.',
-          'Finalidades secundarias: enviarte novedades de catálogo, invitaciones a capacitación y promociones por volumen. Puedes oponerte a estas últimas en cualquier momento sin que afecte tu cuenta.',
+          'Finalidades primarias: responder tu mensaje, confirmar precios y existencias, entregar tu pedido, emitir facturas CFDI y evaluar solicitudes de crédito.',
+          'Finalidades secundarias: enviarte novedades y promociones. Puedes oponerte a estas últimas en cualquier momento.',
         ],
       },
       {
@@ -50,7 +51,7 @@ export const legalDocuments: LegalDocument[] = [
       {
         heading: 'Derechos ARCO',
         body: [
-          'Puedes solicitar el acceso, rectificación, cancelación u oposición al tratamiento de tus datos escribiendo a privacidad@budabelleza.mx desde el correo registrado en tu cuenta. Respondemos en un plazo máximo de 20 días hábiles.',
+          'Puedes solicitar el acceso, rectificación, cancelación u oposición al tratamiento de tus datos escribiéndonos por WhatsApp al +52 55 4321 8800 o en nuestra sucursal. Respondemos en un plazo máximo de 20 días hábiles.',
         ],
       },
       {
@@ -63,36 +64,34 @@ export const legalDocuments: LegalDocument[] = [
   },
   {
     slug: 'terminos-de-venta',
-    title: 'Términos de venta mayorista',
+    title: 'Términos de venta',
     eyebrow: 'Legal',
-    summary:
-      'Condiciones comerciales aplicables a toda compra realizada bajo una cuenta mayorista de Buda Belleza.',
-    updated: '1 de julio de 2026',
+    summary: 'Condiciones comerciales aplicables a las compras en Buda Belleza.',
+    updated: '28 de diciembre de 2026',
     sections: [
       {
         heading: 'Quién puede comprar',
         body: [
-          'La lista mayorista está reservada a negocios del sector belleza con actividad comprobable: salones, barberías, estudios de uñas, spas, tiendas especializadas y profesionales con cédula. El alta requiere RFC y evidencia del negocio, y se valida en un máximo de 24 horas hábiles.',
+          'Cualquier persona o negocio puede comprar. No se requiere RFC ni una cuenta; los datos fiscales solo se piden para facturar.',
         ],
       },
       {
-        heading: 'Precios y pedido mínimo',
+        heading: 'Precios',
         body: [
-          'Los precios mostrados son mayoristas, en pesos mexicanos y no incluyen IVA ni costo de envío. El pedido mínimo es de $3,000 MXN.',
-          'Los descuentos por volumen se aplican por SKU a partir de 6 piezas y escalan por caja completa. Los precios pueden cambiar sin previo aviso por ajustes de fábrica o tipo de cambio; el precio válido es el de la cotización confirmada.',
+          'La lista que envías desde este sitio es una solicitud, no una compra. El precio, las existencias y el costo de envío son los que te confirmemos por WhatsApp.',
+          'El precio de mayoreo se acuerda en cada pedido según los productos y cantidades.',
         ],
       },
       {
-        heading: 'Formas de pago y crédito',
+        heading: 'Pago y crédito',
         body: [
-          'Aceptamos tarjeta de crédito y débito, transferencia SPEI y efectivo en sucursal. Después de tres pedidos liquidados en tiempo puedes solicitar línea de crédito a 30 días, sujeta a revisión de historial y referencias comerciales.',
-          'La falta de pago en la fecha pactada suspende la línea de crédito y genera intereses moratorios conforme al contrato de crédito firmado.',
+          'Las formas de pago se confirman por WhatsApp al cerrar tu pedido. Manejamos crédito a 30 días, sujeto a revisión.',
         ],
       },
       {
         heading: 'Facturación',
         body: [
-          'Emitimos CFDI 4.0 con los datos fiscales registrados en tu cuenta. Los cambios de datos fiscales deben notificarse antes de confirmar el pedido; una vez timbrada, la factura sólo puede cancelarse dentro del mismo mes calendario.',
+          'Emitimos factura electrónica CFDI con los datos fiscales que nos proporciones. Solicítala antes de confirmar el pedido.',
         ],
       },
       {
@@ -114,40 +113,31 @@ export const legalDocuments: LegalDocument[] = [
     slug: 'politica-de-envios',
     title: 'Política de envíos',
     eyebrow: 'Legal',
-    summary:
-      'Tiempos de surtido, cobertura, costos y qué hacer si tu pedido llega incompleto o dañado.',
-    updated: '1 de julio de 2026',
+    summary: 'Tiempos, costos, recolección y qué hacer si tu pedido llega incompleto o dañado.',
+    updated: '28 de diciembre de 2026',
     sections: [
       {
-        heading: 'Tiempos de surtido',
+        heading: 'Tiempos de entrega',
         body: [
-          'Los pedidos confirmados y pagados antes de las 14:00 horas se surten el mismo día hábil desde el centro de distribución más cercano. Los pedidos posteriores salen al día hábil siguiente.',
-        ],
-      },
-      {
-        heading: 'Cobertura y plazos',
-        body: [
-          'Zona metropolitana de la Ciudad de México, Guadalajara y Monterrey: ruta propia con entrega en 24 horas hábiles.',
-          'Resto del país: paquetería nacional con entrega estimada entre 2 y 4 días hábiles. Las zonas extendidas pueden sumar un día adicional.',
+          'El tiempo de entrega depende de tu ciudad y de las existencias. Te lo confirmamos por WhatsApp junto con tu pedido.',
         ],
       },
       {
         heading: 'Costos',
         body: [
-          'El envío es sin costo en pedidos iguales o mayores a $6,000 MXN antes de IVA. Por debajo de ese monto se cobra la tarifa de paquetería vigente, que se muestra en la cotización antes de confirmar.',
-          'El mobiliario y el equipo voluminoso cotizan flete por separado según destino.',
+          'El envío es gratis en pedidos desde $6,000 MXN. Por debajo de ese monto te confirmamos el costo antes de que pagues.',
         ],
       },
       {
         heading: 'Recolección en sucursal',
         body: [
-          'Puedes recoger sin costo en cualquiera de nuestras tres sucursales. Te avisamos por WhatsApp cuando el pedido esté listo; lo resguardamos hasta por 5 días hábiles.',
+          'Puedes recoger sin costo en nuestra sucursal de Ciudad Madero, Tamaulipas. Espera nuestra confirmación por WhatsApp antes de pasar.',
         ],
       },
       {
         heading: 'Pedido incompleto o dañado',
         body: [
-          'Revisa tu pedido al momento de recibirlo. Reporta faltantes o daño de transporte dentro de las 48 horas siguientes a la entrega, con fotografía del empaque y del comprobante, a ventas@budabelleza.mx o por WhatsApp.',
+          'Revisa tu pedido al momento de recibirlo. Reporta faltantes o daño de transporte dentro de las 48 horas siguientes a la entrega, con fotografía del empaque y del comprobante, por WhatsApp.',
           'Reemplazamos la pieza afectada sin costo en el siguiente envío programado o la abonamos a tu cuenta, según prefieras.',
         ],
       },

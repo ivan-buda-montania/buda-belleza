@@ -27,3 +27,7 @@ dist-ssr
 db/*.sqlite
 db/*.sqlite.partial
 *.fdb
+
+# Playwright
+test-results
+playwright-report

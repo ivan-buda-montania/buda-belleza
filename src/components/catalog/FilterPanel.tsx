@@ -4,7 +4,7 @@ import { brands } from '../../data/brands';
 import { categories } from '../../data/categories';
 import { products } from '../../data/products';
 import { cn } from '../../lib/cn';
-import { normalizeText, productMatches } from '../../lib/text';
+import { productMatches } from '../../lib/catalog-search';
 import { formatInteger } from '../../lib/format';
 import type { CategorySlug } from '../../types/category';
 import type { Product, ProductTag } from '../../types/product';
@@ -130,7 +130,7 @@ export function FilterPanel({
 }: FilterPanelProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   // Each axis's counts ignore that axis, so a selected option never hides its siblings' tallies.
-  const term = normalizeText(searchTerm.trim());
+  const term = searchTerm.trim();
   const categoryCounts = useMemo(
     () =>
       countBy(
@@ -197,7 +197,7 @@ export function FilterPanel({
                 trailing={
                   <span className="text-ink-400 shrink-0 text-xs tabular-nums">
                     {formatInteger(count)}
-                    <span className="sr-only"> referencias</span>
+                    <span className="sr-only"> productos</span>
                   </span>
                 }
               />
@@ -222,7 +222,7 @@ export function FilterPanel({
                 trailing={
                   <span className="text-ink-400 shrink-0 text-xs tabular-nums">
                     {formatInteger(count)}
-                    <span className="sr-only"> referencias</span>
+                    <span className="sr-only"> productos</span>
                   </span>
                 }
               />
@@ -258,7 +258,7 @@ export function FilterPanel({
 
       <p className="border-line text-ink-500 border-t pt-4 text-xs">
         {formatInteger(resultCount)}{' '}
-        {resultCount === 1 ? 'referencia coincide' : 'referencias coinciden'} con estos filtros
+        {resultCount === 1 ? 'producto coincide' : 'productos coinciden'} con estos filtros
       </p>
     </div>
   );
