@@ -9,7 +9,7 @@ export const CREDIT_DAYS = 30;
 /** Free-shipping threshold, in MXN. */
 export const FREE_SHIPPING_MXN = 6000;
 
-export const PHONE = { label: '+52 55 4321 8800', href: 'tel:+525543218800' } as const;
+export const PHONE = { label: '+52 833 105 7952', href: 'tel:+528331057952' } as const;
 
 export const branch: Branch = {
   city: 'Ciudad Madero',

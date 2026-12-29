@@ -30,7 +30,7 @@ test('from search to a complete WhatsApp order', async ({ page }) => {
   const { number, text } = await whatsappFrom(page, () =>
     drawer.getByRole('link', { name: 'Pedir por WhatsApp' }).click(),
   );
-  expect(number).toBe('525543218800');
+  expect(number).toBe('528331057952');
   expect(text).toContain('• 2 × TINTE NEFERTITI 6.3 (clave ');
   expect(text).toMatch(/• 1 × .*KUUL/);
   expect(text).toContain('Nombre: Ana\nCiudad: Tampico\nEntrega: Recoger en sucursal');

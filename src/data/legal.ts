@@ -51,7 +51,7 @@ export const legalDocuments: LegalDocument[] = [
       {
         heading: 'Derechos ARCO',
         body: [
-          'Puedes solicitar el acceso, rectificación, cancelación u oposición al tratamiento de tus datos escribiéndonos por WhatsApp al +52 55 4321 8800 o en nuestra sucursal. Respondemos en un plazo máximo de 20 días hábiles.',
+          'Puedes solicitar el acceso, rectificación, cancelación u oposición al tratamiento de tus datos escribiéndonos por WhatsApp al +52 833 105 7952 o en nuestra sucursal. Respondemos en un plazo máximo de 20 días hábiles.',
         ],
       },
       {
