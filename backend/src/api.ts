@@ -11,6 +11,15 @@ import {
   type ProductInput,
   type Publication,
 } from './catalog.ts';
+import {
+  MAX_ORDER_BYTES,
+  parseEvent,
+  parseOrder,
+  type Activity,
+  type Order,
+  type ShopperEvent,
+} from './orders.ts';
+import { FOLIO_PATTERN } from '../../src/lib/folio.ts';
 
 export const STAFF_GROUP = 'staff';
 
@@ -35,6 +44,11 @@ export interface Store {
   /** Throws ConflictError if the brand exists. */
   addBrand(brand: Brand): Promise<void>;
   writePublication(publication: Publication): Promise<void>;
+  /** Does nothing if the folio exists: orders never change once saved. */
+  addOrder(order: Order, now: Date): Promise<void>;
+  deleteOrder(folio: string): Promise<void>;
+  count(event: ShopperEvent, now: Date): Promise<void>;
+  readActivity(now: Date): Promise<Activity>;
 }
 
 export interface UploadTarget {
@@ -45,6 +59,8 @@ export interface UploadTarget {
 export interface Files {
   createUpload(path: string): Promise<UploadTarget>;
   writeCatalog(catalog: CatalogFile): Promise<void>;
+  /** The published one. */
+  readCatalog(): Promise<CatalogFile>;
 }
 
 export interface ApiRequest {
@@ -65,17 +81,25 @@ const fail = (status: number, error: string, extra = {}): ApiResponse => ({
   body: { error, ...extra },
 });
 
+/** Shoppers have no account: they can only leave an order or add to a counter. */
+export const PUBLIC_ROUTES: ReadonlySet<string> = new Set(['POST /api/orders', 'POST /api/events']);
+
 export async function handle(
   request: ApiRequest,
   store: Store,
   files: Files,
   now = () => new Date(),
 ): Promise<ApiResponse> {
-  if (!request.user) return fail(401, 'Inicia sesión para continuar.');
-  if (!request.user.groups.includes(STAFF_GROUP)) {
+  const route = `${request.method} ${request.path}`;
+  const isPublic = PUBLIC_ROUTES.has(route);
+  if (isPublic && (request.body?.length ?? 0) > MAX_ORDER_BYTES) {
+    return fail(413, 'Solicitud demasiado grande.');
+  }
+  if (!isPublic && !request.user) return fail(401, 'Inicia sesión para continuar.');
+  if (!isPublic && !request.user?.groups.includes(STAFF_GROUP)) {
     return fail(403, 'Tu cuenta no tiene permiso para editar el catálogo.');
   }
-  const by = request.user.email;
+  const by = request.user?.email ?? '';
 
   let body: Record<string, unknown> = {};
   if (request.body) {
@@ -87,7 +111,28 @@ export async function handle(
     }
   }
 
-  switch (`${request.method} ${request.path}`) {
+  switch (route) {
+    case 'POST /api/orders': {
+      const order = parseOrder(body, await files.readCatalog(), now());
+      if (!order) return fail(400, 'Pedido no válido.');
+      await store.addOrder(order, now());
+      return { status: 200, body: { folio: order.folio } };
+    }
+    case 'POST /api/events': {
+      const event = parseEvent(body);
+      if (!event) return fail(400, 'Solicitud no válida.');
+      await store.count(event, now());
+      return { status: 200, body: {} };
+    }
+    case 'GET /api/activity':
+      return { status: 200, body: await store.readActivity(now()) };
+    case 'POST /api/orders/delete': {
+      if (typeof body.folio !== 'string' || !FOLIO_PATTERN.test(body.folio)) {
+        return fail(400, 'Folio no válido.');
+      }
+      await store.deleteOrder(body.folio);
+      return { status: 200, body: {} };
+    }
     case 'GET /api/catalog':
       return { status: 200, body: await store.readCatalog() };
     case 'POST /api/products':

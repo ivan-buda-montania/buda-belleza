@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { resolveLines } from '../data/products';
 import {
   DETAILS_STORAGE_KEY,
@@ -12,7 +12,11 @@ import {
   type PastOrder,
   type QuoteLine,
 } from './quote-store';
+import { createFolio } from '../lib/folio';
+import { saveOrder, savesOrders, track } from '../lib/track';
 import type { Product } from '../types/product';
+
+const SAME_ORDER_MS = 60 * 60 * 1000;
 
 interface StoredLine {
   id: string;
@@ -42,8 +46,8 @@ const toStored = (lines: QuoteLine[]): StoredLine[] =>
 const parseLines = (value: unknown) => resolveLines(value as StoredLine[]);
 
 const parseOrders = (value: unknown): PastOrder[] =>
-  (value as { at: string; lines: StoredLine[] }[])
-    .map(({ at, lines }) => ({ at, lines: resolveLines(lines) }))
+  (value as { at: string; folio?: string; lines: StoredLine[] }[])
+    .map(({ at, folio, lines }) => ({ at, folio, lines: resolveLines(lines) }))
     .filter((order) => order.lines.length > 0);
 
 /** Same products and quantities, in any order. */
@@ -83,6 +87,7 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
   useEffect(() => writeStorage(DETAILS_STORAGE_KEY, details), [details]);
 
   const add = useCallback((product: Product) => {
+    track({ type: 'add' });
     setLines((current) =>
       current.some((line) => line.product.id === product.id)
         ? current
@@ -91,6 +96,7 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addLines = useCallback((added: QuoteLine[]) => {
+    track({ type: 'add' });
     setLines((current) => {
       const next = new Map(current.map((line) => [line.product.id, line]));
       for (const line of added) next.set(line.product.id, line);
@@ -98,18 +104,31 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const rememberOrder = useCallback(() => {
-    const order: PastOrder = { at: new Date().toISOString(), lines };
-    // Sending the same list twice is one order.
+  const placed = useRef<{ key: string; at: number; folio: string }>(undefined);
+  const placeOrder = useCallback(() => {
+    const now = new Date();
+    let folio: string | undefined;
+    if (savesOrders) {
+      // Tapping again, e.g. after coming back from WhatsApp, is still the same order.
+      const key = JSON.stringify([signature(lines), details]);
+      const last = placed.current;
+      const again = last?.key === key && now.getTime() - last.at < SAME_ORDER_MS;
+      folio = again ? last.folio : createFolio(now);
+      placed.current = { key, at: now.getTime(), folio };
+      saveOrder(folio, lines, details);
+    }
+
+    const order: PastOrder = { at: now.toISOString(), lines, folio };
     const others = sent.filter((past) => signature(past.lines) !== signature(lines));
     const next = [order, ...others].slice(0, MAX_ORDERS);
     setSent(next);
     // Written here, not in an effect: the browser may leave for WhatsApp right after the tap.
     writeStorage(
       ORDERS_STORAGE_KEY,
-      next.map((past) => ({ at: past.at, lines: toStored(past.lines) })),
+      next.map((past) => ({ at: past.at, folio: past.folio, lines: toStored(past.lines) })),
     );
-  }, [lines, sent]);
+    return folio;
+  }, [lines, details, sent]);
 
   const setQuantity = useCallback((productId: string, quantity: number) => {
     setLines((current) =>
@@ -141,7 +160,7 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
       orders: sent.filter((past) => signature(past.lines) !== signature(lines)),
       add,
       addLines,
-      rememberOrder,
+      placeOrder,
       setQuantity,
       setDetails,
       clear,
@@ -155,7 +174,7 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
       isOpen,
       add,
       addLines,
-      rememberOrder,
+      placeOrder,
       setQuantity,
       setDetails,
       clear,

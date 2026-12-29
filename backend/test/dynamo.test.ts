@@ -74,4 +74,33 @@ test('DynamoDB store keeps the same promises as the local one', { skip: !local }
   assert.deepEqual(catalog.published, publication);
   assert.deepEqual(catalog.brands, [{ id: 'kuul', name: 'Kuul' }]);
   assert.equal(catalog.products.length, 100);
+
+  const now = new Date();
+  const order = { at: now.toISOString(), lines: [{ id: 'P0', name: 'Editado', quantity: 2 }] };
+  const [older, newer] = ['BB-261228-AAAAA', 'BB-261229-BBBBB'];
+  await store.addOrder({ ...order, folio: older, at: '2026-12-28T00:00:00.000Z' }, now);
+  await store.addOrder({ ...order, folio: newer, at: '2026-12-29T00:00:00.000Z' }, now);
+  await store.addOrder({ ...order, folio: newer, name: 'Otra' }, now);
+  // Expired, but not yet removed by DynamoDB.
+  await store.addOrder({ ...order, folio: 'BB-250101-CCCCC' }, new Date('2025-01-01T00:00:00Z'));
+  await store.count({ type: 'add' }, now);
+  await store.count({ type: 'search', term: 'tinte', found: true }, now);
+  await store.count({ type: 'search', term: 'tinte', found: false }, now);
+  await store.count({ type: 'search', found: false }, now);
+  const activity = await store.readActivity(now);
+  assert.deepEqual(
+    activity.orders.map(({ folio, name }) => [folio, name]),
+    [
+      [newer, undefined],
+      [older, undefined],
+    ],
+  );
+  assert.ok(!('expiresAt' in activity.orders[0]));
+  assert.deepEqual(
+    { ...activity.days[0], date: '' },
+    { date: '', searches: 3, adds: 1, whatsapp: 0 },
+  );
+  assert.deepEqual(activity.searches, [{ term: 'tinte', count: 2, misses: 1 }]);
+  await store.deleteOrder(newer);
+  assert.equal((await store.readActivity(now)).orders.length, 1);
 });

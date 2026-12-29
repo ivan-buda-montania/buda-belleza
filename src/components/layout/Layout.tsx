@@ -10,6 +10,7 @@ import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 import { RouteFallback } from './RouteFallback';
 import { ScrollToTop } from './ScrollToTop';
+import { WhatsappTaps } from './WhatsappTaps';
 
 export function Layout() {
   return (
@@ -23,6 +24,7 @@ export function Layout() {
 
       <Canonical />
       <ScrollToTop />
+      <WhatsappTaps />
       <AnnouncementBar />
       <Navbar />
 

@@ -8,6 +8,7 @@ import { cn } from '../../lib/cn';
 import { findCategories, searchCatalog, sortByRelevance } from '../../lib/catalog-search';
 import { formatPrice, formatProductCount } from '../../lib/format';
 import { productPath } from '../../lib/links';
+import { trackSearch } from '../../lib/track';
 import type { Category } from '../../types/category';
 import type { Product } from '../../types/product';
 import { ProductThumb } from '../product/ProductThumb';
@@ -110,6 +111,7 @@ export function SearchBar({ className }: SearchBarProps) {
   };
 
   const selectSuggestion = (suggestion: Suggestion) => {
+    trackSearch(term, true);
     setOpen(false);
     setQuery('');
     inputRef.current?.blur();

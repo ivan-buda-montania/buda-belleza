@@ -37,6 +37,7 @@ function persist(file: string, data: string | Buffer) {
 
 const files: Files = {
   createUpload: async (path) => ({ url: `${ORIGIN}/upload`, fields: { key: path } }),
+  readCatalog: async () => live,
   writeCatalog: async (catalog) => {
     live = catalog;
     persist(liveFile, JSON.stringify(catalog));

@@ -7,24 +7,36 @@ import {
 import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import {
   BatchGetCommand,
+  DeleteCommand,
   type BatchGetCommandOutput,
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
   QueryCommand,
   TransactWriteCommand,
+  UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { ConflictError, type Files, type Store } from './api.ts';
 import type { AdminProduct, Brand, Publication } from './catalog.ts';
+import {
+  expiresAt,
+  mergeSearches,
+  searchMonths,
+  type DayCounts,
+  type Order,
+  type SearchCount,
+} from './orders.ts';
+import { storeDate } from '../../src/lib/folio.ts';
 import { renderSitemap } from './pages.ts';
 
 const MAX_PHOTO_BYTES = 3_000_000;
+const MAX_ORDERS_SHOWN = 200;
 const PUBLICATION_KEY = { pk: 'META', sk: 'PUBLICATION' };
 
 /** Removes the table keys before data leaves the store. */
 function strip<T>(item: Record<string, unknown>): T {
-  const { pk: _pk, sk: _sk, ...rest } = item;
+  const { pk: _pk, sk: _sk, expiresAt: _expiresAt, ...rest } = item;
   return rest as T;
 }
 
@@ -51,6 +63,42 @@ export function createDynamoStore(table: string): Store {
     } while (start);
     return items;
   }
+
+  /** The latest items of a partition whose sort key is a date or starts with one. */
+  async function readLatest<T>(pk: string, limit: number, now: Date): Promise<T[]> {
+    const page = await db.send(
+      new QueryCommand({
+        TableName: table,
+        KeyConditionExpression: 'pk = :pk',
+        ExpressionAttributeValues: { ':pk': pk },
+        ScanIndexForward: false,
+        Limit: limit,
+      }),
+    );
+    // DynamoDB may take a few days to remove what has expired.
+    return (page.Items ?? [])
+      .filter((item) => Number(item.expiresAt) > now.getTime() / 1000)
+      .map((item) => strip<T>(item));
+  }
+
+  const add = (pk: string, sk: string, amounts: Record<string, number>, now: Date, term = '') =>
+    db.send(
+      new UpdateCommand({
+        TableName: table,
+        Key: { pk, sk },
+        UpdateExpression: `ADD ${Object.keys(amounts)
+          .map((key) => `#${key} :${key}`)
+          .join(', ')} SET expiresAt = :expiresAt, term = :term`,
+        ExpressionAttributeNames: Object.fromEntries(
+          Object.keys(amounts).map((key) => [`#${key}`, key]),
+        ),
+        ExpressionAttributeValues: {
+          ...Object.fromEntries(Object.entries(amounts).map(([key, value]) => [`:${key}`, value])),
+          ':expiresAt': expiresAt(now),
+          ':term': term,
+        },
+      }),
+    );
 
   const readBrands = () => readPartition<Brand>('BRAND');
 
@@ -129,12 +177,67 @@ export function createDynamoStore(table: string): Store {
         new PutCommand({ TableName: table, Item: { ...PUBLICATION_KEY, ...publication } }),
       );
     },
+    async addOrder(order, now) {
+      try {
+        await db.send(
+          new PutCommand({
+            TableName: table,
+            Item: { pk: 'ORDER', sk: order.folio, ...order, expiresAt: expiresAt(now) },
+            ConditionExpression: 'attribute_not_exists(pk)',
+          }),
+        );
+      } catch (error) {
+        if (!(error instanceof ConditionalCheckFailedException)) throw error;
+      }
+    },
+    async deleteOrder(folio) {
+      await db.send(new DeleteCommand({ TableName: table, Key: { pk: 'ORDER', sk: folio } }));
+    },
+    async count(event, now) {
+      const today = storeDate(now);
+      const counter = { search: 'searches', add: 'adds', whatsapp: 'whatsapp' }[event.type];
+      await add('DAY', today, { [counter]: 1 }, now);
+      if (event.type === 'search' && event.term) {
+        const misses = event.found ? 0 : 1;
+        await add(`SEARCH#${today.slice(0, 7)}`, event.term, { count: 1, misses }, now, event.term);
+      }
+    },
+    async readActivity(now) {
+      const [orders, days, searches] = await Promise.all([
+        readLatest<Order>('ORDER', MAX_ORDERS_SHOWN, now),
+        db.send(
+          new QueryCommand({
+            TableName: table,
+            KeyConditionExpression: 'pk = :pk AND sk > :since',
+            ExpressionAttributeValues: {
+              ':pk': 'DAY',
+              ':since': storeDate(new Date(now.getTime() - 30 * 86_400_000)),
+            },
+          }),
+        ),
+        Promise.all(
+          searchMonths(now).map((month) => readPartition<SearchCount>(`SEARCH#${month}`)),
+        ),
+      ]);
+      return {
+        orders: orders.sort((a, b) => b.at.localeCompare(a.at)),
+        days: (days.Items ?? []).map(({ sk, searches = 0, adds = 0, whatsapp = 0 }): DayCounts => ({
+          date: sk,
+          searches,
+          adds,
+          whatsapp,
+        })),
+        searches: mergeSearches(searches),
+      };
+    },
   };
 }
 
 export function createS3Files(bucket: string): Files {
   const s3 = new S3Client({});
+  const readFile = createFileReader(bucket);
   return {
+    readCatalog: async () => JSON.parse(await readFile('catalog/catalog.json')),
     createUpload(path) {
       const CacheControl = 'public, max-age=31536000, immutable';
       return createPresignedPost(s3, {

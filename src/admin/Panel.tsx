@@ -1,4 +1,12 @@
-import { Camera, FileSpreadsheet, LogOut, Plus, RotateCcw, Search } from 'lucide-react';
+import {
+  Camera,
+  ClipboardList,
+  FileSpreadsheet,
+  LogOut,
+  Plus,
+  RotateCcw,
+  Search,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AdminCatalog, AdminProduct, ProductInput } from '../../backend/src/catalog';
 import { Logotype } from '../components/layout/Logotype';
@@ -14,6 +22,7 @@ import { SignedOutError } from './auth';
 import { Dialog, ErrorNote, errorMessage } from './Dialog';
 import { ImportDialog } from './ImportDialog';
 import { isPending, matchesFilter, toInput, type FilterKey } from './model';
+import { OrdersView } from './OrdersView';
 import { preparePhoto } from './photo';
 import { ProductEditor } from './ProductEditor';
 
@@ -47,6 +56,7 @@ interface PanelProps {
 }
 
 export function Panel({ onSignOut }: PanelProps) {
+  const [showsOrders, setShowsOrders] = useState(false);
   const [catalog, setCatalog] = useState<AdminCatalog>();
   const [loadError, setLoadError] = useState('');
   const [query, setQuery] = useState('');
@@ -203,6 +213,8 @@ export function Panel({ onSignOut }: PanelProps) {
     );
   }
 
+  if (showsOrders) return <OrdersView onBack={() => setShowsOrders(false)} guard={guard} />;
+
   const pending = catalog.products.filter((product) => isPending(product, published)).length;
   const visible = results.slice(0, page * PAGE_SIZE);
   // Only what is still on the filtered list can be changed in bulk.
@@ -232,6 +244,14 @@ export function Panel({ onSignOut }: PanelProps) {
       <header className="bg-surface border-line sticky top-0 z-30 border-b">
         <div className="mx-auto flex h-16 max-w-4xl items-center gap-2 px-4">
           <Logotype className="mr-auto" />
+          <button
+            type="button"
+            onClick={() => setShowsOrders(true)}
+            aria-label="Pedidos"
+            className="text-ink-700 hover:bg-ink-100 grid h-11 w-11 cursor-pointer place-items-center rounded-full"
+          >
+            <ClipboardList aria-hidden="true" className="h-5 w-5" />
+          </button>
           <button
             type="button"
             onClick={() => onSignOut()}

@@ -5,6 +5,7 @@ import type {
   ProductInput,
   Publication,
 } from '../../backend/src/catalog';
+import type { Activity } from '../../backend/src/orders';
 import { MAX_BATCH } from '../../backend/src/catalog';
 import { backendUrl } from '../data/source';
 import { getToken, SignedOutError } from './auth';
@@ -43,6 +44,8 @@ async function request<T>(method: 'GET' | 'POST', path: string, body?: object): 
 
 export const fetchCatalog = () => request<AdminCatalog>('GET', 'catalog');
 export const createBrand = (name: string) => request<Brand>('POST', 'brands', { name });
+export const fetchActivity = () => request<Activity>('GET', 'activity');
+export const deleteOrder = (folio: string) => request<object>('POST', 'orders/delete', { folio });
 export const publish = () => request<Publication>('POST', 'publish');
 
 /** Saves in batches and reports each one, so a failure midway keeps what was already saved. */

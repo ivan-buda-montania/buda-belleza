@@ -56,7 +56,8 @@ test('the optional details can stay empty', async ({ page }) => {
       .click(),
   );
   expect(text).toContain('• 1 × ');
-  expect(text).not.toMatch(/Nombre|Ciudad:|Entrega/);
+  // This copy of the site has no server, so it promises no folio.
+  expect(text).not.toMatch(/Nombre|Ciudad:|Entrega|Folio/);
 });
 
 test('the card button becomes a stepper and back', async ({ page }) => {
