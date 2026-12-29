@@ -9,6 +9,7 @@ import { lineTotal } from '../../lib/estimate';
 import { formatInteger, formatPrice } from '../../lib/format';
 import { productPath } from '../../lib/links';
 import { listLink } from '../../lib/list-link';
+import { savesOrders } from '../../lib/track';
 import { FormField } from '../forms/FormField';
 import { ProductThumb } from '../product/ProductThumb';
 import { ButtonLink } from '../ui/Button';
@@ -27,7 +28,7 @@ const DELIVERY_OPTIONS: { value: DeliveryMethod; label: string }[] = [
 ];
 
 function OrderDetailsFields() {
-  const { details, setDetails } = useQuote();
+  const { details, setDetails, close } = useQuote();
   const groupName = useId();
 
   return (
@@ -74,6 +75,14 @@ function OrderDetailsFields() {
           </label>
         ))}
       </div>
+      {savesOrders && (
+        <p className="text-ink-600 mt-3 text-xs leading-relaxed">
+          Al pedir guardamos tu lista y estos datos con un folio, durante 12 meses.{' '}
+          <Link to="/aviso-de-privacidad" onClick={close} className="text-brand-700 underline">
+            Aviso de privacidad
+          </Link>
+        </p>
+      )}
     </fieldset>
   );
 }

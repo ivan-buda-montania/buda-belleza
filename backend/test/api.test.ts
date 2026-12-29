@@ -5,6 +5,8 @@ import type { CatalogFile } from '../../src/types/product.ts';
 import { handle, type ApiRequest, type Files } from '../src/api.ts';
 import type { AdminCatalog, AdminProduct, ProductInput } from '../src/catalog.ts';
 import { createMemoryStore } from '../src/memory.ts';
+import { expiresAt, searchMonths, type Activity } from '../src/orders.ts';
+import { createFolio } from '../../src/lib/folio.ts';
 
 const seed: CatalogFile = JSON.parse(
   readFileSync(new URL('../../src/data/catalog.json', import.meta.url), 'utf8'),
@@ -27,6 +29,7 @@ function setup() {
   const { store } = createMemoryStore(seed);
   const published: CatalogFile[] = [];
   const files: Files = {
+    readCatalog: async () => published.at(-1) ?? seed,
     createUpload: async (path) => ({ url: 'https://upload.test', fields: { key: path } }),
     writeCatalog: async (catalog) => void published.push(catalog),
   };
@@ -56,6 +59,8 @@ const routes: [string, string][] = [
   ['POST', '/api/brands'],
   ['POST', '/api/uploads'],
   ['POST', '/api/publish'],
+  ['GET', '/api/activity'],
+  ['POST', '/api/orders/delete'],
 ];
 
 test('only staff can read or change anything', async () => {
@@ -211,4 +216,81 @@ test('brands get a stable id and cannot be duplicated', async () => {
   assert.equal((await call('POST', '/api/brands', { name: 'KUUL' })).status, 409);
   assert.equal((await call('POST', '/api/brands', { name: '!!!' })).status, 400);
   assert.equal((await save({ ...draft, brandId: 'linea-nandu' })).status, 200);
+});
+
+const [first, second] = seed.products;
+const orderBody = (extra = {}) => ({
+  folio: createFolio(),
+  lines: [
+    { id: first.id, quantity: 2, name: 'Nombre falso', price: 1 },
+    { id: 'NO-EXISTE', quantity: 1 },
+  ],
+  name: '  Ana\n\u0000 López ',
+  city: 'Tampico',
+  delivery: 'pickup',
+  ...extra,
+});
+
+test('a shopper can leave an order, but not read, change or fake one', async () => {
+  const { call } = setup();
+  const activity = async () => (await call('GET', '/api/activity')).body as Activity;
+  const body = orderBody();
+  assert.equal((await call('POST', '/api/orders', body, null)).status, 200);
+  const [saved] = (await activity()).orders;
+  assert.equal(saved.folio, body.folio);
+  assert.equal(saved.name, 'Ana López');
+  // Names come from the catalog, unknown products are dropped, invented prices are ignored.
+  assert.deepEqual(saved.lines, [{ id: first.id, name: first.name, quantity: 2 }]);
+
+  const changed = { ...body, lines: [{ id: second.id, quantity: 9 }], name: 'Otra' };
+  await call('POST', '/api/orders', changed, null);
+  assert.deepEqual((await activity()).orders, [saved]);
+
+  await call('POST', '/api/orders/delete', { folio: body.folio });
+  assert.deepEqual((await activity()).orders, []);
+});
+
+test('invalid or oversized orders are refused', async () => {
+  const { call } = setup();
+  const line = { id: first.id, quantity: 1 };
+  for (const extra of [
+    { folio: 'BB-200101-AAAAA' },
+    { folio: `${createFolio()}x` },
+    { folio: 5 },
+    { lines: [] },
+    { lines: 'x' },
+    { lines: [null] },
+    { lines: [{ ...line, quantity: 0 }] },
+    { lines: [{ ...line, quantity: 1.5 }] },
+    { lines: [{ ...line, quantity: '3' }] },
+    { lines: [{ id: 'NO-EXISTE', quantity: 1 }] },
+    { lines: Array(301).fill(line) },
+  ]) {
+    const result = await call('POST', '/api/orders', orderBody(extra), null);
+    assert.equal(result.status, 400, JSON.stringify(extra).slice(0, 80));
+  }
+  const huge = orderBody({ name: 'x'.repeat(40_000) });
+  assert.equal((await call('POST', '/api/orders', huge, null)).status, 413);
+});
+
+test('activity is counted without keeping emails or phone numbers', async () => {
+  const { call } = setup();
+  const event = (body: object) => call('POST', '/api/events', body, null);
+  await event({ type: 'add' });
+  await event({ type: 'whatsapp' });
+  await event({ type: 'search', term: ' Tinte  ROJO ', found: true });
+  await event({ type: 'search', term: 'tinte rojo', found: false });
+  await event({ type: 'search', term: 'ana@example.com', found: false });
+  await event({ type: 'search', term: '833 123 4567', found: false });
+  assert.equal((await event({ type: 'otro' })).status, 400);
+  const { days, searches } = (await call('GET', '/api/activity')).body as Activity;
+  assert.equal(days.length, 1);
+  assert.deepEqual({ ...days[0], date: '' }, { date: '', searches: 4, adds: 1, whatsapp: 1 });
+  assert.deepEqual(searches, [{ term: 'tinte rojo', count: 2, misses: 1 }]);
+});
+
+test('orders expire after 12 months and searches cover the turn of the year', () => {
+  const now = new Date('2026-12-29T18:00:00Z');
+  assert.equal(expiresAt(now), Date.parse('2027-12-29T18:00:00Z') / 1000);
+  assert.deepEqual(searchMonths(new Date('2027-01-02T18:00:00Z')), ['2027-01', '2026-12']);
 });

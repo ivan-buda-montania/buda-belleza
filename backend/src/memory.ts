@@ -2,6 +2,8 @@
 import type { CatalogFile } from '../../src/types/product.ts';
 import { ConflictError, type Store } from './api.ts';
 import { fromPublishedCatalog, type AdminCatalog } from './catalog.ts';
+import type { DayCounts, Order, SearchCount } from './orders.ts';
+import { storeDate } from '../../src/lib/folio.ts';
 
 export function createMemoryStore(seed: CatalogFile, saved?: AdminCatalog) {
   const now = new Date();
@@ -13,6 +15,9 @@ export function createMemoryStore(seed: CatalogFile, saved?: AdminCatalog) {
   const products = new Map(catalog.products.map((product) => [product.id, product]));
   const brands = new Map(catalog.brands.map((brand) => [brand.id, brand]));
   let published = catalog.published;
+  const orders = new Map<string, Order>();
+  const days = new Map<string, DayCounts>();
+  const searches = new Map<string, SearchCount>();
 
   const snapshot = (): AdminCatalog => ({
     products: [...products.values()],
@@ -36,6 +41,31 @@ export function createMemoryStore(seed: CatalogFile, saved?: AdminCatalog) {
     async writePublication(next) {
       published = next;
     },
+    async addOrder(order) {
+      if (!orders.has(order.folio)) orders.set(order.folio, order);
+    },
+    async deleteOrder(folio) {
+      orders.delete(folio);
+    },
+    async count(event, now) {
+      const date = storeDate(now);
+      const day = days.get(date) ?? { date, searches: 0, adds: 0, whatsapp: 0 };
+      days.set(date, day);
+      if (event.type === 'add') day.adds += 1;
+      if (event.type === 'whatsapp') day.whatsapp += 1;
+      if (event.type !== 'search') return;
+      day.searches += 1;
+      if (!event.term) return;
+      const search = searches.get(event.term) ?? { term: event.term, count: 0, misses: 0 };
+      searches.set(event.term, search);
+      search.count += 1;
+      if (!event.found) search.misses += 1;
+    },
+    readActivity: async () => ({
+      orders: [...orders.values()].sort((a, b) => b.at.localeCompare(a.at)),
+      days: [...days.values()],
+      searches: [...searches.values()].sort((a, b) => b.count - a.count),
+    }),
   };
   return { store, snapshot };
 }

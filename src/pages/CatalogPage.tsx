@@ -14,6 +14,7 @@ import { cn } from '../lib/cn';
 import { formatInteger } from '../lib/format';
 import { isSortKey, sortProducts, type SortKey } from '../lib/sort';
 import { buildWhatsappHref, missingProductWhatsappMessage } from '../lib/whatsapp';
+import { trackSearch } from '../lib/track';
 import type { CategorySlug } from '../types/category';
 import type { ProductTag } from '../types/product';
 
@@ -142,6 +143,11 @@ export function CatalogPage() {
   );
 
   const sorted = useMemo(() => sortProducts(filtered, sort, term), [filtered, sort, term]);
+
+  useEffect(() => {
+    // Without the filters: they are not what the shopper was looking for.
+    if (term) trackSearch(term, searchCatalog(term).scores.size > 0);
+  }, [term]);
 
   const activeFilterCount = selectedCategories.length + selectedBrands.length + selectedTags.length;
 

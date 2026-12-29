@@ -20,11 +20,13 @@ const template = Template.fromStack(
   }),
 );
 
-test('every route requires a staff token, except the product pages', () => {
+test('every route requires a staff token, except pages, new orders and counters', () => {
   const routes = Object.values(template.findResources('AWS::ApiGatewayV2::Route'));
   assert.ok(routes.length > 0);
   for (const route of routes) {
-    if (/^(GET|HEAD) \/producto\//.test(route.Properties.RouteKey)) continue;
+    const key: string = route.Properties.RouteKey;
+    if (/^(GET|HEAD) \/producto\//.test(key)) continue;
+    if (key === 'POST /api/orders' || key === 'POST /api/events') continue;
     assert.equal(route.Properties.AuthorizationType, 'JWT');
     assert.ok(route.Properties.AuthorizerId);
   }
@@ -115,4 +117,16 @@ test('pages use the app shell and www goes to the main address', () => {
   const redirect = visit('www.buda.beauty', '/catalogo', { marca: { value: 'x' } });
   assert.equal(redirect.statusCode, 301);
   assert.equal(redirect.headers.location.value, 'https://buda.beauty/catalogo?marca=x');
+});
+
+test('public writes have their own low limit, and what they store expires', () => {
+  template.hasResourceProperties('AWS::ApiGatewayV2::Stage', {
+    RouteSettings: {
+      'POST /api/orders': { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 },
+      'POST /api/events': { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 },
+    },
+  });
+  template.hasResourceProperties('AWS::DynamoDB::GlobalTable', {
+    TimeToLiveSpecification: { AttributeName: 'expiresAt', Enabled: true },
+  });
 });

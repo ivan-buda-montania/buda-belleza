@@ -24,7 +24,7 @@ import {
 import { HttpJwtAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import type { Construct } from 'constructs';
-import { STAFF_GROUP } from '../src/api.ts';
+import { PUBLIC_ROUTES, STAFF_GROUP } from '../src/api.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 
@@ -210,6 +210,8 @@ export class BudaBellezaStack extends Stack {
       billing: dynamodb.Billing.onDemand(),
       pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
       deletionProtection: true,
+      // Orders and counters, after 12 months.
+      timeToLiveAttribute: 'expiresAt',
       removalPolicy: RemovalPolicy.RETAIN,
     });
 
@@ -283,7 +285,7 @@ export class BudaBellezaStack extends Stack {
         maxAge: Duration.hours(1),
       },
     });
-    httpApi.addStage('Live', {
+    const stage = httpApi.addStage('Live', {
       stageName: '$default',
       autoDeploy: true,
       throttle: { rateLimit: 50, burstLimit: 100 },
@@ -299,6 +301,24 @@ export class BudaBellezaStack extends Stack {
         { jwtAudience: [client.userPoolClientId] },
       ),
     });
+
+    // Public: orders and counters. Their own low limits keep a flood from costing much or from
+    // slowing the panel down.
+    const publicRoutes = [...PUBLIC_ROUTES].flatMap((route) => {
+      const [method, path] = route.split(' ');
+      return httpApi.addRoutes({ path, methods: [method as apigw.HttpMethod], integration });
+    });
+    const liveStage = stage.node.defaultChild as apigw.CfnStage;
+    liveStage.addPropertyOverride(
+      'RouteSettings',
+      Object.fromEntries(
+        [...PUBLIC_ROUTES].map((route) => [
+          route,
+          { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 },
+        ]),
+      ),
+    );
+    for (const route of publicRoutes) liveStage.node.addDependency(route);
 
     // Public: product pages, built only from published files.
     httpApi.addRoutes({

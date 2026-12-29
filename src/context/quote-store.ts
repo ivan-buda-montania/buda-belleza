@@ -20,6 +20,8 @@ export interface PastOrder {
   /** ISO instant; also identifies the order. */
   at: string;
   lines: QuoteLine[];
+  /** Only when the store's server saves orders. */
+  folio?: string;
 }
 
 export interface QuoteState {
@@ -33,8 +35,8 @@ export interface QuoteState {
   add: (product: Product) => void;
   /** Adds several products at once; the ones already listed take the new quantity. */
   addLines: (lines: QuoteLine[]) => void;
-  /** Call when the list is sent. */
-  rememberOrder: () => void;
+  /** Call when the list is sent. Saves the order and returns its folio, if this site has them. */
+  placeOrder: () => string | undefined;
   /** Zero or less removes the line. */
   setQuantity: (productId: string, quantity: number) => void;
   setDetails: (changes: Partial<OrderDetails>) => void;

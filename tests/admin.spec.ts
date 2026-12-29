@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import writeExcelFile from 'write-excel-file/universal-single-thread';
-import { expect, test } from './fixtures';
+import { expect, test, whatsappFrom } from './fixtures';
 
 const BACKEND = 'http://localhost:5191';
 
@@ -50,10 +50,12 @@ test('only staff get in', async ({ page, request }) => {
   await signIn(page, 'cliente@local.test');
   await expect(page.getByRole('alert')).toContainText('no tiene permiso');
   await expect(list(page)).toHaveCount(0);
-  for (const path of ['products', 'publish', 'uploads', 'brands']) {
+  for (const path of ['products', 'publish', 'uploads', 'brands', 'orders/delete']) {
     expect((await request.post(`${BACKEND}/api/${path}`, { data: {} })).status()).toBe(401);
   }
-  expect((await request.get(`${BACKEND}/api/catalog`)).status()).toBe(401);
+  for (const path of ['catalog', 'activity']) {
+    expect((await request.get(`${BACKEND}/api/${path}`)).status()).toBe(401);
+  }
 });
 
 test('a new person replaces the temporary password, stays signed in and can leave', async ({
@@ -275,4 +277,62 @@ test('the store still works when the backend is down', async ({ page }) => {
   await page.route(`${BACKEND}/**`, (route) => route.abort());
   await page.goto('/catalogo');
   await expect(page.getByRole('button', { name: /^Añadir/ }).first()).toBeVisible();
+});
+
+test('an order reaches WhatsApp and the panel with the same folio', async ({ page }) => {
+  await Promise.all([
+    page.waitForResponse(`${BACKEND}/api/events`),
+    page.goto('/catalogo?q=palabra+rarisima'),
+  ]);
+  await page.goto('/producto/5609/kuul-aceite-de-argan');
+  const product = page.getByRole('article', { name: 'KUUL ACEITE DE ARGAN' });
+  await product.getByRole('button', { name: /^Añadir/ }).click();
+  await page.getByRole('button', { name: /^Ver mi lista/ }).click();
+  const drawer = page.getByRole('dialog', { name: 'Mi lista' });
+  await expect(drawer.getByText(/guardamos tu lista y estos datos/)).toBeVisible();
+  await drawer.getByLabel('Nombre').fill('Zoila Prueba');
+  const send = () =>
+    whatsappFrom(page, () => drawer.getByRole('link', { name: 'Pedir por WhatsApp' }).click());
+  const { text } = await send();
+  const folio = /Folio: (BB-\d{6}-[2-9A-Z]{5})\n/.exec(text)![1];
+  // Coming back and tapping again is the same order; a changed list is another one.
+  expect((await send()).text).toBe(text);
+  await drawer.getByRole('button', { name: /^Agregar una pieza/ }).click();
+  const changed = (await send()).text;
+  expect(changed).toContain('Folio: BB-');
+  expect(changed).not.toContain(folio);
+
+  await signIn(page);
+  await expect(list(page).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Pedidos' }).click();
+  const orders = page.getByRole('list', { name: 'Pedidos' }).locator('details');
+  await page.getByLabel('Buscar pedidos').fill('zoila');
+  await expect(orders).toHaveCount(2);
+  await page.getByLabel('Buscar pedidos').fill(folio);
+  await expect(orders).toHaveCount(1);
+  await orders.locator('summary').click();
+  await expect(orders).toContainText('1 × KUUL ACEITE DE ARGAN (5609)');
+  const missed = page.getByRole('heading', { name: 'Buscado sin encontrar' }).locator('..');
+  await expect(missed).toContainText('palabra rarisima');
+  await expectAccessible(page);
+
+  await page.getByRole('button', { name: `Eliminar pedido ${folio}` }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar', exact: true }).click();
+  await expect(page.getByText('Ningún pedido coincide.')).toBeVisible();
+  await page.getByRole('button', { name: 'Volver a productos' }).click();
+  await expect(list(page).first()).toBeVisible();
+});
+
+test('WhatsApp opens even when the order cannot be saved', async ({ page }) => {
+  await page.route(`${BACKEND}/api/**`, (route) => route.abort());
+  await page.goto('/producto/5609/kuul-aceite-de-argan');
+  const product = page.getByRole('article', { name: 'KUUL ACEITE DE ARGAN' });
+  await product.getByRole('button', { name: /^Añadir/ }).click();
+  const { text } = await whatsappFrom(page, () =>
+    page
+      .getByRole('region', { name: 'Mi lista' })
+      .getByRole('link', { name: 'Pedir por WhatsApp' })
+      .click(),
+  );
+  expect(text).toContain('• 1 × KUUL ACEITE DE ARGAN');
 });
