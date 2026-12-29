@@ -93,7 +93,14 @@ export function CategoryPage() {
               {category.tagline} · {formatProductCount(category.productCount)}
             </p>
           </div>
-          <SortSelect value={sort} onChange={setSort} />
+          <div className="flex flex-wrap items-center gap-2">
+            {category.slug === 'tintes' && (
+              <ButtonLink to="/tonos" variant="ink">
+                Elegir por tono
+              </ButtonLink>
+            )}
+            <SortSelect value={sort} onChange={setSort} />
+          </div>
         </div>
 
         <PagedProductGrid products={sorted} resetKey={`${category.slug}-${sort}`} columns={4} />

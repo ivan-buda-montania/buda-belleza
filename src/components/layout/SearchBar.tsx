@@ -6,7 +6,8 @@ import { getBrandById } from '../../data/brands';
 import { products } from '../../data/products';
 import { cn } from '../../lib/cn';
 import { findCategories, searchCatalog, sortByRelevance } from '../../lib/catalog-search';
-import { formatProductCount } from '../../lib/format';
+import { formatPrice, formatProductCount } from '../../lib/format';
+import { productPath } from '../../lib/links';
 import type { Category } from '../../types/category';
 import type { Product } from '../../types/product';
 import { ProductThumb } from '../product/ProductThumb';
@@ -55,7 +56,11 @@ export function SearchBar({ className }: SearchBarProps) {
         kind: 'product',
         key: product.id,
         product,
-        detail: [getBrandById(product.brandId)?.name, `Clave ${product.sku}`]
+        detail: [
+          product.price !== undefined && formatPrice(product.price),
+          getBrandById(product.brandId)?.name,
+          `Clave ${product.sku}`,
+        ]
           .filter(Boolean)
           .join(' · '),
       }));
@@ -105,14 +110,14 @@ export function SearchBar({ className }: SearchBarProps) {
   };
 
   const selectSuggestion = (suggestion: Suggestion) => {
-    if (suggestion.kind === 'product') {
-      goToSearch(suggestion.product.name);
-      return;
-    }
     setOpen(false);
     setQuery('');
     inputRef.current?.blur();
-    navigate(`/categoria/${suggestion.category.slug}`);
+    navigate(
+      suggestion.kind === 'product'
+        ? productPath(suggestion.product)
+        : `/categoria/${suggestion.category.slug}`,
+    );
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {

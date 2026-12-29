@@ -1,3 +1,4 @@
+import { MAX_QUANTITY, type QuoteLine } from '../context/quote-store';
 import type { CategorySlug } from '../types/category';
 import type { Product } from '../types/product';
 import { getCatalog } from './source';
@@ -10,6 +11,25 @@ export const products: Product[] = catalog.products.map((product) => ({
   ...product,
   sku: product.id,
 }));
+
+const byId = new Map(products.map((product) => [product.id, product]));
+
+export const getProductById = (id: string) => byId.get(id);
+
+/** Prices appear in the store as staff add them. */
+export const showsPrices = products.some((product) => product.price !== undefined);
+
+/** Turns saved or shared codes into lines, skipping products that are no longer published. */
+export function resolveLines(items: { id: string; quantity: number }[]): QuoteLine[] {
+  const lines = new Map<string, QuoteLine>();
+  for (const { id, quantity } of items) {
+    const product = byId.get(id);
+    if (!product) continue;
+    const pieces = Math.min(MAX_QUANTITY, Math.max(1, Math.trunc(quantity) || 1));
+    lines.set(id, { product, quantity: pieces });
+  }
+  return [...lines.values()];
+}
 
 /** In the order chosen for the home page. */
 export function getFeatured() {

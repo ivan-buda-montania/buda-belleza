@@ -5,6 +5,7 @@ import { socialLinks } from '../../data/social-links';
 import { OrderBar } from '../quote/OrderBar';
 import { QuoteDrawer } from '../quote/QuoteDrawer';
 import { AnnouncementBar } from './AnnouncementBar';
+import { Canonical } from './Canonical';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 import { RouteFallback } from './RouteFallback';
@@ -20,6 +21,7 @@ export function Layout() {
         Saltar al contenido
       </a>
 
+      <Canonical />
       <ScrollToTop />
       <AnnouncementBar />
       <Navbar />

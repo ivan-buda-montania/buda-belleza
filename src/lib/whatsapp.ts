@@ -1,7 +1,10 @@
 import type { OrderDetails, QuoteLine } from '../context/quote-store';
 import { branch } from '../data/business';
 import { socialLinks } from '../data/social-links';
+import type { Product } from '../types/product';
 import type { SocialLink } from '../types/social';
+import { estimateTotal, excludedNote, lineTotal } from './estimate';
+import { formatPrice } from './format';
 
 const whatsappBase =
   socialLinks.find((link) => link.id === 'whatsapp')?.href ?? 'https://wa.me/528331057952';
@@ -28,6 +31,10 @@ export function categoryWhatsappMessage(categoryName: string) {
   return `${GREETING} Busco un producto de ${categoryName} y me gustaría que me ayuden.`;
 }
 
+export function productWhatsappMessage(product: Product) {
+  return `${GREETING} Me interesa ${product.name} (clave ${product.sku}). ¿Lo tienen disponible?`;
+}
+
 export function missingProductWhatsappMessage(query: string) {
   return `${GREETING} Busqué «${query}» en el catálogo y no lo encontré. ¿Lo manejan?`;
 }
@@ -43,7 +50,19 @@ const deliveryLabels: Record<OrderDetails['delivery'], string> = {
   shipping: 'Envío a domicilio',
 };
 
+function orderLine(line: QuoteLine) {
+  const { product, quantity } = line;
+  const total = lineTotal(line);
+  const note = product.soldOut
+    ? ' · aparece agotado'
+    : total === null
+      ? ''
+      : ` · ${formatPrice(total)}`;
+  return `• ${quantity} × ${product.name} (clave ${product.sku})${note}`;
+}
+
 export function orderWhatsappMessage(lines: QuoteLine[], details: OrderDetails) {
+  const estimate = estimateTotal(lines);
   const customer = fieldLines([
     ['Nombre', details.name],
     ['Ciudad', details.city],
@@ -52,7 +71,14 @@ export function orderWhatsappMessage(lines: QuoteLine[], details: OrderDetails) 
   return [
     `${GREETING} Este es mi pedido; me gustaría confirmar precios y existencias:`,
     '',
-    ...lines.map((line) => `• ${line.quantity} × ${line.product.name} (clave ${line.product.sku})`),
+    ...lines.map(orderLine),
+    ...(estimate
+      ? [
+          '',
+          `Total estimado: ${formatPrice(estimate.total)} (por confirmar)`,
+          ...(estimate.excluded > 0 ? [excludedNote(estimate.excluded)] : []),
+        ]
+      : []),
     ...(customer.length > 0 ? ['', ...customer] : []),
   ].join('\n');
 }

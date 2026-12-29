@@ -105,6 +105,7 @@ test('invalid products never reach the store', async () => {
     { image: 'https://example.com/x.jpg' },
     { image: '/products/../secret.jpg' },
     { visible: 'yes' },
+    { soldOut: 'no' },
     { rev: -1 },
     { rev: 1.5 },
   ];
@@ -151,7 +152,7 @@ test('a used code cannot be taken, and deleting can be undone', async () => {
   assert.equal(restored?.name, draft.name);
 });
 
-test('publishing exposes only visible products, without prices or staff data', async () => {
+test('publishing exposes only visible products, with prices and without staff data', async () => {
   const { call, save, read, published } = setup();
   await save(
     draft,
@@ -165,7 +166,7 @@ test('publishing exposes only visible products, without prices or staff data', a
   const ids = catalog.products.map((product) => product.id);
   assert.ok(ids.includes(draft.id));
   assert.ok(!ids.includes('OCULTO') && !ids.includes('BORRADO'));
-  assert.doesNotMatch(JSON.stringify(catalog), /price|updatedBy|@|"rev"/);
+  assert.doesNotMatch(JSON.stringify(catalog), /updatedBy|@|"rev"/);
   assert.equal((await read()).published?.by, staff.email);
 });
 

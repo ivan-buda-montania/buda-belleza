@@ -19,7 +19,7 @@ export const legalDocuments: LegalDocument[] = [
     eyebrow: 'Legal',
     summary:
       'Cómo Buda Belleza S.A. de C.V. recaba, usa y protege los datos personales de sus clientes.',
-    updated: '28 de diciembre de 2026',
+    updated: '29 de diciembre de 2026',
     sections: [
       {
         heading: 'Responsable',
@@ -31,7 +31,7 @@ export const legalDocuments: LegalDocument[] = [
         heading: 'Datos que recabamos',
         body: [
           'Cuando nos escribes por WhatsApp recibimos tu número de teléfono y los datos que decidas compartir: nombre, ciudad, negocio y los productos que te interesan. Los formularios de este sitio solo preparan ese mensaje: no lo guardan en un servidor.',
-          'Tu lista de productos, tu nombre y tu ciudad se conservan en tu propio navegador para que no tengas que escribirlos de nuevo.',
+          'Tu lista de productos, tus pedidos anteriores, tu nombre y tu ciudad se conservan en tu propio navegador para que no tengas que escribirlos de nuevo.',
           'Solo si solicitas factura o crédito te pediremos RFC, datos fiscales o referencias comerciales. No recabamos datos personales sensibles.',
         ],
       },
@@ -67,7 +67,7 @@ export const legalDocuments: LegalDocument[] = [
     title: 'Términos de venta',
     eyebrow: 'Legal',
     summary: 'Condiciones comerciales aplicables a las compras en Buda Belleza.',
-    updated: '28 de diciembre de 2026',
+    updated: '29 de diciembre de 2026',
     sections: [
       {
         heading: 'Quién puede comprar',
@@ -78,7 +78,7 @@ export const legalDocuments: LegalDocument[] = [
       {
         heading: 'Precios',
         body: [
-          'La lista que envías desde este sitio es una solicitud, no una compra. El precio, las existencias y el costo de envío son los que te confirmemos por WhatsApp.',
+          'Los precios del sitio son de menudeo, en pesos mexicanos, y el total de tu lista es un estimado. La lista que envías es una solicitud, no una compra: el precio, las existencias y el costo de envío son los que te confirmemos por WhatsApp.',
           'El precio de mayoreo se acuerda en cada pedido según los productos y cantidades.',
         ],
       },

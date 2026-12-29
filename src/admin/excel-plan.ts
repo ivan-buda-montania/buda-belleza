@@ -15,6 +15,7 @@ export const COLUMNS = [
   'Marca',
   'Categoría',
   'Precio',
+  'Agotado',
   'Visible',
   'Destacado',
 ] as const;
@@ -129,6 +130,7 @@ export function planImport(
       input.price = price;
     }
     for (const [column, key] of [
+      ['Agotado', 'soldOut'],
       ['Visible', 'visible'],
       ['Destacado', 'featured'],
     ] as const) {
@@ -147,12 +149,13 @@ export function planImport(
     }
     const brandLabel = (value?: string) => brands.find((b) => b.id === value)?.name ?? 'Sin marca';
     const categoryLabel = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? slug;
-    const yesNo = (value: boolean) => (value ? 'Sí' : 'No');
+    const yesNo = (value?: boolean) => (value ? 'Sí' : 'No');
     const changes = [
       ['Nombre', previous.name, parsed.name],
       ['Marca', brandLabel(previous.brandId), brandLabel(parsed.brandId)],
       ['Categoría', categoryLabel(previous.categorySlug), categoryLabel(parsed.categorySlug)],
       ['Precio', previous.price ?? 'sin precio', parsed.price ?? 'sin precio'],
+      ['Agotado', yesNo(previous.soldOut), yesNo(parsed.soldOut)],
       ['Visible', yesNo(previous.visible), yesNo(parsed.visible)],
       ['Destacado', yesNo(previous.featured), yesNo(parsed.featured)],
     ]

@@ -10,17 +10,25 @@ interface ProductThumbProps {
   iconClassName?: string;
   /** Omit when the product name is already written next to the picture. */
   alt?: string;
+  /** For the picture a page is about, which should not wait. */
+  eager?: boolean;
 }
 
 /** Product photo, or its category icon while there is no official photo. */
-export function ProductThumb({ product, className, iconClassName, alt = '' }: ProductThumbProps) {
+export function ProductThumb({
+  product,
+  className,
+  iconClassName,
+  alt = '',
+  eager = false,
+}: ProductThumbProps) {
   if (product.image) {
     return (
       <span className={cn('block overflow-hidden bg-white', className)}>
         <img
           src={mediaUrl(product.image)}
           alt={alt}
-          loading="lazy"
+          loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           className="h-full w-full object-contain"
         />

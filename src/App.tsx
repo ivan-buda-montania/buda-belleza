@@ -19,6 +19,15 @@ const BrandsPage = lazy(() =>
 const ContactPage = lazy(() =>
   import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
 );
+const ProductPage = lazy(() =>
+  import('./pages/ProductPage').then((m) => ({ default: m.ProductPage })),
+);
+const ShadesPage = lazy(() =>
+  import('./pages/ShadesPage').then((m) => ({ default: m.ShadesPage })),
+);
+const SharedListPage = lazy(() =>
+  import('./pages/SharedListPage').then((m) => ({ default: m.SharedListPage })),
+);
 const LegalPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.LegalPage })));
 const AdminApp = lazy(() => import('./admin/AdminApp').then((m) => ({ default: m.AdminApp })));
 const NotFoundPage = lazy(() =>
@@ -40,6 +49,9 @@ function App() {
         <Route index element={<HomePage />} />
         <Route path="catalogo" element={<CatalogPage />} />
         <Route path="categoria/:slug" element={<CategoryPage />} />
+        <Route path="producto/:id/:slug?" element={<ProductPage />} />
+        <Route path="tonos" element={<ShadesPage />} />
+        <Route path="lista" element={<SharedListPage />} />
         <Route path="mayoristas" element={<ClientsPage />} />
         <Route path="marcas" element={<BrandsPage />} />
         <Route path="contacto" element={<ContactPage />} />

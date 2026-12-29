@@ -1,0 +1,55 @@
+import type { Product } from '../types/product';
+
+export interface Shade {
+  product: Product;
+  /** As printed on the box: "8.1", "1A", "ROJO VIOLETA". */
+  label: string;
+  /** 1 (black) to 11; undefined for fantasy colours, boosters and other numbering. */
+  level?: number;
+}
+
+export interface ShadeGroup {
+  title: string;
+  shades: Shade[];
+}
+
+/** The professional scale every numbered line follows. */
+const LEVELS = [
+  'Negro',
+  'Castaño muy oscuro',
+  'Castaño oscuro',
+  'Castaño medio',
+  'Castaño claro',
+  'Rubio oscuro',
+  'Rubio medio',
+  'Rubio claro',
+  'Rubio muy claro',
+  'Rubio clarísimo',
+  'Superaclarante',
+];
+
+/** Reads the shade from names like "TINTE KUUL 8.1"; the POS also has a "TNTE". */
+export function parseShade(product: Product): Shade | null {
+  if (product.categorySlug !== 'tintes' || !product.brandId) return null;
+  const match = /^TI?NTE\s+(\S+)\s+(.+)$/i.exec(product.name.trim());
+  if (!match || match[1].toLowerCase() !== product.brandId) return null;
+  const label = match[2].toUpperCase();
+  const number = /^(\d{1,2})(?:\.\d+|[A-Z]{1,2})?$/.exec(label);
+  const level = Number(number?.[1]);
+  return { product, label, ...(level >= 1 && level <= LEVELS.length && { level }) };
+}
+
+export function groupShades(products: Product[]): ShadeGroup[] {
+  const shades = products
+    .map(parseShade)
+    .filter((shade) => shade !== null)
+    // Read as printed: 5.31 goes before 5.5.
+    .sort((a, b) => a.label.localeCompare(b.label, 'es-MX'));
+  return [
+    ...LEVELS.map((name, index) => ({
+      title: `${index + 1} · ${name}`,
+      shades: shades.filter((shade) => shade.level === index + 1),
+    })),
+    { title: 'Fantasía y especiales', shades: shades.filter((shade) => shade.level === undefined) },
+  ].filter((group) => group.shades.length > 0);
+}

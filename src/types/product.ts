@@ -18,6 +18,9 @@ export interface CatalogProduct {
   salesRank?: number;
   /** Photo path, e.g. "/products/ab12cd34ef56.webp". Resolve it with `mediaUrl`. */
   image?: string;
+  /** Retail price in MXN; the store confirms it on WhatsApp. */
+  price?: number;
+  soldOut?: boolean;
 }
 
 export interface CatalogFile {

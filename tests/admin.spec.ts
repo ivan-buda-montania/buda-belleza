@@ -245,7 +245,7 @@ test('Excel: download, preview and save', async ({ page }) => {
   await expect(list(page).filter({ hasText: 'Zeta prueba seis' })).toContainText('$45');
 });
 
-test('nothing reaches the store until it is published, and prices never do', async ({
+test('nothing reaches the store until it is published, and staff data never does', async ({
   page,
   request,
 }) => {
@@ -256,7 +256,8 @@ test('nothing reaches the store until it is published, and prices never do', asy
   await publish(page);
   await expect(page.getByRole('button', { name: 'Publicar', exact: true })).toBeDisabled();
   expect(await published()).toContain('Zeta prueba ocho');
-  expect(await published()).not.toMatch(/price|129\.5|demo@local/);
+  expect(await published()).toContain('"price":129.5');
+  expect(await published()).not.toMatch(/updatedBy|demo@local/);
 
   await page.goto('/catalogo?q=zeta+prueba+ocho');
   await expect(page.getByRole('heading', { name: 'Zeta prueba ocho', exact: true })).toBeVisible();

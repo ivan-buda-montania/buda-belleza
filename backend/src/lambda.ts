@@ -3,8 +3,10 @@ import type {
   APIGatewayProxyStructuredResultV2,
 } from 'aws-lambda';
 import { handle } from './api.ts';
-import { createDynamoStore, createS3Files } from './aws.ts';
+import type { CatalogFile } from '../../src/types/product.ts';
+import { createDynamoStore, createFileReader, createS3Files } from './aws.ts';
 import { parseGroups } from './groups.ts';
+import { renderProductPage } from './pages.ts';
 
 function env(name: string) {
   const value = process.env[name];
@@ -14,10 +16,36 @@ function env(name: string) {
 
 const store = createDynamoStore(env('TABLE_NAME'));
 const files = createS3Files(env('MEDIA_BUCKET'));
+const readFile = createFileReader(env('MEDIA_BUCKET'));
+
+/** Public: the only route without a session. It reads nothing but published files. */
+async function productPage(path: string): Promise<APIGatewayProxyStructuredResultV2> {
+  const [shell, catalog] = await Promise.all([
+    readFile('index.html'),
+    readFile('catalog/catalog.json')
+      .then((text): CatalogFile => JSON.parse(text))
+      .catch((error: unknown) => {
+        console.error(error);
+        return null;
+      }),
+  ]);
+  const { status, html } = renderProductPage(shell, catalog, path);
+  return {
+    statusCode: status,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      // CloudFront keeps it five minutes; browsers always ask, as with the rest of the pages.
+      'cache-control': status === 200 ? 'public, max-age=0, s-maxage=300' : 'no-cache',
+    },
+    body: html,
+  };
+}
 
 export async function handler(
   event: APIGatewayProxyEventV2WithJWTAuthorizer,
 ): Promise<APIGatewayProxyStructuredResultV2> {
+  if (event.rawPath.startsWith('/producto/')) return productPage(event.rawPath);
+
   // API Gateway has already verified the token's signature, issuer, audience and expiry.
   const claims = event.requestContext.authorizer?.jwt?.claims;
   const body =

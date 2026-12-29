@@ -31,6 +31,7 @@ export async function downloadCatalog(products: AdminProduct[], brands: Brand[])
           string(brandNames.get(product.brandId ?? '') ?? ''),
           string(categoryNames.get(product.categorySlug) ?? ''),
           product.price === undefined ? null : { type: Number, value: product.price },
+          string(product.soldOut ? 'Sí' : 'No'),
           string(product.visible ? 'Sí' : 'No'),
           string(product.featured ? 'Sí' : 'No'),
         ]),
@@ -38,7 +39,7 @@ export async function downloadCatalog(products: AdminProduct[], brands: Brand[])
     {
       sheet: 'Productos',
       stickyRowsCount: 1,
-      columns: [16, 52, 14, 22, 10, 9, 11].map((width) => ({ width })),
+      columns: [16, 52, 14, 22, 10, 9, 9, 11].map((width) => ({ width })),
     },
   ).toBlob();
   const link = document.createElement('a');

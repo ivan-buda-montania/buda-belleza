@@ -1,9 +1,12 @@
 /**
  * Catalog rules shared by the Lambda, the local server, the seed script and the admin panel.
- * No runtime imports, so every one of them can load it.
+ * Imports only what runs everywhere, so every one of them can load it.
  */
 import type { CategorySlug } from '../../src/types/category.ts';
 import type { CatalogFile, CatalogProduct, ProductTag } from '../../src/types/product.ts';
+import { slugify } from '../../src/lib/links.ts';
+
+export { slugify };
 
 export interface Brand {
   id: string;
@@ -17,8 +20,10 @@ export interface ProductInput {
   categorySlug: CategorySlug;
   brandId?: string;
   image?: string;
-  /** Retail price in MXN. Kept private until the site shows prices (phase 3). */
+  /** Retail price in MXN. Public once published. */
   price?: number;
+  /** Stays in the store, marked "Agotado". Products saved before this existed lack it. */
+  soldOut?: boolean;
   visible: boolean;
   featured: boolean;
   /** Deleting only marks the product, so it can always be restored. */
@@ -71,7 +76,7 @@ const NEW_FOR_DAYS = 90;
 export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): ProductInput | string {
   if (typeof value !== 'object' || value === null) return 'Producto no válido.';
   const raw = value as Record<string, unknown>;
-  const { id, categorySlug, brandId, image, price, visible, featured, deleted, rev } = raw;
+  const { id, categorySlug, brandId, image, price, soldOut, visible, featured, deleted, rev } = raw;
   const name = typeof raw.name === 'string' ? raw.name.trim().replace(/\s+/g, ' ') : '';
 
   if (typeof id !== 'string' || !ID_PATTERN.test(id)) {
@@ -90,6 +95,7 @@ export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): Pro
     return 'El precio debe ser mayor que cero.';
   }
   if (
+    (soldOut !== undefined && typeof soldOut !== 'boolean') ||
     typeof visible !== 'boolean' ||
     typeof featured !== 'boolean' ||
     typeof deleted !== 'boolean' ||
@@ -106,6 +112,7 @@ export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): Pro
     ...(brandId !== undefined && { brandId }),
     ...(image !== undefined && { image }),
     ...(price !== undefined && { price: Math.round(price * 100) / 100 }),
+    ...(soldOut === true && { soldOut }),
     visible,
     featured,
     deleted,
@@ -113,17 +120,7 @@ export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): Pro
   };
 }
 
-export function slugify(value: string) {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 40);
-}
-
-/** The public file: only visible products, and never prices or who edited what. */
+/** The public file: only visible products, and never who edited what. */
 export function toPublishedCatalog(
   products: AdminProduct[],
   brands: Brand[],
@@ -155,6 +152,8 @@ export function toPublishedCatalog(
         firstSeen: product.createdAt,
         ...(product.brandId && { brandId: product.brandId }),
         ...(product.image && { image: product.image }),
+        ...(product.price !== undefined && { price: product.price }),
+        ...(product.soldOut && { soldOut: true }),
         ...(salesRank && { salesRank }),
         ...(tags.length > 0 && { tags }),
       };
@@ -170,6 +169,8 @@ export function fromPublishedCatalog(catalog: CatalogFile, now: Date): AdminProd
     categorySlug: product.categorySlug,
     ...(product.brandId && { brandId: product.brandId }),
     ...(product.image && { image: product.image }),
+    ...(product.price !== undefined && { price: product.price }),
+    ...(product.soldOut && { soldOut: true }),
     visible: true,
     featured: product.salesRank !== undefined,
     ...(product.salesRank !== undefined && { featuredRank: product.salesRank }),

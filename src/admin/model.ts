@@ -2,13 +2,43 @@ import type { AdminCatalog, AdminProduct, ProductInput } from '../../backend/src
 
 /** The editable part of a product, as the API expects it. */
 export function toInput(product: AdminProduct): ProductInput {
-  const { id, name, categorySlug, brandId, image, price, visible, featured, deleted, rev } =
-    product;
-  return { id, name, categorySlug, brandId, image, price, visible, featured, deleted, rev };
+  const {
+    id,
+    name,
+    categorySlug,
+    brandId,
+    image,
+    price,
+    soldOut,
+    visible,
+    featured,
+    deleted,
+    rev,
+  } = product;
+  return {
+    id,
+    name,
+    categorySlug,
+    brandId,
+    image,
+    price,
+    soldOut,
+    visible,
+    featured,
+    deleted,
+    rev,
+  };
 }
 
 export type FilterKey =
-  'todos' | 'sin-foto' | 'sin-precio' | 'ocultos' | 'destacados' | 'pendientes' | 'eliminados';
+  | 'todos'
+  | 'sin-foto'
+  | 'sin-precio'
+  | 'agotados'
+  | 'ocultos'
+  | 'destacados'
+  | 'pendientes'
+  | 'eliminados';
 
 export function isPending(product: AdminProduct, published: AdminCatalog['published']) {
   return !published || product.updatedAt > published.at;
@@ -27,6 +57,8 @@ export function matchesFilter(
       return !product.image;
     case 'sin-precio':
       return product.price === undefined;
+    case 'agotados':
+      return Boolean(product.soldOut);
     case 'ocultos':
       return !product.visible;
     case 'destacados':

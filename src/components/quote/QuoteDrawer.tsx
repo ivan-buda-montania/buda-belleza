@@ -1,15 +1,21 @@
 import { ShoppingCart, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuote, type DeliveryMethod } from '../../context/quote-store';
 import { getBrandById } from '../../data/brands';
 import { branch } from '../../data/business';
 import { cn } from '../../lib/cn';
-import { formatInteger } from '../../lib/format';
-import { buildWhatsappHref, orderWhatsappMessage } from '../../lib/whatsapp';
+import { lineTotal } from '../../lib/estimate';
+import { formatInteger, formatPrice } from '../../lib/format';
+import { productPath } from '../../lib/links';
+import { listLink } from '../../lib/list-link';
 import { FormField } from '../forms/FormField';
-import { WhatsAppIcon } from '../icons/SocialIcons';
 import { ProductThumb } from '../product/ProductThumb';
-import { ButtonAnchor, ButtonLink } from '../ui/Button';
+import { ButtonLink } from '../ui/Button';
+import { ShareButton } from '../ui/ShareButton';
+import { ListTotal } from './ListTotal';
+import { OrderLink } from './OrderLink';
+import { PastOrders } from './PastOrders';
 import { QuantityStepper } from './QuantityStepper';
 
 const FOCUSABLE =
@@ -73,7 +79,7 @@ function OrderDetailsFields() {
 }
 
 export function QuoteDrawer() {
-  const { lines, itemCount, totalUnits, details, isOpen, setQuantity, clear, close } = useQuote();
+  const { lines, itemCount, totalUnits, isOpen, setQuantity, clear, close } = useQuote();
 
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -129,8 +135,6 @@ export function QuoteDrawer() {
     };
   }, [isOpen, close]);
 
-  const whatsappHref = buildWhatsappHref(orderWhatsappMessage(lines, details));
-
   const changeQuantity = (productId: string, quantity: number) => {
     setQuantity(productId, quantity);
     if (quantity <= 0) focusClose();
@@ -183,77 +187,101 @@ export function QuoteDrawer() {
         </div>
 
         {lines.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-            <span className="bg-brand-50 text-brand-600 flex h-16 w-16 items-center justify-center rounded-full">
-              <ShoppingCart className="h-7 w-7" aria-hidden="true" />
-            </span>
-            <p className="font-display text-display-sm text-ink-900 font-medium">
-              Tu lista está vacía
-            </p>
-            <p className="text-ink-500 max-w-xs text-sm leading-relaxed">
-              Añade productos del catálogo y envíanos tu lista por WhatsApp para confirmar precio y
-              existencias.
-            </p>
-            <ButtonLink to="/catalogo" variant="primary" size="md" onClick={close} className="mt-2">
-              Explorar el catálogo
-            </ButtonLink>
+          <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain px-5 sm:px-6">
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 px-3 py-6 text-center">
+              <span className="bg-brand-50 text-brand-600 flex h-16 w-16 items-center justify-center rounded-full">
+                <ShoppingCart className="h-7 w-7" aria-hidden="true" />
+              </span>
+              <p className="font-display text-display-sm text-ink-900 font-medium">
+                Tu lista está vacía
+              </p>
+              <p className="text-ink-500 max-w-xs text-sm leading-relaxed">
+                Añade productos del catálogo y envíanos tu lista por WhatsApp para confirmar precio
+                y existencias.
+              </p>
+              <ButtonLink
+                to="/catalogo"
+                variant="primary"
+                size="md"
+                onClick={close}
+                className="mt-2"
+              >
+                Explorar el catálogo
+              </ButtonLink>
+            </div>
+            <PastOrders />
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6">
             <ul className="divide-line divide-y">
-              {lines.map(({ product, quantity }) => (
-                <li key={product.id} className="flex gap-4 py-4">
-                  <ProductThumb
-                    product={product}
-                    className="ring-ink-900/[0.06] h-18 w-18 shrink-0 rounded-[0.875rem] p-1.5 ring-1"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="eyebrow text-ink-500">{getBrandById(product.brandId)?.name}</p>
-                    <p className="text-ink-900 mt-1 text-sm leading-snug font-semibold">
-                      {product.name}
-                    </p>
-                    <p className="text-ink-500 mt-0.5 text-xs tabular-nums">Clave {product.sku}</p>
-                    <div className="mt-2 flex items-center justify-between">
-                      <QuantityStepper
-                        productName={product.name}
-                        quantity={quantity}
-                        onChange={(next) => changeQuantity(product.id, next)}
-                        className="w-36"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => changeQuantity(product.id, 0)}
-                        aria-label={`Eliminar ${product.name} de mi lista`}
-                        className="text-ink-500 hover:bg-danger-100 hover:text-danger-700 -mr-2 grid h-11 w-11 cursor-pointer place-items-center rounded-full transition-colors"
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
+              {lines.map(({ product, quantity }) => {
+                const total = lineTotal({ product, quantity });
+                return (
+                  <li key={product.id} className="flex gap-4 py-4">
+                    <ProductThumb
+                      product={product}
+                      className="ring-ink-900/[0.06] h-18 w-18 shrink-0 rounded-[0.875rem] p-1.5 ring-1"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="eyebrow text-ink-500">{getBrandById(product.brandId)?.name}</p>
+                      <p className="text-ink-900 mt-1 text-sm leading-snug font-semibold">
+                        <Link
+                          to={productPath(product)}
+                          onClick={close}
+                          className="hover:text-brand-700"
+                        >
+                          {product.name}
+                        </Link>
+                      </p>
+                      <p className="text-ink-500 mt-0.5 text-xs tabular-nums">
+                        Clave {product.sku}
+                        {total !== null && ` · ${formatPrice(total)}`}
+                      </p>
+                      {product.soldOut && (
+                        <p className="text-danger-700 mt-0.5 text-xs font-semibold">
+                          Agotado por ahora
+                        </p>
+                      )}
+                      <div className="mt-2 flex items-center justify-between">
+                        <QuantityStepper
+                          productName={product.name}
+                          quantity={quantity}
+                          onChange={(next) => changeQuantity(product.id, next)}
+                          className="w-36"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => changeQuantity(product.id, 0)}
+                          aria-label={`Eliminar ${product.name} de mi lista`}
+                          className="text-ink-500 hover:bg-danger-100 hover:text-danger-700 -mr-2 grid h-11 w-11 cursor-pointer place-items-center rounded-full transition-colors"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
             <OrderDetailsFields />
+            <ShareButton
+              label="Compartir mi lista"
+              title="Mi lista de Buda Belleza"
+              url={listLink(lines)}
+              className="pb-5"
+            />
+            <PastOrders />
           </div>
         )}
 
         {lines.length > 0 && (
           <div className="border-line bg-surface border-t px-5 pt-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-6">
+            <ListTotal lines={lines} />
             <p className="text-ink-500 text-xs leading-relaxed">
               Te confirmamos precio, existencias y envío en el chat.
             </p>
 
-            <ButtonAnchor
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="primary"
-              size="lg"
-              className="mt-3 w-full px-4!"
-            >
-              <WhatsAppIcon className="h-5 w-5" aria-hidden="true" />
-              Pedir por WhatsApp
-            </ButtonAnchor>
+            <OrderLink size="lg" className="mt-3 w-full px-4!" />
 
             <button
               type="button"
