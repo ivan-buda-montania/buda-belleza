@@ -7,7 +7,8 @@ const BACKEND_PORT = 5191;
 
 const reuseExistingServer = !process.env.CI;
 const unit = ['search.spec.ts', 'excel.spec.ts'];
-const admin = 'admin.spec.ts';
+/** They need a published catalog. */
+const admin = ['admin.spec.ts', 'prices.spec.ts'];
 
 export default defineConfig({
   testDir: 'tests',
@@ -17,7 +18,7 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${PORT}`, contextOptions: { reducedMotion: 'reduce' } },
   projects: [
     { name: 'unit', testMatch: unit },
-    { name: 'phone', testIgnore: [...unit, admin], use: { ...devices['Pixel 7'] } },
+    { name: 'phone', testIgnore: [...unit, ...admin], use: { ...devices['Pixel 7'] } },
     {
       name: 'desktop',
       testMatch: ['accessibility.spec.ts', 'forms.spec.ts'],

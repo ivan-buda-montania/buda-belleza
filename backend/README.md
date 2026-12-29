@@ -6,11 +6,13 @@ Todo lo que necesita `/admin`, como código. Nada de esto corre en Vercel.
 Cliente ──► CloudFront ─┬─ /            sitio (S3)
                         ├─ /products/*  fotos (S3)
                         ├─ /catalog/*   catálogo publicado (S3)
+                        ├─ /producto/*  vista previa para WhatsApp y Google (Lambda)
 Personal ─► Cognito ────┴─ /api/*       API Gateway ► Lambda ► DynamoDB
 ```
 
 La tienda solo lee `catalog/catalog.json`; nunca consulta la base. Guardar en el panel cambia
-DynamoDB, y **Publicar** escribe ese archivo. Los precios se guardan, pero no se publican todavía.
+DynamoDB, y **Publicar** escribe ese archivo. Los precios y los agotados
+se publican con él.
 
 ## Probar en esta computadora (sin AWS)
 

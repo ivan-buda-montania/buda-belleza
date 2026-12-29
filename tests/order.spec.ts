@@ -133,10 +133,10 @@ test('clearing the search brings the catalog back', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Catálogo');
 });
 
-test('choosing a suggested product shows that product', async ({ page }) => {
+test('choosing a suggested product opens its page', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('combobox', { name: 'Buscar productos' }).fill('kuul 8.1');
   await page.getByRole('option', { name: /TINTE KUUL 8\.1 / }).click();
-  await expect(page.getByRole('article')).toHaveCount(1);
-  await expect(page.getByRole('article')).toContainText('TINTE KUUL 8.1');
+  await expect(page).toHaveURL(/\/producto\//);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('TINTE KUUL 8.1');
 });

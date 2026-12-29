@@ -24,6 +24,7 @@ const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'todos', label: 'Todos' },
   { key: 'sin-foto', label: 'Sin foto' },
   { key: 'sin-precio', label: 'Sin precio' },
+  { key: 'agotados', label: 'Agotados' },
   { key: 'ocultos', label: 'Ocultos' },
   { key: 'destacados', label: 'Destacados' },
   { key: 'pendientes', label: 'Por publicar' },
@@ -391,6 +392,7 @@ export function Panel({ onSignOut }: PanelProps) {
                     </span>
                     <span className="text-ink-600 mt-0.5 block text-xs tabular-nums">
                       {product.price === undefined ? 'Sin precio' : formatPrice(product.price)}
+                      {product.soldOut && ' · Agotado'}
                       {!product.visible && ' · Oculto'}
                       {product.featured && ' · Destacado'}
                       {isPending(product, published) && (
@@ -510,6 +512,22 @@ export function Panel({ onSignOut }: PanelProps) {
               >
                 No destacar
               </Button>
+              <Button
+                variant="subtle"
+                disabled={busy}
+                className="px-3!"
+                onClick={() => changeSelected({ soldOut: true }, 'marcados como agotados')}
+              >
+                Agotado
+              </Button>
+              <Button
+                variant="subtle"
+                disabled={busy}
+                className="px-3!"
+                onClick={() => changeSelected({ soldOut: false }, 'disponibles otra vez')}
+              >
+                Disponible
+              </Button>
               <select
                 aria-label="Mover a otra categoría"
                 value=""
@@ -523,7 +541,7 @@ export function Panel({ onSignOut }: PanelProps) {
                     );
                   }
                 }}
-                className="bg-ink-100 text-ink-800 col-span-2 h-11 rounded-full px-4 text-sm font-semibold sm:col-span-4"
+                className="bg-ink-100 text-ink-800 col-span-2 h-11 rounded-full px-4 text-sm font-semibold"
               >
                 <option value="">Mover a categoría…</option>
                 {categoryDefinitions.map((item) => (
@@ -578,7 +596,7 @@ export function Panel({ onSignOut }: PanelProps) {
             {pending === 1
               ? 'Un producto con cambios se verá en la tienda'
               : `${formatInteger(pending)} productos con cambios se verán en la tienda`}{' '}
-            en un par de minutos. Los precios todavía no se muestran a los clientes.
+            en un par de minutos, con sus precios y los que estén agotados.
           </p>
           <div className="mt-4 empty:hidden">
             <ErrorNote>{actionError}</ErrorNote>

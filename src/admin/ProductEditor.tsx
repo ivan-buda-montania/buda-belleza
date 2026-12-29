@@ -266,6 +266,11 @@ export function ProductEditor({
             checked={draft.featured}
             onChange={(featured) => update({ featured })}
           />
+          <Switch
+            label="Agotado"
+            checked={draft.soldOut ?? false}
+            onChange={(soldOut) => update({ soldOut })}
+          />
         </div>
 
         <ErrorNote>{error}</ErrorNote>

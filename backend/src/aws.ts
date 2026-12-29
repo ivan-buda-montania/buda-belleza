@@ -4,7 +4,7 @@ import {
   DynamoDBClient,
   TransactionCanceledException,
 } from '@aws-sdk/client-dynamodb';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import {
   BatchGetCommand,
   type BatchGetCommandOutput,
@@ -17,6 +17,7 @@ import {
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { ConflictError, type Files, type Store } from './api.ts';
 import type { AdminProduct, Brand, Publication } from './catalog.ts';
+import { renderSitemap } from './pages.ts';
 
 const MAX_PHOTO_BYTES = 3_000_000;
 const PUBLICATION_KEY = { pk: 'META', sk: 'PUBLICATION' };
@@ -154,6 +155,32 @@ export function createS3Files(bucket: string): Files {
           CacheControl: 'public, max-age=60, stale-while-revalidate=600',
         }),
       );
+      await s3.send(
+        new PutObjectCommand({
+          Bucket: bucket,
+          Key: 'sitemap.xml',
+          Body: renderSitemap(catalog),
+          ContentType: 'application/xml; charset=utf-8',
+          CacheControl: 'public, max-age=3600',
+        }),
+      );
     },
+  };
+}
+
+/** Reads public files of the site, keeping each one briefly so bursts don't repeat the trip. */
+export function createFileReader(bucket: string) {
+  const KEEP_MS = 30_000;
+  const s3 = new S3Client({});
+  const recent = new Map<string, { at: number; text: Promise<string> }>();
+  return (key: string): Promise<string> => {
+    const known = recent.get(key);
+    if (known && Date.now() - known.at < KEEP_MS) return known.text;
+    const text = s3
+      .send(new GetObjectCommand({ Bucket: bucket, Key: key }))
+      .then((object) => object.Body!.transformToString());
+    recent.set(key, { at: Date.now(), text });
+    text.catch(() => recent.delete(key));
+    return text;
   };
 }

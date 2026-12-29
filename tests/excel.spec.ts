@@ -21,7 +21,16 @@ const categories = [
   { slug: 'capilar' as const, name: 'Cuidado capilar' },
   { slug: 'unas' as const, name: 'Uñas' },
 ];
-const header = ['Clave', 'Nombre', 'Marca', 'Categoría', 'Precio', 'Visible', 'Destacado'];
+const header = [
+  'Clave',
+  'Nombre',
+  'Marca',
+  'Categoría',
+  'Precio',
+  'Visible',
+  'Destacado',
+  'Agotado',
+];
 const plan = (...rows: unknown[][]) =>
   planImport([header, ...rows], [base, { ...base, id: 'B1', deleted: true }], brands, categories);
 

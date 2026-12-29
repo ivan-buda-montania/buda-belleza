@@ -20,10 +20,11 @@ const template = Template.fromStack(
   }),
 );
 
-test('every API route requires a staff token', () => {
+test('every route requires a staff token, except the product pages', () => {
   const routes = Object.values(template.findResources('AWS::ApiGatewayV2::Route'));
   assert.ok(routes.length > 0);
   for (const route of routes) {
+    if (/^(GET|HEAD) \/producto\//.test(route.Properties.RouteKey)) continue;
     assert.equal(route.Properties.AuthorizationType, 'JWT');
     assert.ok(route.Properties.AuthorizerId);
   }
@@ -108,6 +109,7 @@ test('pages use the app shell and www goes to the main address', () => {
     handler({ request: { uri, querystring, headers: { host: { value: host } } } });
 
   assert.equal(visit('buda.beauty', '/catalogo').uri, '/index.html');
+  assert.equal(visit('buda.beauty', '/producto/P-1/x').uri, '/producto/P-1/x');
   assert.equal(visit('buda.beauty', '/').uri, '/index.html');
   assert.equal(visit('buda.beauty', '/assets/app.js').uri, '/assets/app.js');
   const redirect = visit('www.buda.beauty', '/catalogo', { marca: { value: 'x' } });

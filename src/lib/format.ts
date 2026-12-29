@@ -5,6 +5,13 @@ const currencyFormatter = new Intl.NumberFormat('es-MX', {
   trailingZeroDisplay: 'stripIfInteger',
 });
 
+const dateFormatter = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long' });
+
+/** "29 de diciembre". */
+export function formatDate(iso: string) {
+  return dateFormatter.format(new Date(iso));
+}
+
 const integerFormatter = new Intl.NumberFormat('es-MX');
 
 export function formatPrice(amount: number) {

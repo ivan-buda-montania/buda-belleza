@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { products } from '../data/products';
+import { resolveLines } from '../data/products';
 import {
   DETAILS_STORAGE_KEY,
   EMPTY_DETAILS,
+  MAX_ORDERS,
   MAX_QUANTITY,
+  ORDERS_STORAGE_KEY,
   QUOTE_STORAGE_KEY,
   QuoteContext,
   type OrderDetails,
+  type PastOrder,
   type QuoteLine,
 } from './quote-store';
 import type { Product } from '../types/product';
@@ -33,12 +36,22 @@ function writeStorage(key: string, value: unknown) {
   }
 }
 
-const parseLines = (value: unknown): QuoteLine[] =>
-  (value as StoredLine[]).flatMap((line) => {
-    const product = products.find((candidate) => candidate.id === line.id);
-    const quantity = Math.min(MAX_QUANTITY, Math.max(1, Math.trunc(line.quantity) || 1));
-    return product ? [{ product, quantity }] : [];
-  });
+const toStored = (lines: QuoteLine[]): StoredLine[] =>
+  lines.map(({ product, quantity }) => ({ id: product.id, quantity }));
+
+const parseLines = (value: unknown) => resolveLines(value as StoredLine[]);
+
+const parseOrders = (value: unknown): PastOrder[] =>
+  (value as { at: string; lines: StoredLine[] }[])
+    .map(({ at, lines }) => ({ at, lines: resolveLines(lines) }))
+    .filter((order) => order.lines.length > 0);
+
+/** Same products and quantities, in any order. */
+const signature = (lines: QuoteLine[]) =>
+  toStored(lines)
+    .map(({ id, quantity }) => `${id}:${quantity}`)
+    .sort()
+    .join();
 
 function parseDetails(value: unknown): OrderDetails {
   const stored = value as Partial<OrderDetails>;
@@ -60,15 +73,12 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
   const [details, setAllDetails] = useState<OrderDetails>(() =>
     readStorage(DETAILS_STORAGE_KEY, parseDetails, EMPTY_DETAILS),
   );
+  const [sent, setSent] = useState<PastOrder[]>(() =>
+    readStorage(ORDERS_STORAGE_KEY, parseOrders, []),
+  );
   const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => {
-    const stored: StoredLine[] = lines.map(({ product, quantity }) => ({
-      id: product.id,
-      quantity,
-    }));
-    writeStorage(QUOTE_STORAGE_KEY, stored);
-  }, [lines]);
+  useEffect(() => writeStorage(QUOTE_STORAGE_KEY, toStored(lines)), [lines]);
 
   useEffect(() => writeStorage(DETAILS_STORAGE_KEY, details), [details]);
 
@@ -79,6 +89,27 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
         : [...current, { product, quantity: 1 }],
     );
   }, []);
+
+  const addLines = useCallback((added: QuoteLine[]) => {
+    setLines((current) => {
+      const next = new Map(current.map((line) => [line.product.id, line]));
+      for (const line of added) next.set(line.product.id, line);
+      return [...next.values()];
+    });
+  }, []);
+
+  const rememberOrder = useCallback(() => {
+    const order: PastOrder = { at: new Date().toISOString(), lines };
+    // Sending the same list twice is one order.
+    const others = sent.filter((past) => signature(past.lines) !== signature(lines));
+    const next = [order, ...others].slice(0, MAX_ORDERS);
+    setSent(next);
+    // Written here, not in an effect: the browser may leave for WhatsApp right after the tap.
+    writeStorage(
+      ORDERS_STORAGE_KEY,
+      next.map((past) => ({ at: past.at, lines: toStored(past.lines) })),
+    );
+  }, [lines, sent]);
 
   const setQuantity = useCallback((productId: string, quantity: number) => {
     setLines((current) =>
@@ -107,14 +138,30 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
       totalUnits: lines.reduce((sum, line) => sum + line.quantity, 0),
       details,
       isOpen,
+      orders: sent.filter((past) => signature(past.lines) !== signature(lines)),
       add,
+      addLines,
+      rememberOrder,
       setQuantity,
       setDetails,
       clear,
       open,
       close,
     }),
-    [lines, details, isOpen, add, setQuantity, setDetails, clear, open, close],
+    [
+      lines,
+      details,
+      sent,
+      isOpen,
+      add,
+      addLines,
+      rememberOrder,
+      setQuantity,
+      setDetails,
+      clear,
+      open,
+      close,
+    ],
   );
 
   return <QuoteContext.Provider value={value}>{children}</QuoteContext.Provider>;

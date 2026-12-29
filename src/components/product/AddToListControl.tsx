@@ -37,6 +37,14 @@ export function AddToListControl({ product }: { product: Product }) {
     );
   }
 
+  if (product.soldOut) {
+    return (
+      <p className="bg-ink-100 text-ink-600 grid h-11 place-items-center rounded-full text-sm font-semibold">
+        Agotado
+      </p>
+    );
+  }
+
   return (
     <div ref={addRef}>
       <Button

@@ -33,13 +33,18 @@ const WWW = `www.${DOMAIN}`;
 /** Marks everything we pay for, so the budget leaves out the account's other projects. */
 const PROJECT = 'buda-belleza';
 
-/** Sends www to the main address; page URLs have no extension and are served by the app shell. */
+/**
+ * Sends www to the main address; page URLs have no extension and are served by the app shell,
+ * except product pages, which the backend fills in.
+ */
 const VIEWER_REQUEST = `
 function handler(event) {
   var request = event.request;
   var host = request.headers.host ? request.headers.host.value : '';
   if (host !== '${WWW}') {
-    if (request.uri.indexOf('.') === -1) request.uri = '/index.html';
+    if (request.uri.indexOf('.') === -1 && request.uri.indexOf('/producto/') !== 0) {
+      request.uri = '/index.html';
+    }
     return request;
   }
 
@@ -111,6 +116,14 @@ export class BudaBellezaStack extends Stack {
       ...site,
       responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.CORS_ALLOW_ALL_ORIGINS,
     };
+    const api = new origins.HttpOrigin(Fn.select(2, Fn.split('/', apiEndpoint)));
+    const htmlCache = new cloudfront.CachePolicy(this, 'HtmlCachePolicy', {
+      defaultTtl: Duration.minutes(5),
+      minTtl: Duration.seconds(0),
+      maxTtl: Duration.hours(1),
+      enableAcceptEncodingBrotli: true,
+      enableAcceptEncodingGzip: true,
+    });
     const distribution = new cloudfront.Distribution(this, 'SiteDistribution', {
       comment: 'Buda Belleza website',
       domainNames: [DOMAIN, WWW],
@@ -127,13 +140,7 @@ export class BudaBellezaStack extends Stack {
       // No custom error pages: they would also replace the API's own errors.
       defaultBehavior: {
         ...site,
-        cachePolicy: new cloudfront.CachePolicy(this, 'HtmlCachePolicy', {
-          defaultTtl: Duration.minutes(5),
-          minTtl: Duration.seconds(0),
-          maxTtl: Duration.hours(1),
-          enableAcceptEncodingBrotli: true,
-          enableAcceptEncodingGzip: true,
-        }),
+        cachePolicy: htmlCache,
         responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
       },
       additionalBehaviors: {
@@ -141,8 +148,15 @@ export class BudaBellezaStack extends Stack {
         '/media/*': site,
         '/products/*': shared,
         '/catalog/*': shared,
+        // The app shell plus each product's title, photo and price, for WhatsApp and Google.
+        '/producto/*': {
+          ...site,
+          origin: api,
+          cachePolicy: htmlCache,
+          responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+        },
         '/api/*': {
-          origin: new origins.HttpOrigin(Fn.select(2, Fn.split('/', apiEndpoint))),
+          origin: api,
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
           allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
           cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
@@ -256,6 +270,9 @@ export class BudaBellezaStack extends Stack {
     table.grantReadWriteData(api);
     bucket.grantPut(api, 'products/*');
     bucket.grantPut(api, 'catalog/catalog.json');
+    bucket.grantPut(api, 'sitemap.xml');
+    bucket.grantRead(api, 'index.html');
+    bucket.grantRead(api, 'catalog/catalog.json');
 
     const httpApi = new apigw.HttpApi(this, 'HttpApi', {
       createDefaultStage: false,
@@ -269,17 +286,25 @@ export class BudaBellezaStack extends Stack {
     httpApi.addStage('Live', {
       stageName: '$default',
       autoDeploy: true,
-      throttle: { rateLimit: 20, burstLimit: 40 },
+      throttle: { rateLimit: 50, burstLimit: 100 },
     });
+    const integration = new HttpLambdaIntegration('ApiIntegration', api);
     httpApi.addRoutes({
       path: '/api/{proxy+}',
       methods: [apigw.HttpMethod.GET, apigw.HttpMethod.POST],
-      integration: new HttpLambdaIntegration('ApiIntegration', api),
+      integration,
       authorizer: new HttpJwtAuthorizer(
         'StaffAuthorizer',
         `https://cognito-idp.${this.region}.${this.urlSuffix}/${userPool.userPoolId}`,
         { jwtAudience: [client.userPoolClientId] },
       ),
+    });
+
+    // Public: product pages, built only from published files.
+    httpApi.addRoutes({
+      path: '/producto/{proxy+}',
+      methods: [apigw.HttpMethod.GET, apigw.HttpMethod.HEAD],
+      integration,
     });
 
     // Public identifiers the panel needs to sign in. `prune: false` protects the catalog.

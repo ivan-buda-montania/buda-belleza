@@ -15,13 +15,26 @@ export interface OrderDetails {
   delivery: DeliveryMethod | '';
 }
 
+/** A list already sent on WhatsApp. */
+export interface PastOrder {
+  /** ISO instant; also identifies the order. */
+  at: string;
+  lines: QuoteLine[];
+}
+
 export interface QuoteState {
   lines: QuoteLine[];
   itemCount: number;
   totalUnits: number;
   details: OrderDetails;
   isOpen: boolean;
+  /** Most recent first, without the one that matches the current list. */
+  orders: PastOrder[];
   add: (product: Product) => void;
+  /** Adds several products at once; the ones already listed take the new quantity. */
+  addLines: (lines: QuoteLine[]) => void;
+  /** Call when the list is sent. */
+  rememberOrder: () => void;
   /** Zero or less removes the line. */
   setQuantity: (productId: string, quantity: number) => void;
   setDetails: (changes: Partial<OrderDetails>) => void;
@@ -45,4 +58,6 @@ export const MAX_QUANTITY = 9999;
 
 // v2: product ids became POS codes, so v1 lines no longer resolve.
 export const QUOTE_STORAGE_KEY = 'buda-belleza:quote:v2';
+export const MAX_ORDERS = 5;
+export const ORDERS_STORAGE_KEY = 'buda-belleza:orders:v1';
 export const DETAILS_STORAGE_KEY = 'buda-belleza:order-details:v1';
