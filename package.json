@@ -6,6 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:aws": "tsc -b && VITE_BACKEND_URL=/ vite build --outDir dist-aws",
+    "build:aws:site": "tsc -b && vite build --outDir dist-aws",
+    "admin": "node --disable-warning=ExperimentalWarning backend/src/local.ts",
+    "admin:site": "VITE_BACKEND_URL=http://localhost:5190 vite",
     "lint": "oxlint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -23,7 +27,9 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.2",
-    "tailwindcss": "^4.3.3"
+    "read-excel-file": "^9.3.33",
+    "tailwindcss": "^4.3.3",
+    "write-excel-file": "^4.1.24"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

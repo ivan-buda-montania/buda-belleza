@@ -25,6 +25,8 @@ npm run preview       # sirve el build de producción
 npm test              # pruebas en teléfono y escritorio (npx playwright install chromium la primera vez)
 npm run lint          # oxlint
 npm run format        # prettier --write .
+npm run admin         # servidor local del panel (ver backend/README.md)
+npm run admin:site    # el sitio conectado a ese servidor, con /admin
 npm run db:import -- /ruta/Database.fdb   # importa el punto de venta a db/eleventa.sqlite
 npm run db:ui                             # panel y explorador local en http://127.0.0.1:5180
 npm run catalog:images                    # busca fotos oficiales de producto (public/products)
@@ -50,7 +52,15 @@ es público. No lo subas.
 
 ## Catálogo del sitio
 
-El catálogo público sale del punto de venta, no de datos de ejemplo. `npm run catalog:build` lee
+Hay dos fuentes, según `VITE_BACKEND_URL`:
+
+- **Definida** — el sitio lee el catálogo publicado desde `/admin` y usa el incluido solo si ese no
+  responde. Instalación, pruebas y accesos: [`backend/README.md`](backend/README.md).
+- **Sin definir** (hoy) — usa el incluido, `src/data/catalog.json`, que se genera como sigue.
+
+### Catálogo incluido
+
+El catálogo incluido sale del punto de venta, no de datos de ejemplo. `npm run catalog:build` lee
 `db/eleventa.sqlite` y escribe `src/data/catalog.json`, que sí se versiona para que Vercel pueda
 construir el sitio sin la base. Solo contiene clave, nombre, marca, categoría y etiquetas: sin
 precios, costos ni volúmenes de venta.
@@ -59,7 +69,7 @@ precios, costos ni volúmenes de venta.
   nombre del producto).
 - **Correcciones de categoría por producto** — `scripts/catalog/category-overrides.json`
   (`"clave": "categoria"`).
-- **Etiquetas** — "Más vendido": las 12 claves con más salidas en los últimos 12 meses.
+- **Etiquetas** — "Destacado": las 12 claves con más salidas en los últimos 12 meses.
   "Nuevo": primer movimiento en los últimos 90 días. Ambas se cuentan hacia atrás desde el último
   movimiento de la exportación.
 
@@ -108,10 +118,12 @@ src/
 │  └─ icons/       glifos de marca y mapas de iconos
 ├─ sections/       secciones de la home
 ├─ pages/          rutas
+├─ admin/          panel de productos (/admin)
 ├─ data/           catálogo, datos del negocio y textos legales
 ├─ context/        estado de la lista (persistido en localStorage)
 ├─ lib/            búsqueda, mensajes de WhatsApp, formato
 └─ styles/         theme.css — el sistema de diseño
+backend/           servidor del panel e infraestructura de AWS
 tests/             flujo de pedido, formularios, búsqueda y accesibilidad
 ```
 
@@ -123,7 +135,7 @@ falla si reaparecen las del demo.
 
 ## Pedidos y formularios
 
-No hay backend. La lista y los formularios escriben un mensaje (`src/lib/whatsapp.ts`) y abren
+Los pedidos no pasan por ningún servidor. La lista y los formularios escriben un mensaje (`src/lib/whatsapp.ts`) y abren
 WhatsApp; el sitio no sabe si el mensaje se envió, así que nunca debe decir «enviado».
 
 ## Búsqueda

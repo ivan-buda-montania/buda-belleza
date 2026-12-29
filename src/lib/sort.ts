@@ -5,7 +5,7 @@ export type SortKey = 'relevancia' | 'mas-vendidos' | 'novedades' | 'nombre';
 
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'relevancia', label: 'Relevancia' },
-  { value: 'mas-vendidos', label: 'Más vendidos' },
+  { value: 'mas-vendidos', label: 'Destacados' },
   { value: 'novedades', label: 'Novedades' },
   { value: 'nombre', label: 'Nombre A-Z' },
 ];

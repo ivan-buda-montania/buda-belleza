@@ -1,0 +1,28 @@
+{
+  "name": "buda-belleza-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.ts",
+    "test:dynamo": "AWS_ENDPOINT_URL_DYNAMODB=http://localhost:8000 AWS_REGION=local AWS_ACCESS_KEY_ID=local AWS_SECRET_ACCESS_KEY=local node --disable-warning=ExperimentalWarning --test test/dynamo.test.ts",
+    "deploy": "npm --prefix .. run build:aws && cdk deploy --outputs-file outputs.json",
+    "deploy:site": "npm --prefix .. run build:aws:site && cdk deploy --outputs-file outputs.json",
+    "seed": "node --disable-warning=ExperimentalWarning scripts/seed.ts"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.166",
+    "@types/node": "^24.19.5",
+    "aws-cdk": "^2.1152.0",
+    "aws-cdk-lib": "^2.280.0",
+    "constructs": "^10.8.1",
+    "esbuild": "^0.28.2",
+    "typescript": "~6.0.2"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1198.0",
+    "@aws-sdk/client-s3": "^3.1198.0",
+    "@aws-sdk/lib-dynamodb": "^3.1198.0",
+    "@aws-sdk/s3-presigned-post": "^3.1198.0"
+  }
+}

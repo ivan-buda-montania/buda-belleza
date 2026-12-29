@@ -1,8 +1,50 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
+
+/** Preloads what main.tsx is about to import, so the browser doesn't discover it in steps. */
+function preloadApp(backendUrl: string | undefined): Plugin {
+  return {
+    name: 'preload-app',
+    apply: 'build',
+    transformIndexHtml(_html, { bundle }) {
+      const chunks = Object.values(bundle ?? {}).filter((file) => file.type === 'chunk');
+      const root = chunks.find((chunk) => chunk.facadeModuleId?.endsWith('/src/Root.tsx'));
+      if (!root) throw new Error('preload-app: Root chunk not found');
+      const entry = chunks.find((chunk) => chunk.isEntry);
+      const scripts = new Set([root.fileName, ...root.imports]);
+      if (backendUrl === undefined) {
+        const bundled = chunks.find((c) => c.facadeModuleId?.endsWith('/src/data/catalog.json'));
+        if (bundled) scripts.add(bundled.fileName);
+      }
+      for (const known of [entry?.fileName ?? '', ...(entry?.imports ?? [])]) scripts.delete(known);
+      return [
+        ...[...scripts].map((file) => ({
+          tag: 'link',
+          attrs: { rel: 'modulepreload', crossorigin: true, href: `/${file}` },
+          injectTo: 'head' as const,
+        })),
+        ...(backendUrl === undefined
+          ? []
+          : [
+              {
+                tag: 'link',
+                attrs: {
+                  rel: 'preload',
+                  as: 'fetch',
+                  crossorigin: true,
+                  href: `${backendUrl.replace(/\/$/, '')}/catalog/catalog.json`,
+                },
+                injectTo: 'head' as const,
+              },
+            ]),
+      ];
+    },
+  };
+}
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
+  return { plugins: [react(), tailwindcss(), preloadApp(env.VITE_BACKEND_URL)] };
 });

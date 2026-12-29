@@ -2,7 +2,7 @@ import { IMG } from '../lib/images';
 import type { Category } from '../types/category';
 import { getProductsByCategory } from './products';
 
-const categoryDefinitions: Omit<Category, 'productCount'>[] = [
+export const categoryDefinitions: Omit<Category, 'productCount'>[] = [
   {
     slug: 'tintes',
     name: 'Tintes y Color',
@@ -54,7 +54,7 @@ const categoryDefinitions: Omit<Category, 'productCount'>[] = [
   },
 ];
 
-/** Only categories with published products, counted from the POS catalog. */
+/** Only categories with published products, counted from the catalog. */
 export const categories: Category[] = categoryDefinitions
   .map((category) => ({ ...category, productCount: getProductsByCategory(category.slug).length }))
   .filter((category) => category.productCount > 0);

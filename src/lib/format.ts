@@ -1,8 +1,8 @@
 const currencyFormatter = new Intl.NumberFormat('es-MX', {
   style: 'currency',
   currency: 'MXN',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
+  // $6,000 but $129.50, never $129.5.
+  trailingZeroDisplay: 'stripIfInteger',
 });
 
 const integerFormatter = new Intl.NumberFormat('es-MX');

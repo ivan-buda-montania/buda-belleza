@@ -1,0 +1,213 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import type { CatalogFile } from '../../src/types/product.ts';
+import { handle, type ApiRequest, type Files } from '../src/api.ts';
+import type { AdminCatalog, AdminProduct, ProductInput } from '../src/catalog.ts';
+import { createMemoryStore } from '../src/memory.ts';
+
+const seed: CatalogFile = JSON.parse(
+  readFileSync(new URL('../../src/data/catalog.json', import.meta.url), 'utf8'),
+);
+const staff = { email: 'ana@example.com', groups: ['staff'] };
+
+const draft: ProductInput = {
+  id: 'TEST-1',
+  name: 'Shampoo de prueba',
+  categorySlug: 'capilar',
+  brandId: 'kuul',
+  price: 129.5,
+  visible: true,
+  featured: false,
+  deleted: false,
+  rev: 0,
+};
+
+function setup() {
+  const { store } = createMemoryStore(seed);
+  const published: CatalogFile[] = [];
+  const files: Files = {
+    createUpload: async (path) => ({ url: 'https://upload.test', fields: { key: path } }),
+    writeCatalog: async (catalog) => void published.push(catalog),
+  };
+  const call = async (
+    method: string,
+    path: string,
+    body?: unknown,
+    user: ApiRequest['user'] = staff,
+  ) => {
+    const request = {
+      method,
+      path,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      user,
+    };
+    const response = await handle(request, store, files);
+    return { status: response.status, body: response.body as any };
+  };
+  const save = (...products: unknown[]) => call('POST', '/api/products', { products });
+  const read = async (): Promise<AdminCatalog> => (await call('GET', '/api/catalog')).body;
+  return { call, save, read, published };
+}
+
+const routes: [string, string][] = [
+  ['GET', '/api/catalog'],
+  ['POST', '/api/products'],
+  ['POST', '/api/brands'],
+  ['POST', '/api/uploads'],
+  ['POST', '/api/publish'],
+];
+
+test('only staff can read or change anything', async () => {
+  const { call, read, published } = setup();
+  const before = await read();
+  for (const [method, path] of routes) {
+    const body = { products: [draft], name: 'Marca intrusa' };
+    assert.equal((await call(method, path, body, null)).status, 401, path);
+    const customer = { email: 'cliente@example.com', groups: [] };
+    assert.equal((await call(method, path, body, customer)).status, 403, path);
+    const lookalike = { email: 'x@example.com', groups: ['staffing', 'not-staff'] };
+    assert.equal((await call(method, path, body, lookalike)).status, 403, path);
+  }
+  assert.deepEqual(await read(), before);
+  assert.equal(published.length, 0);
+});
+
+test('unknown routes and broken bodies are rejected', async () => {
+  const { call, save } = setup();
+  assert.equal((await call('DELETE', '/api/products')).status, 404);
+  assert.equal((await save()).status, 400);
+  assert.equal(
+    (await save(...Array.from({ length: 101 }, (_, i) => ({ ...draft, id: `T${i}` })))).status,
+    400,
+  );
+  assert.equal((await save(draft, draft)).status, 400);
+  const broken = await handle(
+    { method: 'POST', path: '/api/products', body: '{', user: staff },
+    createMemoryStore(seed).store,
+    {} as Files,
+  );
+  assert.equal(broken.status, 400);
+});
+
+test('invalid products never reach the store', async () => {
+  const { save, read } = setup();
+  const invalid: Partial<Record<keyof ProductInput, unknown>>[] = [
+    { id: '' },
+    { id: 'a/b' },
+    { name: '   ' },
+    { name: 'x'.repeat(121) },
+    { categorySlug: 'inventada' },
+    { brandId: 'inventada' },
+    { price: 0 },
+    { price: -5 },
+    { price: '129' },
+    { image: 'https://example.com/x.jpg' },
+    { image: '/products/../secret.jpg' },
+    { visible: 'yes' },
+    { rev: -1 },
+    { rev: 1.5 },
+  ];
+  for (const change of invalid) {
+    assert.equal((await save({ ...draft, ...change })).status, 400, JSON.stringify(change));
+  }
+  assert.equal((await save(null)).status, 400);
+  assert.equal((await read()).products.length, seed.products.length);
+});
+
+test('staff cannot forge authorship or dates', async () => {
+  const { save } = setup();
+  const forged = { ...draft, updatedBy: 'otra persona', createdAt: '1999-01-01', extra: 1 };
+  const [saved]: AdminProduct[] = (await save(forged)).body.products;
+  assert.equal(saved.updatedBy, staff.email);
+  assert.notEqual(saved.createdAt, '1999-01-01');
+  assert.ok(!('extra' in saved));
+});
+
+test('two people editing the same product do not overwrite each other', async () => {
+  const { save, read } = setup();
+  assert.equal((await save(draft)).status, 200);
+  assert.equal((await save({ ...draft, rev: 1, price: 100 })).status, 200);
+
+  const other = (await read()).products[0];
+  const stale = await save({ ...other, visible: false }, { ...draft, rev: 1, price: 90 });
+  assert.equal(stale.status, 409);
+  assert.deepEqual(stale.body.ids, [draft.id]);
+  const after = await read();
+  assert.equal(after.products.find((p) => p.id === draft.id)?.price, 100);
+  // All or nothing: the valid half of the batch was not applied either.
+  assert.equal(after.products.find((p) => p.id === other.id)?.visible, true);
+});
+
+test('a used code cannot be taken, and deleting can be undone', async () => {
+  const { save, read } = setup();
+  await save(draft);
+  assert.equal((await save({ ...draft, name: 'Otro' })).status, 409);
+  await save({ ...draft, rev: 1, deleted: true });
+  assert.equal((await save({ ...draft, name: 'Otro' })).status, 409);
+  await save({ ...draft, rev: 2, deleted: false });
+  const restored = (await read()).products.find((product) => product.id === draft.id);
+  assert.equal(restored?.deleted, false);
+  assert.equal(restored?.name, draft.name);
+});
+
+test('publishing exposes only visible products, without prices or staff data', async () => {
+  const { call, save, read, published } = setup();
+  await save(
+    draft,
+    { ...draft, id: 'OCULTO', visible: false },
+    { ...draft, id: 'BORRADO', deleted: true },
+  );
+  assert.equal(published.length, 0);
+  const result = await call('POST', '/api/publish');
+  assert.equal(result.status, 200);
+  const [catalog] = published;
+  const ids = catalog.products.map((product) => product.id);
+  assert.ok(ids.includes(draft.id));
+  assert.ok(!ids.includes('OCULTO') && !ids.includes('BORRADO'));
+  assert.doesNotMatch(JSON.stringify(catalog), /price|updatedBy|@|"rev"/);
+  assert.equal((await read()).published?.by, staff.email);
+});
+
+test('the first publication matches the current site', async () => {
+  const { call, published } = setup();
+  await call('POST', '/api/publish');
+  const pick = (catalog: CatalogFile) =>
+    catalog.products
+      .map(({ id, name, brandId, categorySlug, image, salesRank }) => ({
+        id,
+        name,
+        brandId,
+        categorySlug,
+        image,
+        salesRank,
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id));
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(pick(published[0]))),
+    JSON.parse(JSON.stringify(pick(seed))),
+  );
+  assert.deepEqual(published[0].brands, seed.brands);
+});
+
+test('an empty catalog is never published', async () => {
+  const { call, save, read, published } = setup();
+  const { products } = await read();
+  for (let i = 0; i < products.length; i += 100) {
+    const batch = products.slice(i, i + 100).map((product) => ({ ...product, visible: false }));
+    assert.equal((await save(...batch)).status, 200);
+  }
+  assert.equal((await call('POST', '/api/publish')).status, 400);
+  assert.equal(published.length, 0);
+});
+
+test('brands get a stable id and cannot be duplicated', async () => {
+  const { call, save } = setup();
+  assert.deepEqual((await call('POST', '/api/brands', { name: ' Línea  Ñandú ' })).body, {
+    id: 'linea-nandu',
+    name: 'Línea Ñandú',
+  });
+  assert.equal((await call('POST', '/api/brands', { name: 'KUUL' })).status, 409);
+  assert.equal((await call('POST', '/api/brands', { name: '!!!' })).status, 400);
+  assert.equal((await save({ ...draft, brandId: 'linea-nandu' })).status, 200);
+});

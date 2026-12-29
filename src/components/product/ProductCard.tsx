@@ -11,7 +11,7 @@ interface ProductCardProps {
 }
 
 const tagStyles: Record<ProductTag, { label: string; tone: BadgeTone }> = {
-  bestseller: { label: 'Más vendido', tone: 'brand' },
+  bestseller: { label: 'Destacado', tone: 'brand' },
   new: { label: 'Nuevo', tone: 'gold' },
 };
 

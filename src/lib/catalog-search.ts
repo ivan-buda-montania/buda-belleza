@@ -24,7 +24,7 @@ function popularity(product: Product) {
   return product.tags?.includes('new') ? 1 : 0;
 }
 
-/** Best match first; best sellers, then new arrivals, break ties. */
+/** Best match first; featured products, then new arrivals, break ties. */
 export function sortByRelevance(list: Product[], query = '') {
   const scores = query.trim() ? searchCatalog(query).scores : undefined;
   const score = (product: Product) => (scores?.get(product.id) ?? 0) * 10 + popularity(product);

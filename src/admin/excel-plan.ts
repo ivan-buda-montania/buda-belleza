@@ -1,0 +1,165 @@
+/** Turns spreadsheet rows into a reviewable list of changes. Pure, so it is easy to test. */
+import {
+  parseProduct,
+  slugify,
+  type AdminProduct,
+  type Brand,
+  type ProductInput,
+} from '../../backend/src/catalog';
+import type { CategorySlug } from '../types/category';
+import { toInput } from './model';
+
+export const COLUMNS = [
+  'Clave',
+  'Nombre',
+  'Marca',
+  'Categoría',
+  'Precio',
+  'Visible',
+  'Destacado',
+] as const;
+type Column = (typeof COLUMNS)[number];
+
+export interface ImportRow {
+  input: ProductInput;
+  isNew: boolean;
+  /** What changes, e.g. "Precio: 100 → 120". */
+  changes: string[];
+}
+
+export interface ImportPlan {
+  rows: ImportRow[];
+  errors: { row: number; message: string }[];
+  unchanged: number;
+}
+
+interface Category {
+  slug: CategorySlug;
+  name: string;
+}
+
+const text = (cell: unknown) => (cell === null || cell === undefined ? '' : String(cell).trim());
+
+function parsePrice(cell: unknown) {
+  if (typeof cell === 'number') return cell;
+  const clean = text(cell).replace(/[$\s]|MXN/gi, '');
+  // Accepts 1234.5 and 1,234.50; "12,50" is ambiguous, so it is rejected instead of guessed.
+  return /^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(clean) ? Number(clean.replace(/,/g, '')) : NaN;
+}
+
+function parseYesNo(cell: unknown) {
+  if (typeof cell === 'boolean') return cell;
+  const value = slugify(text(cell));
+  if (['si', 's', 'x', '1', 'true', 'verdadero'].includes(value)) return true;
+  if (['no', 'n', '0', 'false', 'falso'].includes(value)) return false;
+  return undefined;
+}
+
+export function planImport(
+  sheet: unknown[][],
+  products: AdminProduct[],
+  brands: Brand[],
+  categories: Category[],
+): ImportPlan {
+  const plan: ImportPlan = { rows: [], errors: [], unchanged: 0 };
+  const headers = (sheet[0] ?? []).map((cell) => slugify(text(cell)));
+  const position = new Map<Column, number>();
+  for (const column of COLUMNS) {
+    const index = headers.indexOf(slugify(column));
+    if (index >= 0) position.set(column, index);
+  }
+  if (!position.has('Clave')) {
+    plan.errors.push({ row: 1, message: 'Falta la columna «Clave» en la primera fila.' });
+    return plan;
+  }
+
+  const byId = new Map(products.map((product) => [product.id, product]));
+  const brandIds = new Set(brands.map((brand) => brand.id));
+  const findBrand = (name: string) => brands.find((b) => slugify(b.name) === slugify(name));
+  const findCategory = (name: string) =>
+    categories.find((c) => slugify(c.name) === slugify(name) || c.slug === slugify(name));
+  const seen = new Set<string>();
+
+  sheet.slice(1).forEach((cells, index) => {
+    const row = index + 2;
+    const cell = (column: Column) => cells[position.get(column) ?? -1];
+    const reject = (message: string) => void plan.errors.push({ row, message });
+    if (cells.every((value) => text(value) === '')) return;
+
+    const id = text(cell('Clave'));
+    if (!id) return reject('Falta la clave.');
+    if (seen.has(id)) return reject(`La clave ${id} está repetida en el archivo.`);
+    seen.add(id);
+
+    const previous = byId.get(id);
+    if (previous?.deleted) {
+      return reject(`${id} está en Eliminados. Restáuralo antes de cambiarlo.`);
+    }
+    const input: ProductInput = previous
+      ? toInput(previous)
+      : {
+          id,
+          name: '',
+          categorySlug: '' as CategorySlug,
+          visible: true,
+          featured: false,
+          deleted: false,
+          rev: 0,
+        };
+
+    // An empty cell always means "leave it as it is".
+    const name = text(cell('Nombre'));
+    if (name) input.name = name;
+
+    const brandName = text(cell('Marca'));
+    if (brandName) {
+      const brand = findBrand(brandName);
+      if (!brand) return reject(`La marca «${brandName}» no existe. Agrégala primero en el panel.`);
+      input.brandId = brand.id;
+    }
+    const categoryName = text(cell('Categoría'));
+    if (categoryName) {
+      const category = findCategory(categoryName);
+      if (!category) return reject(`La categoría «${categoryName}» no existe.`);
+      input.categorySlug = category.slug;
+    }
+    if (text(cell('Precio'))) {
+      const price = parsePrice(cell('Precio'));
+      if (Number.isNaN(price)) return reject(`El precio «${text(cell('Precio'))}» no es válido.`);
+      input.price = price;
+    }
+    for (const [column, key] of [
+      ['Visible', 'visible'],
+      ['Destacado', 'featured'],
+    ] as const) {
+      if (!text(cell(column))) continue;
+      const value = parseYesNo(cell(column));
+      if (value === undefined) return reject(`En «${column}» escribe Sí o No.`);
+      input[key] = value;
+    }
+
+    const parsed = parseProduct(input, brandIds);
+    if (typeof parsed === 'string') return reject(parsed);
+
+    if (!previous) {
+      plan.rows.push({ input: parsed, isNew: true, changes: [] });
+      return;
+    }
+    const brandLabel = (value?: string) => brands.find((b) => b.id === value)?.name ?? 'Sin marca';
+    const categoryLabel = (slug: string) => categories.find((c) => c.slug === slug)?.name ?? slug;
+    const yesNo = (value: boolean) => (value ? 'Sí' : 'No');
+    const changes = [
+      ['Nombre', previous.name, parsed.name],
+      ['Marca', brandLabel(previous.brandId), brandLabel(parsed.brandId)],
+      ['Categoría', categoryLabel(previous.categorySlug), categoryLabel(parsed.categorySlug)],
+      ['Precio', previous.price ?? 'sin precio', parsed.price ?? 'sin precio'],
+      ['Visible', yesNo(previous.visible), yesNo(parsed.visible)],
+      ['Destacado', yesNo(previous.featured), yesNo(parsed.featured)],
+    ]
+      .filter(([, before, after]) => before !== after)
+      .map(([label, before, after]) => `${label}: ${before} → ${after}`);
+    if (changes.length === 0) plan.unchanged += 1;
+    else plan.rows.push({ input: parsed, isNew: false, changes });
+  });
+  return plan;
+}
