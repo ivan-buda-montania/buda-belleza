@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import {
   aws_apigatewayv2 as apigw,
   aws_budgets as budgets,
+  aws_certificatemanager as acm,
   aws_cloudfront as cloudfront,
   aws_cloudfront_origins as origins,
   aws_cognito as cognito,
@@ -9,6 +10,8 @@ import {
   aws_lambda as lambda,
   aws_lambda_nodejs as nodejs,
   aws_logs as logs,
+  aws_route53 as route53,
+  aws_route53_targets as targets,
   aws_s3 as s3,
   aws_s3_deployment as deployment,
   CfnOutput,
@@ -25,95 +28,167 @@ import { STAFF_GROUP } from '../src/api.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 
-const privateBucket = {
-  blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
-  encryption: s3.BucketEncryption.S3_MANAGED,
-  enforceSSL: true,
-  removalPolicy: RemovalPolicy.RETAIN,
-};
+const DOMAIN = 'buda.beauty';
+const WWW = `www.${DOMAIN}`;
+/** Marks everything we pay for, so the budget leaves out the account's other projects. */
+const PROJECT = 'buda-belleza';
 
-export interface AdminProps {
+/** Sends www to the main address; page URLs have no extension and are served by the app shell. */
+const VIEWER_REQUEST = `
+function handler(event) {
+  var request = event.request;
+  var host = request.headers.host ? request.headers.host.value : '';
+  if (host !== '${WWW}') {
+    if (request.uri.indexOf('.') === -1) request.uri = '/index.html';
+    return request;
+  }
+
+  var params = [];
+  for (var key in request.querystring) {
+    var entry = request.querystring[key];
+    var values = entry.multiValue || [entry];
+    for (var i = 0; i < values.length; i++) params.push(key + '=' + values[i].value);
+  }
+  var location = 'https://${DOMAIN}' + request.uri + (params.length ? '?' + params.join('&') : '');
+  return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: location } } };
+}
+`;
+
+export interface BudaBellezaStackProps extends StackProps {
+  /** Built site to publish. */
+  siteDirectory: string;
   /** Monthly spend, in USD, that triggers the alert emails. */
   budgetUsd: number;
   alertEmail: string;
   /** Other sites allowed to use the panel's API, e.g. the Vercel domain. */
-  allowedOrigins: string[];
+  allowedOrigins?: string[];
 }
 
-export interface BudaBellezaStackProps extends StackProps {
-  /** Built site to host on CloudFront. */
-  siteDirectory?: string;
-  /**
-   * The panel, its data and the published catalog. Without it, only the site is installed, with
-   * its bundled catalog; adding it later keeps the same address.
-   */
-  admin?: AdminProps;
-}
-
+/**
+ * The store at buda.beauty and its panel. The site's resources were first installed from another
+ * project: their construct ids must not change, or CloudFormation would replace the live store.
+ */
 export class BudaBellezaStack extends Stack {
   constructor(scope: Construct, id: string, props: BudaBellezaStackProps) {
-    super(scope, id, props);
+    super(scope, id, { ...props, tags: { Project: PROJECT } });
 
-    const backend = props.admin && this.addBackend(props.admin);
-
-    const site = new s3.Bucket(this, 'Site', privateBucket);
+    /** Site, photos and published catalog. Versions let us go back to an earlier publication. */
+    const bucket = new s3.Bucket(this, 'SiteBucket', {
+      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+      encryption: s3.BucketEncryption.S3_MANAGED,
+      enforceSSL: true,
+      removalPolicy: RemovalPolicy.RETAIN,
+      versioned: true,
+      lifecycleRules: [{ noncurrentVersionExpiration: Duration.days(90) }],
+      // Uploads are authorised by a short-lived signature, not by where they come from.
+      cors: [
+        { allowedMethods: [s3.HttpMethods.POST], allowedOrigins: ['*'], allowedHeaders: ['*'] },
+      ],
+    });
+    const apiEndpoint = this.addBackend(bucket, props);
 
     // ── CDN ─────────────────────────────────────────────────────────────────
-    const redirect = cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS;
-    const distribution = new cloudfront.Distribution(this, 'Cdn', {
+    const zone = route53.HostedZone.fromHostedZoneAttributes(this, 'Zone', {
+      hostedZoneId: Fn.importValue('BudaBellezaDns:ExportsOutputRefZoneA5DE4B6864A9A0D8'),
+      zoneName: DOMAIN,
+    });
+    const site = {
+      origin: origins.S3BucketOrigin.withOriginAccessControl(bucket),
+      viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+      functionAssociations: [
+        {
+          eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
+          function: new cloudfront.Function(this, 'RedirectWww', {
+            runtime: cloudfront.FunctionRuntime.JS_2_0,
+            comment: 'Redirect www to buda.beauty and serve pages from the app shell',
+            code: cloudfront.FunctionCode.fromInline(VIEWER_REQUEST),
+          }),
+        },
+      ],
+    };
+    // The Vercel site can read these from here too; everything in them is public.
+    const shared = {
+      ...site,
+      responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.CORS_ALLOW_ALL_ORIGINS,
+    };
+    const distribution = new cloudfront.Distribution(this, 'SiteDistribution', {
+      comment: 'Buda Belleza website',
+      domainNames: [DOMAIN, WWW],
+      certificate: new acm.Certificate(this, 'Certificate', {
+        domainName: DOMAIN,
+        subjectAlternativeNames: [WWW],
+        validation: acm.CertificateValidation.fromDns(zone),
+      }),
       // Includes Mexico and the US.
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
       httpVersion: cloudfront.HttpVersion.HTTP2_AND_3,
       minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
       defaultRootObject: 'index.html',
+      // No custom error pages: they would also replace the API's own errors.
       defaultBehavior: {
-        origin: origins.S3BucketOrigin.withOriginAccessControl(site),
-        viewerProtocolPolicy: redirect,
+        ...site,
+        cachePolicy: new cloudfront.CachePolicy(this, 'HtmlCachePolicy', {
+          defaultTtl: Duration.minutes(5),
+          minTtl: Duration.seconds(0),
+          maxTtl: Duration.hours(1),
+          enableAcceptEncodingBrotli: true,
+          enableAcceptEncodingGzip: true,
+        }),
         responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
-        functionAssociations: [
-          {
-            eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
-            function: new cloudfront.Function(this, 'SpaRoutes', {
-              runtime: cloudfront.FunctionRuntime.JS_2_0,
-              // Page URLs have no extension; all of them are served by the app shell.
-              code: cloudfront.FunctionCode.fromInline(
-                "function handler(event) { var r = event.request; if (r.uri.indexOf('.') === -1) r.uri = '/index.html'; return r; }",
-              ),
-            }),
-          },
-        ],
       },
-      additionalBehaviors: backend?.behaviors,
+      additionalBehaviors: {
+        '/assets/*': site,
+        '/media/*': site,
+        '/products/*': shared,
+        '/catalog/*': shared,
+        '/api/*': {
+          origin: new origins.HttpOrigin(Fn.select(2, Fn.split('/', apiEndpoint))),
+          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
+          allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
+          cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+          originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+        },
+      },
     });
+    const target = route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution));
+    new route53.ARecord(this, 'ApexAliasA', { zone, target });
+    new route53.AaaaRecord(this, 'ApexAliasAaaa', { zone, target });
+    new route53.ARecord(this, 'WwwAliasA', { zone, target, recordName: 'www' });
+    new route53.AaaaRecord(this, 'WwwAliasAaaa', { zone, target, recordName: 'www' });
 
-    if (props.siteDirectory) {
-      const assets = new deployment.BucketDeployment(this, 'SiteAssets', {
-        destinationBucket: site,
-        sources: [
-          deployment.Source.asset(props.siteDirectory, {
-            exclude: backend ? ['products', '*.html'] : ['*.html'],
-          }),
-        ],
-        // Tabs still open on the previous version keep loading its files.
-        prune: false,
-        cacheControl: [deployment.CacheControl.fromString('public, max-age=31536000, immutable')],
-      });
-      const shell = new deployment.BucketDeployment(this, 'SiteShell', {
-        destinationBucket: site,
-        sources: [deployment.Source.asset(props.siteDirectory, { exclude: ['**', '!index.html'] })],
-        prune: false,
-        cacheControl: [deployment.CacheControl.fromString('no-cache')],
-        distribution,
-        distributionPaths: ['/index.html'],
-      });
-      shell.node.addDependency(assets);
-    }
+    // ── Site files ──────────────────────────────────────────────────────────
+    const assets = new deployment.BucketDeployment(this, 'SiteAssets', {
+      destinationBucket: bucket,
+      sources: [deployment.Source.asset(props.siteDirectory, { exclude: ['*.html'] })],
+      // Tabs still open on the previous version keep loading its files, and staff photos stay.
+      prune: false,
+      memoryLimit: 1024,
+      cacheControl: [deployment.CacheControl.fromString('public, max-age=31536000, immutable')],
+    });
+    const shell = new deployment.BucketDeployment(this, 'SiteShell', {
+      destinationBucket: bucket,
+      sources: [deployment.Source.asset(props.siteDirectory, { exclude: ['**', '!index.html'] })],
+      prune: false,
+      memoryLimit: 1024,
+      cacheControl: [deployment.CacheControl.fromString('no-cache')],
+      distribution,
+      distributionPaths: ['/*'],
+    });
+    shell.node.addDependency(assets);
 
-    new CfnOutput(this, 'Url', { value: `https://${distribution.distributionDomainName}` });
+    // The previous panel's stack (BudaBellezaAdmin) still imports these.
+    this.exportValue(bucket.bucketArn);
+    this.exportValue(bucket.bucketName);
+    this.exportValue(distribution.distributionId);
+
+    new CfnOutput(this, 'SiteUrl', { value: `https://${DOMAIN}` });
+    new CfnOutput(this, 'DistributionDomainName', { value: distribution.distributionDomainName });
+    new CfnOutput(this, 'DistributionId', { value: distribution.distributionId });
+    new CfnOutput(this, 'BucketName', { value: bucket.bucketName });
   }
 
-  /** Returns the CloudFront paths it serves. */
-  private addBackend(props: AdminProps) {
+  /** Installs the panel's services and returns the API's address. */
+  private addBackend(bucket: s3.Bucket, props: BudaBellezaStackProps) {
     // ── Data ────────────────────────────────────────────────────────────────
     const table = new dynamodb.TableV2(this, 'Table', {
       partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
@@ -124,16 +199,6 @@ export class BudaBellezaStack extends Stack {
       removalPolicy: RemovalPolicy.RETAIN,
     });
 
-    /** Photos and the published catalog. Versions let us go back to an earlier publication. */
-    const media = new s3.Bucket(this, 'Media', {
-      ...privateBucket,
-      versioned: true,
-      lifecycleRules: [{ noncurrentVersionExpiration: Duration.days(90) }],
-      // Uploads are authorised by a short-lived signature, not by where they come from.
-      cors: [
-        { allowedMethods: [s3.HttpMethods.POST], allowedOrigins: ['*'], allowedHeaders: ['*'] },
-      ],
-    });
     // ── Staff sign-in ───────────────────────────────────────────────────────
     const userPool = new cognito.UserPool(this, 'Staff', {
       selfSignUpEnabled: false,
@@ -181,7 +246,7 @@ export class BudaBellezaStack extends Stack {
       architecture: lambda.Architecture.ARM_64,
       memorySize: 512,
       timeout: Duration.seconds(15),
-      environment: { TABLE_NAME: table.tableName, MEDIA_BUCKET: media.bucketName },
+      environment: { TABLE_NAME: table.tableName, MEDIA_BUCKET: bucket.bucketName },
       bundling: { minify: true, format: nodejs.OutputFormat.CJS, externalModules: [] },
       logGroup: new logs.LogGroup(this, 'ApiLogs', {
         retention: logs.RetentionDays.ONE_MONTH,
@@ -189,12 +254,12 @@ export class BudaBellezaStack extends Stack {
       }),
     });
     table.grantReadWriteData(api);
-    media.grantPut(api, 'products/*');
-    media.grantPut(api, 'catalog/catalog.json');
+    bucket.grantPut(api, 'products/*');
+    bucket.grantPut(api, 'catalog/catalog.json');
 
     const httpApi = new apigw.HttpApi(this, 'HttpApi', {
       createDefaultStage: false,
-      corsPreflight: {
+      corsPreflight: props.allowedOrigins && {
         allowOrigins: props.allowedOrigins,
         allowMethods: [apigw.CorsHttpMethod.GET, apigw.CorsHttpMethod.POST],
         allowHeaders: ['authorization', 'content-type'],
@@ -217,11 +282,12 @@ export class BudaBellezaStack extends Stack {
       ),
     });
 
-    // Public identifiers the panel needs to sign in. `prune: false` protects the photos.
+    // Public identifiers the panel needs to sign in. `prune: false` protects the catalog.
     new deployment.BucketDeployment(this, 'PanelConfig', {
-      destinationBucket: media,
+      destinationBucket: bucket,
       destinationKeyPrefix: 'catalog',
       prune: false,
+      memoryLimit: 1024,
       sources: [
         deployment.Source.jsonData('config.json', {
           cognitoUrl: `https://cognito-idp.${this.region}.${this.urlSuffix}/`,
@@ -238,6 +304,7 @@ export class BudaBellezaStack extends Stack {
         budgetType: 'COST',
         timeUnit: 'MONTHLY',
         budgetLimit: { amount: props.budgetUsd, unit: 'USD' },
+        costFilters: { TagKeyValue: [`user:Project$${PROJECT}`] },
       },
       notificationsWithSubscribers: [
         {
@@ -260,26 +327,8 @@ export class BudaBellezaStack extends Stack {
     });
 
     new CfnOutput(this, 'TableName', { value: table.tableName });
-    new CfnOutput(this, 'MediaBucket', { value: media.bucketName });
     new CfnOutput(this, 'UserPoolId', { value: userPool.userPoolId });
 
-    const mediaBehavior: cloudfront.BehaviorOptions = {
-      origin: origins.S3BucketOrigin.withOriginAccessControl(media),
-      viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
-      // The Vercel site reads the catalog from here too; everything in it is public.
-      responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.CORS_ALLOW_ALL_ORIGINS,
-    };
-    const behaviors: Record<string, cloudfront.BehaviorOptions> = {
-      '/products/*': mediaBehavior,
-      '/catalog/*': mediaBehavior,
-      '/api/*': {
-        origin: new origins.HttpOrigin(Fn.select(2, Fn.split('/', httpApi.apiEndpoint))),
-        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
-        allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
-        cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
-        originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
-      },
-    };
-    return { behaviors };
+    return httpApi.apiEndpoint;
   }
 }

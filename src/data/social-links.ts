@@ -4,8 +4,8 @@ export const socialLinks: SocialLink[] = [
   {
     id: 'whatsapp',
     label: 'WhatsApp',
-    handle: '+52 55 4321 8800',
-    href: 'https://wa.me/525543218800',
+    handle: '+52 833 105 7952',
+    href: 'https://wa.me/528331057952',
   },
   {
     id: 'facebook',

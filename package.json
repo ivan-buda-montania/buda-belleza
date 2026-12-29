@@ -7,7 +7,6 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:aws": "tsc -b && VITE_BACKEND_URL=/ vite build --outDir dist-aws",
-    "build:aws:site": "tsc -b && vite build --outDir dist-aws",
     "admin": "node --disable-warning=ExperimentalWarning backend/src/local.ts",
     "admin:site": "VITE_BACKEND_URL=http://localhost:5190 vite",
     "lint": "oxlint",

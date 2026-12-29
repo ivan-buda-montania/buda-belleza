@@ -4,7 +4,7 @@ import { socialLinks } from '../data/social-links';
 import type { SocialLink } from '../types/social';
 
 const whatsappBase =
-  socialLinks.find((link) => link.id === 'whatsapp')?.href ?? 'https://wa.me/525543218800';
+  socialLinks.find((link) => link.id === 'whatsapp')?.href ?? 'https://wa.me/528331057952';
 
 /** Every prefilled message opens the same way so the team knows the chat came from the site. */
 const GREETING = 'Hola Buda Belleza, les escribo desde su tienda en línea.';

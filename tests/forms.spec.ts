@@ -10,7 +10,7 @@ test('the contact form opens WhatsApp with the message', async ({ page }) => {
   const { number, text } = await whatsappFrom(page, () =>
     page.getByRole('button', { name: submit }).click(),
   );
-  expect(number).toBe('525543218800');
+  expect(number).toBe('528331057952');
   expect(text).toContain('Nombre: Ana\nMotivo: Facturación\n\nNecesito mi factura & el folio #12');
   expect(text).not.toContain('Negocio');
 

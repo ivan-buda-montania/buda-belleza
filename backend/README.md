@@ -39,17 +39,17 @@ Requiere una cuenta con facturación y sesión iniciada (`aws sts get-caller-ide
 
 ```bash
 cd backend
-npx cdk bootstrap                # una vez por cuenta y región
-npm run deploy -- -c budgetUsd=MONTO -c alertEmail=CORREO -c allowedOrigins=https://SITIO
-npm run seed                     # carga los productos y fotos actuales y publica
+npm run diff -- -c budgetUsd=MONTO -c alertEmail=CORREO     # muestra los cambios sin aplicarlos
+npm run deploy -- -c budgetUsd=MONTO -c alertEmail=CORREO   # publica en https://buda.beauty
+npm run seed     # solo la primera vez: carga los productos y los publica
 ```
 
-Para instalar solo la tienda, sin panel: `npm run deploy:site`. Usa el catálogo incluido. Agregar el
-panel después con `npm run deploy` conserva la misma dirección; desde entonces no vuelvas a usar
-`deploy:site`, porque quitaría el panel.
+`npm run deploy` actualiza la tienda que ya está en producción (`BudaBellezaSite`, con el CloudFront de
+buda.beauty): el sitio y el panel van juntos. Usa siempre el mismo monto y correo. Las direcciones
+del dominio dependen de otra instalación, `BudaBellezaDns`.
 
-`allowedOrigins` acepta varios sitios separados por comas. Los datos de la instalación quedan en
-`backend/outputs.json`, que no se sube. AWS envía un correo para confirmar cada alerta de gasto.
+El aviso de gasto solo cuenta lo marcado con `Project=buda-belleza`. Los datos de la instalación
+quedan en `backend/outputs.json`, que no se sube.
 
 Dar acceso a una persona (recibe una contraseña temporal por correo):
 
@@ -62,8 +62,8 @@ aws cognito-idp admin-add-user-to-group --user-pool-id POOL --username CORREO --
 Quitar el acceso: `aws cognito-idp admin-disable-user --user-pool-id POOL --username CORREO`. Una
 sesión abierta puede seguir hasta una hora.
 
-Conectar el sitio de Vercel: definir `VITE_BACKEND_URL` con la `Url` de CloudFront y volver a
-desplegar. Sin esa variable, el sitio usa el catálogo incluido y `/admin` queda apagado.
+Conectar el sitio de Vercel: instalar con `-c allowedOrigins=https://SITIO` (varios, separados por
+comas), definir `VITE_BACKEND_URL=https://buda.beauty` en Vercel y volver a desplegar. Sin esa variable, el sitio usa el catálogo incluido y `/admin` queda apagado.
 
 ## Respaldos
 
