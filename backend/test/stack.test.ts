@@ -14,9 +14,11 @@ writeFileSync(join(siteDirectory, 'index.html'), '<!doctype html>');
 const template = Template.fromStack(
   new BudaBellezaStack(new App(), 'Test', {
     env: { account: '111111111111', region: 'us-east-1' },
-    budgetUsd: 20,
-    alertEmail: 'alertas@example.com',
-    allowedOrigins: ['https://example.com'],
+    admin: {
+      budgetUsd: 20,
+      alertEmail: 'alertas@example.com',
+      allowedOrigins: ['https://example.com'],
+    },
     siteDirectory,
   }),
 );
@@ -79,4 +81,22 @@ test('group claims are read as API Gateway sends them', () => {
   assert.deepEqual(parseGroups('[staff]'), ['staff']);
   assert.deepEqual(parseGroups(['staff']), ['staff']);
   assert.deepEqual(parseGroups(undefined), []);
+});
+
+test('the site can be installed alone', () => {
+  const alone = Template.fromStack(
+    new BudaBellezaStack(new App(), 'Alone', {
+      env: { account: '111111111111', region: 'us-east-1' },
+      siteDirectory,
+    }),
+  );
+  alone.resourceCountIs('AWS::CloudFront::Distribution', 1);
+  for (const type of ['DynamoDB::GlobalTable', 'Cognito::UserPool', 'ApiGatewayV2::Api']) {
+    alone.resourceCountIs(`AWS::${type}`, 0);
+  }
+  // Adding the panel later must update the same distribution and bucket, not replace them.
+  const ids = (from: Template, type: string) => Object.keys(from.findResources(type));
+  const type = 'AWS::CloudFront::Distribution';
+  assert.deepEqual(ids(alone, type), ids(template, type));
+  assert.ok(ids(template, 'AWS::S3::Bucket').includes(ids(alone, 'AWS::S3::Bucket')[0]));
 });

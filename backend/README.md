@@ -44,6 +44,10 @@ npm run deploy -- -c budgetUsd=MONTO -c alertEmail=CORREO -c allowedOrigins=http
 npm run seed                     # carga los productos y fotos actuales y publica
 ```
 
+Para instalar solo la tienda, sin panel: `npm run deploy:site`. Usa el catálogo incluido. Agregar el
+panel después con `npm run deploy` conserva la misma dirección; desde entonces no vuelvas a usar
+`deploy:site`, porque quitaría el panel.
+
 `allowedOrigins` acepta varios sitios separados por comas. Los datos de la instalación quedan en
 `backend/outputs.json`, que no se sube. AWS envía un correo para confirmar cada alerta de gasto.
 
