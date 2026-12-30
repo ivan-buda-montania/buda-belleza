@@ -1,6 +1,13 @@
 import { formatPrice } from '../lib/format';
 import type { Faq, Testimonial } from '../types/institutional';
-import { branch, branchHoursShort, CREDIT_DAYS, FREE_SHIPPING_MXN } from './business';
+import {
+  branch,
+  branchHoursShort,
+  CREDIT_DAYS,
+  FREE_SHIPPING_MXN,
+  SHOP_NAME,
+  STORE_NAME,
+} from './business';
 
 /** Real, attributable quotes only. The home page hides the section while this is empty. */
 export const testimonials: Testimonial[] = [];
@@ -22,6 +29,11 @@ export const orderSteps = [
 
 export const faqs: Faq[] = [
   {
+    id: 'faq-coco',
+    question: `¿${STORE_NAME} y ${SHOP_NAME} son lo mismo?`,
+    answer: `Sí. ${SHOP_NAME} es nuestro local en ${branch.city} y ${STORE_NAME} es su tienda en línea, con la misma dirección, teléfono y WhatsApp.`,
+  },
+  {
     id: 'faq-quien',
     question: '¿Quién puede comprar?',
     answer:
@@ -41,7 +53,7 @@ export const faqs: Faq[] = [
   {
     id: 'faq-recoger',
     question: '¿Puedo recoger mi pedido?',
-    answer: `Sí, en nuestra sucursal de ${branch.city}, ${branch.state}. Horario: ${branchHoursShort}. Espera nuestra confirmación antes de pasar.`,
+    answer: `Sí, en ${SHOP_NAME}, ${branch.address}. Horario: ${branchHoursShort}. Espera nuestra confirmación antes de pasar.`,
   },
   {
     id: 'faq-credito',

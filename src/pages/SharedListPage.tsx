@@ -19,7 +19,7 @@ export function SharedListPage() {
   const missing = requested.length - lines.length;
 
   useEffect(() => {
-    document.title = 'Lista compartida — Buda Belleza';
+    document.title = 'Lista compartida — Buda Beauty';
   }, []);
 
   return (

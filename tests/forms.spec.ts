@@ -41,6 +41,18 @@ test('the branch card links to the map', async ({ page }) => {
   await page.goto('/contacto');
   const href = await page.getByRole('link', { name: 'Cómo llegar' }).getAttribute('href');
   expect(new URL(href ?? '').searchParams.get('query')).toBe(
-    'Buda Belleza, Primero de Mayo, 89400 Ciudad Madero, Tamaulipas',
+    'Distribuidora de Belleza Coco, Benito Juárez 105A Sur, Zona Centro, 89400 Ciudad Madero, Tamaulipas',
   );
+});
+
+test('search engines read the same shop details people see', async ({ page }) => {
+  await page.goto('/contacto');
+  const json = await page.locator('script[type="application/ld+json"]').textContent();
+  const store = JSON.parse(json ?? '')['@graph'][1];
+  expect(store.name).toBe('Distribuidora de Belleza Coco');
+  expect(store.alternateName).toBe('Buda Beauty');
+  const card = page.getByRole('region', { name: 'Visítanos en Ciudad Madero' });
+  await expect(card).toContainText(store.address.streetAddress);
+  await expect(card).toContainText(store.telephone);
+  await expect(card).toContainText('Domingo12:00 a 17:00');
 });

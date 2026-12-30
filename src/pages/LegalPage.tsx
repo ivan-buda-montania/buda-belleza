@@ -14,8 +14,8 @@ export function LegalPage() {
 
   useEffect(() => {
     document.title = document_
-      ? `${document_.title} — Buda Belleza`
-      : 'Documento no encontrado — Buda Belleza';
+      ? `${document_.title} — Buda Beauty`
+      : 'Documento no encontrado — Buda Beauty';
   }, [document_]);
 
   if (!document_) {

@@ -10,7 +10,7 @@ const whatsappBase =
   socialLinks.find((link) => link.id === 'whatsapp')?.href ?? 'https://wa.me/528331057952';
 
 /** Every prefilled message opens the same way so the team knows the chat came from the site. */
-const GREETING = 'Hola Buda Belleza, les escribo desde su tienda en línea.';
+const GREETING = 'Hola Buda Beauty, les escribo desde su tienda en línea.';
 
 export function buildWhatsappHref(message: string) {
   return `${whatsappBase}?text=${encodeURIComponent(message)}`;

@@ -56,8 +56,8 @@ export function CategoryPage() {
 
   useEffect(() => {
     document.title = category
-      ? `${category.name} — Buda Belleza`
-      : 'Categoría no encontrada — Buda Belleza';
+      ? `${category.name} — Buda Beauty`
+      : 'Categoría no encontrada — Buda Beauty';
   }, [category]);
 
   if (!category) return <CategoryNotFound />;

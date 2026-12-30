@@ -5,7 +5,7 @@ test('a product has its own page, reached from the card', async ({ page }) => {
   await page.getByRole('article').getByRole('link', { name: 'TINTE NEFERTITI 6.3' }).click();
   await expect(page).toHaveURL(/\/producto\/[^/]+\/tinte-nefertiti-6-3$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('TINTE NEFERTITI 6.3');
-  await expect(page).toHaveTitle('TINTE NEFERTITI 6.3 — Buda Belleza');
+  await expect(page).toHaveTitle('TINTE NEFERTITI 6.3 — Buda Beauty');
   expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(
     `https://buda.beauty${new URL(page.url()).pathname}`,
   );

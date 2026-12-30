@@ -52,7 +52,7 @@ export function ShadesPage() {
   );
 
   useEffect(() => {
-    document.title = 'Elige tu tono — Buda Belleza';
+    document.title = 'Elige tu tono — Buda Beauty';
   }, []);
 
   return (

@@ -9,7 +9,7 @@ export function AdminApp() {
   const [notice, setNotice] = useState<string>();
 
   useEffect(() => {
-    document.title = 'Panel — Buda Belleza';
+    document.title = 'Panel — Buda Beauty';
     const robots = document.createElement('meta');
     robots.name = 'robots';
     robots.content = 'noindex';

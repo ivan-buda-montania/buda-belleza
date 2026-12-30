@@ -68,7 +68,7 @@ export function CatalogPage() {
   );
 
   useEffect(() => {
-    document.title = 'Catálogo — Buda Belleza';
+    document.title = 'Catálogo — Buda Beauty';
   }, []);
 
   const updateParams = useCallback(

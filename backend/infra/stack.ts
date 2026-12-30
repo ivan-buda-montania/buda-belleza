@@ -230,12 +230,12 @@ export class BudaBellezaStack extends Stack {
       },
       accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
       userInvitation: {
-        emailSubject: 'Tu acceso al panel de Buda Belleza',
+        emailSubject: 'Tu acceso al panel de Buda Beauty',
         emailBody:
           'Hola. Tu usuario es {username} y tu contraseña temporal es {####}. Vence en 7 días.',
       },
       userVerification: {
-        emailSubject: 'Tu código de Buda Belleza',
+        emailSubject: 'Tu código de Buda Beauty',
         emailBody: 'Tu código para cambiar la contraseña es {####}.',
       },
       removalPolicy: RemovalPolicy.RETAIN,

@@ -7,7 +7,7 @@ import { formatProductCount } from '../lib/format';
 
 export function BrandsPage() {
   useEffect(() => {
-    document.title = 'Marcas — Buda Belleza';
+    document.title = 'Marcas — Buda Beauty';
   }, []);
 
   return (

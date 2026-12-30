@@ -1,9 +1,9 @@
 import { MapPin, Navigation, Phone } from 'lucide-react';
 import { ButtonAnchor } from '../components/ui/Button';
-import { branch, PHONE } from '../data/business';
+import { branch, PHONE, SHOP_NAME, STORE_NAME } from '../data/business';
 
 const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  `Buda Belleza, ${branch.address}`,
+  `${SHOP_NAME}, ${branch.address}`,
 )}`;
 
 export function BranchCard() {
@@ -14,6 +14,10 @@ export function BranchCard() {
           <h2 id="sucursal-title" className="font-display text-display-md text-ink-900 font-medium">
             Visítanos en {branch.city}
           </h2>
+          <p className="text-ink-600 mt-2 text-sm leading-relaxed">
+            {STORE_NAME} es la tienda en línea de{' '}
+            <strong className="text-ink-900 font-semibold">{SHOP_NAME}</strong>.
+          </p>
           <address className="text-ink-700 mt-4 flex flex-col gap-1 text-sm not-italic">
             <span className="flex items-start gap-3 py-1.5">
               <MapPin aria-hidden="true" className="text-brand-600 mt-0.5 h-4 w-4 shrink-0" />

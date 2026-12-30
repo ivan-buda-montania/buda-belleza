@@ -1,6 +1,6 @@
-# Buda Belleza
+# Buda Beauty
 
-Catálogo en línea de **Buda Belleza**, tienda de productos de belleza profesional en Ciudad Madero,
+Catálogo en línea de **Buda Beauty**, tienda de productos de belleza profesional en Ciudad Madero,
 Tamaulipas, para salones y público en general. El cliente arma una lista y la pide por WhatsApp.
 
 ## Stack
