@@ -25,7 +25,7 @@ export function AddToListControl({ product }: { product: Product }) {
   if (listed) {
     return (
       <QuantityStepper
-        productName={product.name}
+        productName={product.title}
         quantity={quantity}
         plusRef={plusRef}
         onChange={(next) => {
@@ -49,7 +49,7 @@ export function AddToListControl({ product }: { product: Product }) {
     <div ref={addRef}>
       <Button
         className="w-full px-3!"
-        aria-label={`Añadir ${product.name} a mi lista`}
+        aria-label={`Añadir ${product.title} a mi lista`}
         onClick={() => {
           moveFocus.current = true;
           add(product);

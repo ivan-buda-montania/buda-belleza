@@ -3,6 +3,7 @@
  * before running the site's code, so each address carries its own title, description and photo.
  */
 import type { CatalogFile } from '../../src/types/product.ts';
+import { displayName } from '../../src/lib/display-name.ts';
 import { SITE_URL } from '../../src/lib/links.ts';
 import { describePage, publicPaths, type PageHead } from '../../src/lib/page-head.ts';
 
@@ -40,7 +41,7 @@ function structuredData({ product, trail, path }: PageHead, brand?: string) {
       ? [
           {
             '@type': 'Product',
-            name: product.name,
+            name: displayName(product),
             sku: product.id,
             url,
             ...(brand && { brand: { '@type': 'Brand', name: brand } }),
@@ -83,7 +84,7 @@ function headTags(head: PageHead, catalog: CatalogFile) {
     ...(url ? [`<link rel="canonical" href="${escapeHtml(url)}" />`] : []),
     ...(status === 404 || !path ? [meta('name', 'robots', 'noindex')] : []),
     meta('property', 'og:type', product ? 'product' : 'website'),
-    meta('property', 'og:title', product?.name ?? title),
+    meta('property', 'og:title', product ? displayName(product) : title),
     meta('property', 'og:description', description),
     ...(url ? [meta('property', 'og:url', url)] : []),
     ...(product?.image ? [meta('property', 'og:image', SITE_URL + product.image)] : []),

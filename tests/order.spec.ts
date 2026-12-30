@@ -141,7 +141,7 @@ test('clearing the search brings the catalog back', async ({ page }) => {
 test('choosing a suggested product opens its page', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('combobox', { name: 'Buscar productos' }).fill('kuul 8.1');
-  await page.getByRole('option', { name: /TINTE KUUL 8\.1 / }).click();
+  await page.getByRole('option', { name: /Tinte Kuul 8\.1 / }).click();
   await expect(page).toHaveURL(/\/producto\//);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('TINTE KUUL 8.1');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tinte Kuul 8.1 · Rubio claro');
 });

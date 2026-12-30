@@ -45,7 +45,7 @@ export function SharedListPage() {
                   to={productPath(product)}
                   className="text-ink-900 hover:text-brand-700 min-w-0 flex-1 text-sm font-semibold wrap-anywhere"
                 >
-                  {product.name}
+                  {product.title}
                 </Link>
                 <span className="text-ink-700 shrink-0 text-sm tabular-nums">
                   {product.soldOut ? 'Agotado' : `× ${formatInteger(quantity)}`}

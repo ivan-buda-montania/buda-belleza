@@ -8,7 +8,8 @@ import { createSearch, tokenize } from './search';
 export const searchCatalog = createSearch(
   products.map((product) => ({
     id: product.id,
-    name: product.name,
+    // Both spellings: "perox 20v" and "peróxido 20 vol", "8.1" and "rubio claro".
+    name: `${product.name} ${product.title}`,
     sku: product.sku,
     brand: getBrandById(product.brandId)?.name,
     category: getCategoryBySlug(product.categorySlug)?.name,

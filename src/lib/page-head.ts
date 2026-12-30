@@ -7,6 +7,7 @@ import { branch, SHOP_NAME, STORE_NAME } from '../data/business.ts';
 import { categoryDefinitions } from '../data/category-definitions.ts';
 import { legalPages, type LegalSlug } from '../data/legal-pages.ts';
 import type { CatalogFile, CatalogProduct } from '../types/product.ts';
+import { displayName } from './display-name.ts';
 import { productPath } from './links.ts';
 
 export interface PageHead {
@@ -84,14 +85,15 @@ function productHead(id: string, catalog: CatalogFile): PageHead {
   if (!product) return missing('Producto no encontrado');
   const brand = catalog.brands.find((candidate) => candidate.id === product.brandId)?.name;
   const category = categoryDefinitions.find(({ slug }) => slug === product.categorySlug);
+  const name = displayName(product);
   // The POS repeats a few names; the code tells those pages apart.
   const repeated = catalog.products.some(
-    ({ id, name }) => id !== product.id && name === product.name,
+    (other) => other.id !== product.id && displayName(other) === name,
   );
   return {
     ...page(
       productPath(product),
-      repeated ? `${product.name} (clave ${product.id})` : product.name,
+      repeated ? `${name} (clave ${product.id})` : name,
       [
         product.soldOut
           ? 'Agotado por ahora'
@@ -106,7 +108,7 @@ function productHead(id: string, catalog: CatalogFile): PageHead {
     trail: [
       CATALOG,
       ...(category ? [{ name: category.name, path: `/categoria/${category.slug}` }] : []),
-      { name: product.name, path: productPath(product) },
+      { name, path: productPath(product) },
     ],
     product,
   };

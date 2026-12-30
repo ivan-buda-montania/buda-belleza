@@ -52,7 +52,7 @@ export function ProductCard({ product, eager, className }: ProductCardProps) {
         {brand && <p className="eyebrow text-ink-500">{brand.name}</p>}
         <h3 className="text-ink-900 line-clamp-3 text-sm leading-snug font-semibold wrap-anywhere">
           <Link to={productPath(product)} className="hover:text-brand-700">
-            {product.name}
+            {product.title}
           </Link>
         </h3>
         <p className="text-ink-500 text-xs wrap-anywhere tabular-nums">Clave {product.sku}</p>

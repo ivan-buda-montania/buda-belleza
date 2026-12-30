@@ -237,7 +237,7 @@ export function QuoteDrawer() {
                           onClick={close}
                           className="hover:text-brand-700"
                         >
-                          {product.name}
+                          {product.title}
                         </Link>
                       </p>
                       <p className="text-ink-500 mt-0.5 text-xs tabular-nums">
@@ -251,7 +251,7 @@ export function QuoteDrawer() {
                       )}
                       <div className="mt-2 flex items-center justify-between">
                         <QuantityStepper
-                          productName={product.name}
+                          productName={product.title}
                           quantity={quantity}
                           onChange={(next) => changeQuantity(product.id, next)}
                           className="w-36"
@@ -259,7 +259,7 @@ export function QuoteDrawer() {
                         <button
                           type="button"
                           onClick={() => changeQuantity(product.id, 0)}
-                          aria-label={`Eliminar ${product.name} de mi lista`}
+                          aria-label={`Eliminar ${product.title} de mi lista`}
                           className="text-ink-500 hover:bg-danger-100 hover:text-danger-700 -mr-2 grid h-11 w-11 cursor-pointer place-items-center rounded-full transition-colors"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />

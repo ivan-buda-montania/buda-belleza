@@ -261,7 +261,7 @@ export function SearchBar({ className }: SearchBarProps) {
                   />
                   <span className="min-w-0 flex-1">
                     <span className="text-ink-900 block truncate text-sm font-medium">
-                      {suggestion.product.name}
+                      {suggestion.product.title}
                     </span>
                     <span className="text-ink-500 block truncate text-xs">{suggestion.detail}</span>
                   </span>

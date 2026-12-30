@@ -1,18 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { displayName } from '../src/lib/display-name';
 import { createSearch } from '../src/lib/search';
+import type { CatalogFile } from '../src/types/product';
 
-interface Catalog {
-  brands: { id: string; name: string }[];
-  products: { id: string; name: string; brandId?: string; categorySlug: string }[];
-}
-
-const catalog: Catalog = JSON.parse(readFileSync('src/data/catalog.json', 'utf8'));
+const catalog: CatalogFile = JSON.parse(readFileSync('src/data/catalog.json', 'utf8'));
 const names = new Map(catalog.products.map((product) => [product.id, product.name]));
 const search = createSearch(
   catalog.products.map((product) => ({
     id: product.id,
-    name: product.name,
+    name: `${product.name} ${displayName(product)}`,
     sku: product.id,
     brand: catalog.brands.find((brand) => brand.id === product.brandId)?.name,
     category: product.categorySlug,
@@ -77,4 +74,36 @@ test('every product is found by its own name', () => {
     expect(approximate, name).toBe(false);
     expect(scores.has(id), name).toBe(true);
   }
+});
+
+test('dyes are also found by the name of their colour', () => {
+  const { ranked } = find('tinte kuul rubio claro');
+  expect(ranked).toContain('TINTE KUUL 8.1');
+  expect(ranked).not.toContain('TINTE KUUL 1');
+});
+
+test('names are readable, and no product loses its shade or size', () => {
+  const written = Object.fromEntries(
+    catalog.products.map((product) => [product.name, displayName(product)]),
+  );
+  expect(written).toMatchObject({
+    'TINTE KUUL 8.1': 'Tinte Kuul 8.1 · Rubio claro',
+    'KUUL PEROX 20V 135ML': 'Kuul Peróxido 20 vol 135 ml',
+    'KUUL PEROX 20V Lt': 'Kuul Peróxido 20 vol 1 L',
+    'KUUL CURE ME TRAT AGUACATE 1KG': 'Kuul Cure Me tratamiento aguacate 1 kg',
+    'NEFERTITI ACOND ALMENDRAS 1LT': 'Nefertiti Acondicionador almendras 1 L',
+    'BELCAPEL COLAGENO+QUERATINA': 'Belcapel colágeno + queratina',
+  });
+  for (const [name, title] of Object.entries(written)) {
+    expect(title.match(/\d+(?:\.\d+)?/g) ?? [], name).toEqual(
+      expect.arrayContaining(name.match(/\d+(?:\.\d+)?/g) ?? []),
+    );
+    // Only shades ("8CC"), acronyms and one line name keep their capitals.
+    expect(title.replace(/\b(?:UHD|4EVER|\d+-?[A-Z]+)\b/g, ''), name).not.toMatch(/[A-ZÑ]{4,}/);
+  }
+});
+
+test('names typed by staff stay as written', () => {
+  const product = { id: 'X', name: 'Crema de Rosa Mosqueta', categorySlug: 'otros' } as const;
+  expect(displayName(product)).toBe(product.name);
 });

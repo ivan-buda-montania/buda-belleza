@@ -20,7 +20,7 @@ export function PastOrders() {
                 {formatDate(order.at)} · {formatProductCount(order.lines.length)}
               </p>
               <p className="text-ink-500 truncate text-xs">
-                {order.lines.map((line) => line.product.name).join(', ')}
+                {order.lines.map((line) => line.product.title).join(', ')}
               </p>
             </div>
             <Button

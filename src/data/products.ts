@@ -1,4 +1,5 @@
 import { MAX_QUANTITY, type QuoteLine } from '../context/quote-store';
+import { displayName } from '../lib/display-name';
 import type { CategorySlug } from '../types/category';
 import type { Product } from '../types/product';
 import { getCatalog } from './source';
@@ -10,6 +11,7 @@ export const catalogBrands = catalog.brands;
 export const products: Product[] = catalog.products.map((product) => ({
   ...product,
   sku: product.id,
+  title: displayName(product),
 }));
 
 const byId = new Map(products.map((product) => [product.id, product]));

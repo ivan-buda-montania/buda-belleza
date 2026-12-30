@@ -2,16 +2,21 @@ import { expect, test, whatsappFrom } from './fixtures';
 
 test('a product has its own page, reached from the card', async ({ page }) => {
   await page.goto('/catalogo?q=tinte+6.3+nefertiti');
-  await page.getByRole('article').getByRole('link', { name: 'TINTE NEFERTITI 6.3' }).click();
+  await page
+    .getByRole('article')
+    .getByRole('link', { name: 'Tinte Nefertiti 6.3 · Rubio oscuro' })
+    .click();
   await expect(page).toHaveURL(/\/producto\/[^/]+\/tinte-nefertiti-6-3$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('TINTE NEFERTITI 6.3');
-  await expect(page).toHaveTitle('TINTE NEFERTITI 6.3 — Buda Beauty');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Tinte Nefertiti 6.3 · Rubio oscuro',
+  );
+  await expect(page).toHaveTitle('Tinte Nefertiti 6.3 · Rubio oscuro — Buda Beauty');
   expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toBe(
     `https://buda.beauty${new URL(page.url()).pathname}`,
   );
 
-  const product = page.getByRole('article', { name: 'TINTE NEFERTITI 6.3' });
-  const bar = page.getByRole('region', { name: 'Pedir TINTE NEFERTITI 6.3' });
+  const product = page.getByRole('article', { name: 'Tinte Nefertiti 6.3 · Rubio oscuro' });
+  const bar = page.getByRole('region', { name: 'Pedir Tinte Nefertiti 6.3 · Rubio oscuro' });
   await bar.getByRole('button', { name: /^Añadir/ }).click();
   await expect(bar.getByRole('textbox', { name: /^Piezas/ })).toHaveValue('1');
   const { text } = await whatsappFrom(page, () =>
@@ -31,7 +36,7 @@ for (const width of [360, 390]) {
   test(`the button to order stays on screen at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
     await page.goto('/producto/5609/kuul-aceite-de-argan');
-    const add = page.getByRole('button', { name: 'Añadir KUUL ACEITE DE ARGAN a mi lista' });
+    const add = page.getByRole('button', { name: 'Añadir Kuul Aceite de argán a mi lista' });
     await expect(add).toHaveCount(1);
     for (const position of [0, 0.5, 1]) {
       await page.evaluate(
@@ -82,19 +87,19 @@ test('a colour order in a few taps', async ({ page }) => {
     ['6', '6.07', '6.22', '6.26', '6.3', '6.5', '6.66', '6.8', '6.88'],
     { useInnerText: true },
   );
-  const shade = level.getByRole('button', { name: /TINTE NEFERTITI 6\.3 a mi lista/ });
+  const shade = level.getByRole('button', { name: /Tinte Nefertiti 6\.3 .* a mi lista/ });
   await shade.click();
   await shade.click();
   await expect(shade).toHaveAccessibleName(/2 en tu lista/);
-  await level.getByRole('button', { name: /NEFERTITI 6\.66 / }).click();
+  await level.getByRole('button', { name: /Nefertiti 6\.66 / }).click();
   // The POS misspells this one.
-  await page.getByRole('button', { name: /TINTE NEFERTITI 10\.02/ }).click();
+  await page.getByRole('button', { name: /Tinte Nefertiti 10\.02/ }).click();
   await expect(page.getByRole('button', { name: 'Ver mi lista (3)' })).toBeVisible();
 });
 
 test('an order can be repeated after emptying the list', async ({ page }) => {
   await page.goto('/producto/5609/kuul-aceite-de-argan');
-  const bar = page.getByRole('region', { name: 'Pedir KUUL ACEITE DE ARGAN' });
+  const bar = page.getByRole('region', { name: 'Pedir Kuul Aceite de argán' });
   await bar.getByRole('button', { name: /^Añadir/ }).click();
   await bar.getByRole('button', { name: /^Agregar una pieza/ }).click();
   await bar.getByRole('button', { name: /^Ver mi lista/ }).click();

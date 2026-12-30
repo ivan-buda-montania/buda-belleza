@@ -4,14 +4,20 @@ import { useQuote } from '../context/quote-store';
 import { brands } from '../data/brands';
 import { getProductsByCategory } from '../data/products';
 import { cn } from '../lib/cn';
-import { groupShades, parseShade, type Shade } from '../lib/shades';
+import { groupShades, parseShade, type ShadeGroup } from '../lib/shades';
 
 const dyes = getProductsByCategory('tintes').filter((product) => parseShade(product));
 const lines = brands.filter((brand) => dyes.some((product) => product.brandId === brand.id));
 
-function ShadeButton({ shade: { product, label } }: { shade: Shade }) {
+function ShadeButton({
+  shade: { product, label, level },
+}: {
+  shade: ShadeGroup['shades'][number];
+}) {
   const quote = useQuote();
   const quantity = quote.lines.find((line) => line.product.id === product.id)?.quantity ?? 0;
+  // Numbers as printed on the box; colours as in the product's name: "azul metálico".
+  const text = level ? label : product.title.split(' ').slice(2).join(' ');
   const listed = quantity > 0 ? `, ${quantity} en tu lista` : '';
 
   return (
@@ -19,7 +25,9 @@ function ShadeButton({ shade: { product, label } }: { shade: Shade }) {
       type="button"
       disabled={product.soldOut}
       aria-label={
-        product.soldOut ? `${product.name}, agotado` : `Añadir ${product.name} a mi lista${listed}`
+        product.soldOut
+          ? `${product.title}, agotado`
+          : `Añadir ${product.title} a mi lista${listed}`
       }
       onClick={() =>
         quantity > 0 ? quote.setQuantity(product.id, quantity + 1) : quote.add(product)
@@ -32,7 +40,7 @@ function ShadeButton({ shade: { product, label } }: { shade: Shade }) {
           : 'border-line-strong bg-surface text-ink-900 enabled:hover:border-brand-600',
       )}
     >
-      {label}
+      <span className="first-letter:uppercase">{text}</span>
       {quantity > 0 && (
         <span className="bg-brand-600 rounded-full px-1.5 py-0.5 text-xs text-white">
           {quantity}

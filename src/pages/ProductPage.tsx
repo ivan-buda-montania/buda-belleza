@@ -88,7 +88,7 @@ export function ProductPage() {
         <div className="mt-2 grid gap-6 md:grid-cols-2 md:gap-10">
           <ProductThumb
             product={product}
-            alt={product.name}
+            alt={product.title}
             eager
             fetchPriority="high"
             sizes="(min-width: 768px) 480px, 80vw"
@@ -101,7 +101,7 @@ export function ProductPage() {
               id="producto-title"
               className="font-display text-display-md text-ink-900 font-medium wrap-anywhere"
             >
-              {product.name}
+              {product.title}
             </h1>
             <p className="text-ink-500 text-sm tabular-nums">Clave {product.sku}</p>
             <ProductPrice product={product} className="text-2xl" />
@@ -126,7 +126,7 @@ export function ProductPage() {
                 <WhatsAppIcon className="h-4 w-4" aria-hidden="true" />
                 Preguntar por WhatsApp
               </ButtonAnchor>
-              <ShareButton label="Compartir" title={product.name} url={SITE_URL + path} />
+              <ShareButton label="Compartir" title={product.title} url={SITE_URL + path} />
               {parseShade(product) && (
                 <ButtonLink to={`/tonos?marca=${product.brandId}`} variant="ghost">
                   Ver todos los tonos {brand?.name}

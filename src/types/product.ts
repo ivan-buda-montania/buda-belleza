@@ -31,6 +31,8 @@ export interface CatalogFile {
 }
 
 export interface Product extends CatalogProduct {
+  /** The name written for shoppers. Orders and searches by staff use `name`, as in the till. */
+  title: string;
   /** Code shown to buyers and sent in quote requests : the product id itself. */
   sku: string;
 }

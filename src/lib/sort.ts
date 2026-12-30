@@ -25,7 +25,7 @@ export function sortProducts(list: Product[], sort: SortKey, query = '') {
     case 'novedades':
       return [...list].sort((a, b) => (b.firstSeen ?? '').localeCompare(a.firstSeen ?? ''));
     case 'nombre':
-      return [...list].sort((a, b) => a.name.localeCompare(b.name, 'es-MX', { numeric: true }));
+      return [...list].sort((a, b) => a.title.localeCompare(b.title, 'es-MX', { numeric: true }));
     default:
       return sortByRelevance(list, query);
   }

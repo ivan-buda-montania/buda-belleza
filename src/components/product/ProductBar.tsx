@@ -9,12 +9,12 @@ import { AddToListControl } from './AddToListControl';
 export function ProductBar({ product }: { product: Product }) {
   const { itemCount, open } = useQuote();
   return (
-    <BottomBar label={`Pedir ${product.name}`}>
+    <BottomBar label={`Pedir ${product.title}`}>
       <p
         aria-hidden="true"
         className="text-ink-900 line-clamp-2 min-w-0 flex-1 text-xs font-semibold"
       >
-        {product.name}
+        {product.title}
       </p>
       <div className="w-40 shrink-0">
         <AddToListControl product={product} />
