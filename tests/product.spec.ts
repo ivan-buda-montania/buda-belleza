@@ -11,8 +11,9 @@ test('a product has its own page, reached from the card', async ({ page }) => {
   );
 
   const product = page.getByRole('article', { name: 'TINTE NEFERTITI 6.3' });
-  await product.getByRole('button', { name: /^Añadir/ }).click();
-  await expect(product.getByRole('textbox', { name: /^Piezas/ })).toHaveValue('1');
+  const bar = page.getByRole('region', { name: 'Pedir TINTE NEFERTITI 6.3' });
+  await bar.getByRole('button', { name: /^Añadir/ }).click();
+  await expect(bar.getByRole('textbox', { name: /^Piezas/ })).toHaveValue('1');
   const { text } = await whatsappFrom(page, () =>
     product.getByRole('link', { name: 'Preguntar por WhatsApp' }).click(),
   );
@@ -21,6 +22,29 @@ test('a product has its own page, reached from the card', async ({ page }) => {
   const related = page.getByRole('region', { name: 'También te puede interesar' });
   await expect(related.getByRole('article')).toHaveCount(4);
 });
+
+for (const width of [360, 390]) {
+  test(`the button to order stays on screen at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto('/producto/5609/kuul-aceite-de-argan');
+    const add = page.getByRole('button', { name: 'Añadir KUUL ACEITE DE ARGAN a mi lista' });
+    await expect(add).toHaveCount(1);
+    for (const position of [0, 0.5, 1]) {
+      await page.evaluate(
+        (part) => window.scrollTo({ top: document.body.scrollHeight * part, behavior: 'instant' }),
+        position,
+      );
+      await expect(add).toBeInViewport({ ratio: 1 });
+    }
+    expect((await add.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    // The end of the page is not under the bar.
+    const [legal, bar] = await Promise.all([
+      page.getByText('Hecho en México').boundingBox(),
+      page.getByRole('region', { name: /^Pedir / }).boundingBox(),
+    ]);
+    expect(legal!.y + legal!.height).toBeLessThanOrEqual(bar!.y + 1);
+  });
+}
 
 test('old names in the address still lead to the product, unknown ones say so', async ({
   page,
@@ -66,14 +90,13 @@ test('a colour order in a few taps', async ({ page }) => {
 
 test('an order can be repeated after emptying the list', async ({ page }) => {
   await page.goto('/producto/5609/kuul-aceite-de-argan');
-  const product = page.getByRole('article', { name: 'KUUL ACEITE DE ARGAN' });
-  await product.getByRole('button', { name: /^Añadir/ }).click();
-  await product.getByRole('button', { name: /^Agregar una pieza/ }).click();
-  const bar = page.getByRole('region', { name: 'Mi lista' });
-  await whatsappFrom(page, () => bar.getByRole('link', { name: 'Pedir por WhatsApp' }).click());
-
+  const bar = page.getByRole('region', { name: 'Pedir KUUL ACEITE DE ARGAN' });
+  await bar.getByRole('button', { name: /^Añadir/ }).click();
+  await bar.getByRole('button', { name: /^Agregar una pieza/ }).click();
   await bar.getByRole('button', { name: /^Ver mi lista/ }).click();
   const drawer = page.getByRole('dialog', { name: 'Mi lista' });
+  await whatsappFrom(page, () => drawer.getByRole('link', { name: 'Pedir por WhatsApp' }).click());
+
   await expect(drawer.getByText('Pedidos anteriores')).toHaveCount(0);
   await drawer.getByRole('button', { name: 'Vaciar lista' }).click();
   await page.reload();

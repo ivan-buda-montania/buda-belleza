@@ -1,7 +1,9 @@
 import { Suspense } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useMatch } from 'react-router-dom';
 import { categories } from '../../data/categories';
+import { getProductById } from '../../data/products';
 import { socialLinks } from '../../data/social-links';
+import { ProductBar } from '../product/ProductBar';
 import { OrderBar } from '../quote/OrderBar';
 import { QuoteDrawer } from '../quote/QuoteDrawer';
 import { AnnouncementBar } from './AnnouncementBar';
@@ -13,6 +15,8 @@ import { ScrollToTop } from './ScrollToTop';
 import { WhatsappTaps } from './WhatsappTaps';
 
 export function Layout() {
+  const product = getProductById(useMatch('/producto/:id/:slug?')?.params.id ?? '');
+
   return (
     <div className="bg-canvas flex min-h-screen flex-col">
       <a
@@ -35,7 +39,7 @@ export function Layout() {
       </main>
 
       <Footer categories={categories} socialLinks={socialLinks} />
-      <OrderBar />
+      {product && !product.soldOut ? <ProductBar product={product} /> : <OrderBar />}
       <QuoteDrawer />
     </div>
   );

@@ -108,7 +108,12 @@ export function ProductPage() {
                 : 'Te confirmamos precio y existencias por WhatsApp.'}
             </p>
             <div className="mt-3 flex max-w-sm flex-col gap-2.5">
-              {!product.soldOut && <AddToListControl product={product} />}
+              {/* Smaller screens have it in ProductBar, always in view. */}
+              {!product.soldOut && (
+                <div className="hidden lg:block">
+                  <AddToListControl product={product} />
+                </div>
+              )}
               <ButtonAnchor
                 href={buildWhatsappHref(productWhatsappMessage(product))}
                 target="_blank"

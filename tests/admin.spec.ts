@@ -287,8 +287,7 @@ test('an order reaches WhatsApp and the panel, and its folio stays in the panel'
     page.goto('/catalogo?q=palabra+rarisima'),
   ]);
   await page.goto('/producto/5609/kuul-aceite-de-argan');
-  const product = page.getByRole('article', { name: 'KUUL ACEITE DE ARGAN' });
-  await product.getByRole('button', { name: /^Añadir/ }).click();
+  await page.getByRole('button', { name: 'Añadir KUUL ACEITE DE ARGAN a mi lista' }).click();
   await page.getByRole('button', { name: /^Ver mi lista/ }).click();
   const drawer = page.getByRole('dialog', { name: 'Mi lista' });
   await expect(drawer.getByText(/guardamos tu lista y estos datos/)).toBeVisible();
@@ -330,11 +329,11 @@ test('an order reaches WhatsApp and the panel, and its folio stays in the panel'
 test('WhatsApp opens even when the order cannot be saved', async ({ page }) => {
   await page.route(`${BACKEND}/api/**`, (route) => route.abort());
   await page.goto('/producto/5609/kuul-aceite-de-argan');
-  const product = page.getByRole('article', { name: 'KUUL ACEITE DE ARGAN' });
-  await product.getByRole('button', { name: /^Añadir/ }).click();
+  await page.getByRole('button', { name: 'Añadir KUUL ACEITE DE ARGAN a mi lista' }).click();
+  await page.getByRole('button', { name: /^Ver mi lista/ }).click();
   const { text } = await whatsappFrom(page, () =>
     page
-      .getByRole('region', { name: 'Mi lista' })
+      .getByRole('dialog', { name: 'Mi lista' })
       .getByRole('link', { name: 'Pedir por WhatsApp' })
       .click(),
   );
