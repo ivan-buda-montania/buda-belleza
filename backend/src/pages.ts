@@ -2,7 +2,7 @@
  * Every page of the store as it leaves the server. Search engines and WhatsApp read the HTML
  * before running the site's code, so each address carries its own title, description and photo.
  */
-import type { CatalogFile, CatalogProduct } from '../../src/types/product.ts';
+import type { CatalogFile } from '../../src/types/product.ts';
 import { SITE_URL } from '../../src/lib/links.ts';
 import { describePage, publicPaths, type PageHead } from '../../src/lib/page-head.ts';
 
@@ -16,27 +16,50 @@ export interface PageResponse {
 const escapeHtml = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function structuredData(product: CatalogProduct, url: string, brand?: string) {
-  const data = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    sku: product.id,
-    url,
-    ...(brand && { brand: { '@type': 'Brand', name: brand } }),
-    ...(product.image && { image: `${SITE_URL}${product.image}` }),
-    ...(product.price !== undefined && {
-      offers: {
-        '@type': 'Offer',
-        price: product.price,
-        priceCurrency: 'MXN',
-        availability: `https://schema.org/${product.soldOut ? 'OutOfStock' : 'InStock'}`,
-        url,
-      },
-    }),
-  };
+/**
+ * Google rejects a Product without a price or reviews, so it appears only once staff publish the
+ * price. The store and the site itself are already in index.html (src/data/structured-data.ts).
+ */
+function structuredData({ product, trail, path }: PageHead, brand?: string) {
+  const url = SITE_URL + path;
+  const items = [
+    ...(trail
+      ? [
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: trail.map((step, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: step.name,
+              item: SITE_URL + step.path,
+            })),
+          },
+        ]
+      : []),
+    ...(product?.price !== undefined
+      ? [
+          {
+            '@type': 'Product',
+            name: product.name,
+            sku: product.id,
+            url,
+            ...(brand && { brand: { '@type': 'Brand', name: brand } }),
+            ...(product.image && { image: SITE_URL + product.image }),
+            offers: {
+              '@type': 'Offer',
+              price: product.price,
+              priceCurrency: 'MXN',
+              availability: `https://schema.org/${product.soldOut ? 'OutOfStock' : 'InStock'}`,
+              url,
+            },
+          },
+        ]
+      : []),
+  ];
+  if (items.length === 0) return [];
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': items });
   // "<" could otherwise close the script element.
-  return JSON.stringify(data).replace(/</g, '\\u003c');
+  return [`<script type="application/ld+json">${json.replace(/</g, '\\u003c')}</script>`];
 }
 
 const meta = (key: 'name' | 'property', name: string, content: string) =>
@@ -50,7 +73,8 @@ const REPLACED = [
   /<meta\s+property="og:(?:type|title|description)"[^>]*>\s*/g,
 ];
 
-function headTags({ title, description, path, status, product }: PageHead, catalog: CatalogFile) {
+function headTags(head: PageHead, catalog: CatalogFile) {
+  const { title, description, path, status, product } = head;
   const url = path && SITE_URL + path;
   const brand = catalog.brands.find(({ id }) => id === product?.brandId)?.name;
   return [
@@ -63,9 +87,7 @@ function headTags({ title, description, path, status, product }: PageHead, catal
     meta('property', 'og:description', description),
     ...(url ? [meta('property', 'og:url', url)] : []),
     ...(product?.image ? [meta('property', 'og:image', SITE_URL + product.image)] : []),
-    ...(product && url
-      ? [`<script type="application/ld+json">${structuredData(product, url, brand)}</script>`]
-      : []),
+    ...structuredData(head, brand),
   ].join('\n');
 }
 

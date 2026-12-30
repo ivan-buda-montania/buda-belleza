@@ -18,11 +18,19 @@ const catalog: CatalogFile = {
       price: 129.5,
       image: '/products/a.jpg',
     },
+    { id: 'P-3', name: 'Sin precio', categorySlug: 'otros', brandId: 'kuul' },
     { id: 'P-2', name: 'Agotado', categorySlug: 'otros', price: 10, soldOut: true },
   ],
 };
 const PRODUCT = '/producto/P-1/tinte-nandu-script-b-8-1';
 const page = (path: string) => renderPage(shell, catalog, path);
+/** What Google reads on a page, by type. */
+function structuredData(html: string) {
+  const items = [...html.matchAll(/ld\+json">(.*?)<\/script>/gs)].flatMap(
+    ([, json]) => JSON.parse(json)['@graph'],
+  );
+  return Object.fromEntries(items.map((item) => [item['@type'], item]));
+}
 const count = (html: string, text: string) => html.split(text).length - 1;
 
 test('a product page carries its own preview, once, and still loads the app', () => {
@@ -41,9 +49,28 @@ test('a product page carries its own preview, once, and still loads the app', ()
 test('names cannot inject markup', () => {
   const { html } = page(PRODUCT);
   assert.equal(count(html, '<b>'), 0);
-  const json = /ld\+json">(.*?)<\/script>/s.exec(html)![1];
-  assert.equal(JSON.parse(json).name, catalog.products[0].name);
-  assert.equal(JSON.parse(json).offers.price, 129.5);
+  const { Product } = structuredData(html);
+  assert.equal(Product.name, catalog.products[0].name);
+  assert.equal(Product.offers.price, 129.5);
+});
+
+test('products are offered to Google only with a price, and pages say where they are', () => {
+  const unpriced = structuredData(page('/producto/P-3/sin-precio').html);
+  assert.deepEqual(Object.keys(unpriced), ['BreadcrumbList']);
+  const steps = unpriced.BreadcrumbList.itemListElement;
+  assert.deepEqual(
+    steps.map((step: { position: number; item: string }) => [step.position, step.item]),
+    [
+      [1, 'https://buda.beauty/catalogo'],
+      [2, 'https://buda.beauty/categoria/otros'],
+      [3, 'https://buda.beauty/producto/P-3/sin-precio'],
+    ],
+  );
+  assert.equal(
+    structuredData(page('/categoria/tintes').html).BreadcrumbList.itemListElement.length,
+    2,
+  );
+  assert.deepEqual(structuredData(page('/contacto').html), {});
 });
 
 test('sold out and missing-catalog pages', () => {

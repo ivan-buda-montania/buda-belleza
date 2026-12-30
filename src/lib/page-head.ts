@@ -15,8 +15,12 @@ export interface PageHead {
   description: string;
   /** The page's only address for search engines. Pages without one stay out of their results. */
   path?: string;
+  /** The pages above this one, from the catalog down, ending with itself. */
+  trail?: { name: string; path: string }[];
   product?: CatalogProduct;
 }
+
+const CATALOG = { name: 'Catálogo', path: '/catalogo' };
 
 const HOME_TITLE = `${STORE_NAME} — Productos de belleza en Ciudad Madero`;
 const HOME_DESCRIPTION = `Tienda en línea de ${SHOP_NAME}, en el centro de Ciudad Madero. Tintes, tratamiento capilar, barbería y accesorios. Pide por WhatsApp o visítanos.`;
@@ -60,21 +64,26 @@ function categoryHead(slug: string, catalog: CatalogFile): PageHead {
   const products = catalog.products.filter((product) => product.categorySlug === slug);
   if (!category || products.length === 0) return missing('Categoría no encontrada');
   const brands = brandNames(catalog, products);
-  return page(
-    `/categoria/${slug}`,
-    `${category.name} en ${branch.city}`,
-    [
-      `${category.tagline}.`,
-      `${pieces(products.length)}${brands.length > 0 ? ` de ${list.format(brands)}` : ''}.`,
-      `Pide por WhatsApp o recoge en ${branch.city}.`,
-    ].join(' '),
-  );
+  const path = `/categoria/${slug}`;
+  return {
+    ...page(
+      path,
+      `${category.name} en ${branch.city}`,
+      [
+        `${category.tagline}.`,
+        `${pieces(products.length)}${brands.length > 0 ? ` de ${list.format(brands)}` : ''}.`,
+        `Pide por WhatsApp o recoge en ${branch.city}.`,
+      ].join(' '),
+    ),
+    trail: [CATALOG, { name: category.name, path }],
+  };
 }
 
 function productHead(id: string, catalog: CatalogFile): PageHead {
   const product = catalog.products.find((candidate) => candidate.id === id);
   if (!product) return missing('Producto no encontrado');
   const brand = catalog.brands.find((candidate) => candidate.id === product.brandId)?.name;
+  const category = categoryDefinitions.find(({ slug }) => slug === product.categorySlug);
   // The POS repeats a few names; the code tells those pages apart.
   const repeated = catalog.products.some(
     ({ id, name }) => id !== product.id && name === product.name,
@@ -94,6 +103,11 @@ function productHead(id: string, catalog: CatalogFile): PageHead {
         .filter(Boolean)
         .join(' · '),
     ),
+    trail: [
+      CATALOG,
+      ...(category ? [{ name: category.name, path: `/categoria/${category.slug}` }] : []),
+      { name: product.name, path: productPath(product) },
+    ],
     product,
   };
 }
