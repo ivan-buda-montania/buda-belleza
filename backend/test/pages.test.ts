@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { CatalogFile } from '../../src/types/product.ts';
+import { branch, LOCAL_DELIVERY, PHONE, SHOP_NAME, STORE_NAME } from '../../src/data/business.ts';
 import { guidePages } from '../../src/data/guide-pages.ts';
 import { publicPaths } from '../../src/lib/page-head.ts';
 import { renderPage, renderSitemap } from '../src/pages.ts';
@@ -70,6 +71,17 @@ test('a guide is published once a stylist has checked it', () => {
     assert.ok(html.includes(`<title>${guide.title} — Buda Beauty</title>`));
     assert.ok(publicPaths(catalog).includes(path));
     guide.reviewedBy = before;
+  }
+});
+
+test('llms.txt says what the store says', () => {
+  const text = read('../../public/llms.txt');
+  const paths = publicPaths(JSON.parse(read('../../src/data/catalog.json')));
+  const links = [...text.matchAll(/\(https:\/\/buda\.beauty([^)]*)\)/g)].map(([, path]) => path);
+  assert.ok(links.length > 5);
+  for (const path of links) assert.ok([...paths, '/sitemap.xml'].includes(path), path);
+  for (const fact of [branch.address, LOCAL_DELIVERY, PHONE.label, SHOP_NAME, STORE_NAME]) {
+    assert.ok(text.includes(fact), fact);
   }
 });
 
