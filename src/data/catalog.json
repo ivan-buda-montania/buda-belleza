@@ -121,7 +121,7 @@
     },
     {
       "id": "7501438363253",
-      "name": "KUUL CURE ME TRATAMIENTO RECONSTRUCTOR SIN ENJUAR",
+      "name": "KUUL CURE ME TRATAMIENTO RECONSTRUCTOR SIN ENJUAGUE",
       "brandId": "kuul",
       "categorySlug": "capilar",
       "firstSeen": "2020-10-24",
@@ -358,7 +358,7 @@
     },
     {
       "id": "7501438366469",
-      "name": "KUUL REPAIR LEAV-IN CREMA",
+      "name": "KUUL REPAIR LEAVE-IN CREMA",
       "brandId": "kuul",
       "categorySlug": "capilar",
       "firstSeen": "2025-04-21",
@@ -398,7 +398,7 @@
     },
     {
       "id": "7501438363284",
-      "name": "KUUL SHAMPOO MATIZADOR 300ML.FC",
+      "name": "KUUL SHAMPOO MATIZADOR 300ML",
       "brandId": "kuul",
       "categorySlug": "capilar",
       "firstSeen": "2021-02-15",
@@ -406,7 +406,7 @@
     },
     {
       "id": "7501438363406",
-      "name": "KUUL SHAMPOO MATIZANTE 1000ML.",
+      "name": "KUUL SHAMPOO MATIZANTE 1000ML",
       "brandId": "kuul",
       "categorySlug": "capilar",
       "firstSeen": "2020-09-16",
@@ -453,7 +453,7 @@
     },
     {
       "id": "7501438366483",
-      "name": "KUUL TRATAMIENTO DE AGUACATE 245 GR...Fc",
+      "name": "KUUL TRATAMIENTO DE AGUACATE 245 GR",
       "brandId": "kuul",
       "categorySlug": "capilar",
       "firstSeen": "2021-05-29",
@@ -461,7 +461,7 @@
     },
     {
       "id": "601800000",
-      "name": "MINT COLECTION ADORNO PELO CONCHAS Y NEFERTITI",
+      "name": "MINT COLLECTION ADORNO PELO CONCHAS Y NEFERTITI",
       "brandId": "nefertiti",
       "categorySlug": "accesorios",
       "firstSeen": "2022-09-08"
@@ -612,7 +612,7 @@
     },
     {
       "id": "7502238701177",
-      "name": "NEFERTITI ANTIOXID 1LT",
+      "name": "NEFERTITI ANTIOXZID 1LT",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
       "firstSeen": "2022-03-27",
@@ -620,7 +620,7 @@
     },
     {
       "id": "7502238705229",
-      "name": "NEFERTITI ANTIOXID 300ML",
+      "name": "NEFERTITI ANTIOXZID 300ML",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
       "firstSeen": "2021-09-22",
@@ -632,7 +632,7 @@
     },
     {
       "id": "NE",
-      "name": "NEFERTITI ANTIOXID SOBRE 20G",
+      "name": "NEFERTITI ANTIOXZID SOBRE 20G",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
       "firstSeen": "2025-08-11",
@@ -700,7 +700,7 @@
     },
     {
       "id": "7502238704673",
-      "name": "NEFERTITI BIOELIXIR REPAIR AZZORE",
+      "name": "NEFERTITI BIOELIXIR REPAIR AZOREE",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
       "firstSeen": "2025-03-04",
@@ -799,7 +799,7 @@
     },
     {
       "id": "7502238704758",
-      "name": "NEFERTITI CREMA COCO P/PÉINAR 300ML",
+      "name": "NEFERTITI CREMA COCO P/PEINAR 300ML",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
       "firstSeen": "2023-12-05",
@@ -823,7 +823,7 @@
     },
     {
       "id": "7502238705618",
-      "name": "NEFERTITI CREMA PEINAR COLA CABALLA",
+      "name": "NEFERTITI CREMA PEINAR COLA DE CABALLO",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
       "firstSeen": "2026-01-12",
@@ -839,7 +839,7 @@
     },
     {
       "id": "7502238704345",
-      "name": "NEFERTITI CREMA REPARADOREA PIE",
+      "name": "NEFERTITI CREMA REPARADORA PIE",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
       "firstSeen": "2023-04-03",
@@ -880,7 +880,7 @@
     },
     {
       "id": "7502238706141",
-      "name": "NEFERTITI DECOLORANTE AZZORE SOBRE",
+      "name": "NEFERTITI DECOLORANTE AZOREE SOBRE",
       "brandId": "nefertiti",
       "categorySlug": "tintes",
       "firstSeen": "2025-10-06",
@@ -906,7 +906,7 @@
       "id": "7502238705243",
       "name": "NEFERTITI DUO ROJOS",
       "brandId": "nefertiti",
-      "categorySlug": "otros",
+      "categorySlug": "capilar",
       "firstSeen": "2024-10-09",
       "image": "/products/7f4af9bf3e18.webp"
     },
@@ -954,7 +954,7 @@
       "id": "NKC",
       "name": "NEFERTITI KIT CHOCOLATE",
       "brandId": "nefertiti",
-      "categorySlug": "otros",
+      "categorySlug": "capilar",
       "firstSeen": "2024-12-03",
       "image": "/products/e3afec8c789f.webp"
     },
@@ -1072,7 +1072,7 @@
     },
     {
       "id": "7502238701207",
-      "name": "NEFERTITI MOUSE EXTRA FIJACION",
+      "name": "NEFERTITI MOUSSE EXTRA FIJACION",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
       "firstSeen": "2024-10-09",
@@ -1171,7 +1171,7 @@
     },
     {
       "id": "7502238700651",
-      "name": "NEFERTITI PEROXIDO 40V 1LT.",
+      "name": "NEFERTITI PEROXIDO 40V 1LT",
       "brandId": "nefertiti",
       "categorySlug": "tintes",
       "firstSeen": "2023-12-06",
@@ -1516,16 +1516,8 @@
       "image": "/products/ae27bb318652.webp"
     },
     {
-      "id": "7501502300207",
-      "name": "NNUTRAPEL INSTAFREEZE FIJADOR NO AEROSOL",
-      "brandId": "nutrapel",
-      "categorySlug": "capilar",
-      "firstSeen": "2022-01-11",
-      "image": "/products/09d45e011fac.webp"
-    },
-    {
       "id": "7501502363127",
-      "name": "NUTRAPEL ADITIVO PARA CANA BOTE 30ML.",
+      "name": "NUTRAPEL ADITIVO PARA CANA BOTE 30ML",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
       "firstSeen": "2020-10-19",
@@ -1568,16 +1560,8 @@
       "image": "/products/fc21d8f7b737.webp"
     },
     {
-      "id": "7501502326160",
-      "name": "NUTRAPEL AMP KERACTIVE PURE",
-      "brandId": "nutrapel",
-      "categorySlug": "capilar",
-      "firstSeen": "2022-08-04",
-      "image": "/products/d4dd811e3323.webp"
-    },
-    {
       "id": "7501502326061",
-      "name": "NUTRAPEL AMP KERATIVE 911",
+      "name": "NUTRAPEL AMP KERACTIVE 911",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
       "firstSeen": "2020-08-22",
@@ -1585,11 +1569,19 @@
     },
     {
       "id": "7501502373065",
-      "name": "NUTRAPEL AMP KERATIVE NUTRITIVE BAMBOO",
+      "name": "NUTRAPEL AMP KERACTIVE NUTRITIVE BAMBOO",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
       "firstSeen": "2022-08-04",
       "image": "/products/4ff009c4a7bf.webp"
+    },
+    {
+      "id": "7501502326160",
+      "name": "NUTRAPEL AMP KERACTIVE PURE",
+      "brandId": "nutrapel",
+      "categorySlug": "capilar",
+      "firstSeen": "2022-08-04",
+      "image": "/products/d4dd811e3323.webp"
     },
     {
       "id": "A911",
@@ -1686,6 +1678,30 @@
       "image": "/products/3226f28f1e28.webp"
     },
     {
+      "id": "7501502300207",
+      "name": "NUTRAPEL INSTAFREEZE FIJADOR NO AEROSOL",
+      "brandId": "nutrapel",
+      "categorySlug": "capilar",
+      "firstSeen": "2022-01-11",
+      "image": "/products/09d45e011fac.webp"
+    },
+    {
+      "id": "7501502326078",
+      "name": "NUTRAPEL KERACTIVE 911",
+      "brandId": "nutrapel",
+      "categorySlug": "capilar",
+      "firstSeen": "2020-08-19",
+      "image": "/products/efb5aa8e3dae.webp"
+    },
+    {
+      "id": "NKE",
+      "name": "NUTRAPEL KERACTIVE 911 CAJA AMPOLLETA",
+      "brandId": "nutrapel",
+      "categorySlug": "capilar",
+      "firstSeen": "2024-10-21",
+      "image": "/products/b110db13d2c9.webp"
+    },
+    {
       "id": "7501502326375",
       "name": "NUTRAPEL KERACTIVE ARGAN OIL",
       "brandId": "nutrapel",
@@ -1694,8 +1710,24 @@
       "image": "/products/0055a44727bd.webp"
     },
     {
+      "id": "7501502326146",
+      "name": "NUTRAPEL KERACTIVE CURLY RIZADOR TEMPORAL",
+      "brandId": "nutrapel",
+      "categorySlug": "capilar",
+      "firstSeen": "2022-02-11",
+      "image": "/products/db389d8321e2.webp"
+    },
+    {
+      "id": "7501502326153",
+      "name": "NUTRAPEL KERACTIVE CURLY TRATAMIENTO",
+      "brandId": "nutrapel",
+      "categorySlug": "capilar",
+      "firstSeen": "2024-01-16",
+      "image": "/products/37d8da3d45ed.webp"
+    },
+    {
       "id": "7501502326382",
-      "name": "NUTRAPEL KERACTIVE MOROCAN MASC",
+      "name": "NUTRAPEL KERACTIVE MOROCCAN MASC",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
       "firstSeen": "2026-03-05",
@@ -1708,38 +1740,6 @@
       "categorySlug": "capilar",
       "firstSeen": "2020-07-18",
       "image": "/products/6f434d85bd8a.webp"
-    },
-    {
-      "id": "7501502326078",
-      "name": "NUTRAPEL KERATIVE 911",
-      "brandId": "nutrapel",
-      "categorySlug": "capilar",
-      "firstSeen": "2020-08-19",
-      "image": "/products/efb5aa8e3dae.webp"
-    },
-    {
-      "id": "NKE",
-      "name": "NUTRAPEL KERATIVE 911 CAJA AMPOLLETA",
-      "brandId": "nutrapel",
-      "categorySlug": "capilar",
-      "firstSeen": "2024-10-21",
-      "image": "/products/b110db13d2c9.webp"
-    },
-    {
-      "id": "7501502326146",
-      "name": "NUTRAPEL KERATIVE CURLY RIZADOR TEMPORAL",
-      "brandId": "nutrapel",
-      "categorySlug": "capilar",
-      "firstSeen": "2022-02-11",
-      "image": "/products/db389d8321e2.webp"
-    },
-    {
-      "id": "7501502326153",
-      "name": "NUTRAPEL KERATIVE CURLY TRATAMIENTO",
-      "brandId": "nutrapel",
-      "categorySlug": "capilar",
-      "firstSeen": "2024-01-16",
-      "image": "/products/37d8da3d45ed.webp"
     },
     {
       "id": "7501502312101",
@@ -1795,7 +1795,7 @@
     },
     {
       "id": "7501502311227",
-      "name": "NUTRAPEL PEROXIDO PLATINOXIDE DE 20 VOL 135ML.",
+      "name": "NUTRAPEL PEROXIDO PLATINOXIDE DE 20 VOL 135ML",
       "brandId": "nutrapel",
       "categorySlug": "tintes",
       "firstSeen": "2020-10-17",
@@ -1886,7 +1886,7 @@
     },
     {
       "id": "7501502317052",
-      "name": "NUTRAPEL TRAT KERATIVE 911",
+      "name": "NUTRAPEL TRAT KERACTIVE 911",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
       "firstSeen": "2020-09-16",
@@ -1910,7 +1910,7 @@
     },
     {
       "id": "7502270290271",
-      "name": "OURO BISAFICO KIDS",
+      "name": "OURO BIFASICO KIDS",
       "brandId": "ouro",
       "categorySlug": "capilar",
       "firstSeen": "2025-11-19",
@@ -1918,7 +1918,7 @@
     },
     {
       "id": "7502270290004",
-      "name": "OURO SEDA ALOE 150ML.",
+      "name": "OURO SEDA ALOE 150ML",
       "brandId": "ouro",
       "categorySlug": "capilar",
       "firstSeen": "2020-11-05",
@@ -1990,7 +1990,7 @@
     },
     {
       "id": "7502270290301",
-      "name": "OURO SHAMPOO MATIZADOR 1LT.",
+      "name": "OURO SHAMPOO MATIZADOR 1LT",
       "brandId": "ouro",
       "categorySlug": "capilar",
       "firstSeen": "2020-12-31",
@@ -2006,7 +2006,7 @@
     },
     {
       "id": "7500326094316",
-      "name": "OURO SHAMPOO MATIZADOR PLATINADO 250 ML.",
+      "name": "OURO SHAMPOO MATIZADOR PLATINADO 250 ML",
       "brandId": "ouro",
       "categorySlug": "capilar",
       "firstSeen": "2020-07-18",
@@ -2030,7 +2030,7 @@
     },
     {
       "id": "7502270290233",
-      "name": "OURO SRAY FIJADOR CON ACEITE MACADAMIA",
+      "name": "OURO SPRAY FIJADOR CON ACEITE MACADAMIA",
       "brandId": "ouro",
       "categorySlug": "capilar",
       "firstSeen": "2022-09-01",
@@ -2848,6 +2848,14 @@
       "image": "/products/9a8a47045eac.webp"
     },
     {
+      "id": "7502238704239",
+      "name": "TINTE NEFERTITI 10.02",
+      "brandId": "nefertiti",
+      "categorySlug": "tintes",
+      "firstSeen": "2025-10-13",
+      "image": "/products/9fa034ace6bc.webp"
+    },
+    {
       "id": "7502238704222",
       "name": "TINTE NEFERTITI 10.1",
       "brandId": "nefertiti",
@@ -3658,14 +3666,6 @@
       "image": "/products/bb06f45b1c94.webp"
     },
     {
-      "id": "7502238704239",
-      "name": "TNTE NEFERTITI 10.02",
-      "brandId": "nefertiti",
-      "categorySlug": "tintes",
-      "firstSeen": "2025-10-13",
-      "image": "/products/9fa034ace6bc.webp"
-    },
-    {
       "id": "7503013561047",
       "name": "VITTALE ACEITE ARGAN 125 ML",
       "brandId": "vittale",
@@ -3683,7 +3683,7 @@
     },
     {
       "id": "7502269121050",
-      "name": "VITTALE ALACIANTE TERMOPRO FC",
+      "name": "VITTALE ALACIANTE TERMOPRO",
       "brandId": "vittale",
       "categorySlug": "capilar",
       "firstSeen": "2026-04-15",
@@ -3701,7 +3701,7 @@
       "id": "7503013561108",
       "name": "VITTALE COLAGENO",
       "brandId": "vittale",
-      "categorySlug": "otros",
+      "categorySlug": "capilar",
       "firstSeen": "2023-04-24",
       "image": "/products/2cdd8215342c.webp"
     },
@@ -3779,7 +3779,7 @@
     },
     {
       "id": "7501633716021",
-      "name": "VOGLIA AFTHER SHAVE",
+      "name": "VOGLIA AFTER SHAVE",
       "brandId": "voglia",
       "categorySlug": "barberia",
       "firstSeen": "2023-09-25",
@@ -3914,7 +3914,7 @@
     },
     {
       "id": "7501633710425",
-      "name": "VOGLIA SHAMPOO Anti Frizz ARGAN 250ML.",
+      "name": "VOGLIA SHAMPOO Anti Frizz ARGAN 250ML",
       "brandId": "voglia",
       "categorySlug": "capilar",
       "firstSeen": "2020-12-24",
@@ -3984,7 +3984,7 @@
     },
     {
       "id": "7501633711026",
-      "name": "VOGLIA TRATAMIENTO INTENSIVO CABELLO TEÑIDO 140ML.",
+      "name": "VOGLIA TRATAMIENTO INTENSIVO CABELLO TEÑIDO 140ML",
       "brandId": "voglia",
       "categorySlug": "capilar",
       "firstSeen": "2020-11-30",

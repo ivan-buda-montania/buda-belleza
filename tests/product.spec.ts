@@ -60,7 +60,7 @@ test('a colour order in a few taps', async ({ page }) => {
   await expect(shade).toHaveAccessibleName(/2 en tu lista/);
   await level.getByRole('button', { name: /NEFERTITI 6\.66 / }).click();
   // The POS misspells this one.
-  await page.getByRole('button', { name: /TNTE NEFERTITI 10\.02/ }).click();
+  await page.getByRole('button', { name: /TINTE NEFERTITI 10\.02/ }).click();
   await expect(page.getByRole('button', { name: 'Ver mi lista (3)' })).toBeVisible();
 });
 
