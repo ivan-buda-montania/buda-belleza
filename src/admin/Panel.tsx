@@ -616,7 +616,7 @@ export function Panel({ onSignOut }: PanelProps) {
             {pending === 1
               ? 'Un producto con cambios se verá en la tienda'
               : `${formatInteger(pending)} productos con cambios se verán en la tienda`}{' '}
-            en un par de minutos, con sus precios y los que estén agotados.
+            en unos 5 minutos, con sus precios y los que estén agotados.
           </p>
           <div className="mt-4 empty:hidden">
             <ErrorNote>{actionError}</ErrorNote>
@@ -630,7 +630,7 @@ export function Panel({ onSignOut }: PanelProps) {
                 const publication = await publish();
                 setCatalog((now) => now && { ...now, published: publication });
                 setDialog(undefined);
-                setToast({ message: 'Publicado. Se verá en un par de minutos.' });
+                setToast({ message: 'Publicado. Puede tardar 5 minutos en verse.' });
               })
             }
           >

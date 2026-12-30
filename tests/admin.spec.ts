@@ -26,6 +26,7 @@ async function addProduct(page: Page, id: string, name: string) {
   await dialog.getByLabel('Nombre').fill(name);
   await dialog.getByLabel('Clave').fill(id);
   await dialog.getByLabel('Precio (MXN)').fill('129.50');
+  await dialog.getByLabel('Descripción').fill(`Descripción de ${id}.`);
   await dialog.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialog).toBeHidden();
 }
@@ -33,7 +34,7 @@ async function addProduct(page: Page, id: string, name: string) {
 async function publish(page: Page) {
   await page.getByRole('button', { name: /^Publicar \(/ }).click();
   await page.getByRole('button', { name: 'Publicar ahora' }).click();
-  await expect(page.getByText('Publicado. Se verá en un par de minutos.')).toBeVisible();
+  await expect(page.getByText('Publicado. Puede tardar 5 minutos en verse.')).toBeVisible();
 }
 
 async function expectAccessible(page: Page) {
@@ -263,7 +264,9 @@ test('nothing reaches the store until it is published, and staff data never does
   expect(await published()).not.toMatch(/updatedBy|demo@local/);
 
   await page.goto('/catalogo?q=zeta+prueba+ocho');
-  await expect(page.getByRole('heading', { name: 'Zeta prueba ocho', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Zeta prueba ocho', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zeta prueba ocho');
+  await expect(page.getByText('Descripción de E2E-8.')).toBeVisible();
   await page.goto('/admin');
   await search(page, 'zeta prueba ocho');
   await list(page).first().getByRole('checkbox').check();

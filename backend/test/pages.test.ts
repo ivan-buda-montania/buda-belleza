@@ -49,6 +49,18 @@ test('a product page carries its own preview, once, and still loads the app', ()
   assert.match(html, /src="\/src\/main\.tsx"/);
 });
 
+test('a description reaches search engines, shortened where they cut it', () => {
+  const description =
+    `Shampoo para uso diario. ${'Deja el cabello limpio y suave. '.repeat(6)}`.trim();
+  const products = [{ ...catalog.products[0], description }];
+  const { html } = renderPage(shell, { ...catalog, products }, PRODUCT, render);
+  assert.equal(structuredData(html).Product.description, description);
+  assert.match(
+    html,
+    /name="description" content="Shampoo para uso diario\. [^"]{60,90}… · \$129\.50/,
+  );
+});
+
 test('names cannot inject markup', () => {
   const { html } = page(PRODUCT);
   assert.equal(count(html, '<b>'), 0);

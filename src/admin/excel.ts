@@ -34,12 +34,13 @@ export async function downloadCatalog(products: AdminProduct[], brands: Brand[])
           string(product.soldOut ? 'Sí' : 'No'),
           string(product.visible ? 'Sí' : 'No'),
           string(product.featured ? 'Sí' : 'No'),
+          string(product.description ?? ''),
         ]),
     ],
     {
       sheet: 'Productos',
       stickyRowsCount: 1,
-      columns: [16, 52, 14, 22, 10, 9, 9, 11].map((width) => ({ width })),
+      columns: [16, 52, 14, 22, 10, 9, 9, 11, 80].map((width) => ({ width })),
     },
   ).toBlob();
   const link = document.createElement('a');

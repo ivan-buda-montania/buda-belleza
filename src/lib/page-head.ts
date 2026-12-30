@@ -60,6 +60,12 @@ function brandNames(catalog: CatalogFile, products: CatalogProduct[], most = 4) 
     .map(({ name }) => name);
 }
 
+/** Whole words, for the two lines search engines show. */
+function shorten(text: string, most: number) {
+  if (text.length <= most) return text;
+  return `${text.slice(0, text.lastIndexOf(' ', most)).replace(/[.,;:]$/, '')}…`;
+}
+
 const pieces = (count: number) => (count === 1 ? '1 producto' : `${count} productos`);
 
 function categoryHead(slug: string, catalog: CatalogFile): PageHead {
@@ -143,6 +149,7 @@ function productHead(id: string, catalog: CatalogFile): PageHead {
       productPath(product),
       repeated ? `${name} (clave ${product.id})` : name,
       [
+        product.description && shorten(product.description, 110),
         product.soldOut
           ? 'Agotado por ahora'
           : product.price !== undefined && `${money.format(product.price)} (precio por confirmar)`,

@@ -117,6 +117,8 @@ test('invalid products never reach the store', async () => {
     { image: '/products/../secret.jpg' },
     { visible: 'yes' },
     { soldOut: 'no' },
+    { description: 7 },
+    { description: 'x'.repeat(501) },
     { rev: -1 },
     { rev: 1.5 },
   ];
@@ -179,6 +181,16 @@ test('publishing exposes only visible products, with prices and without staff da
   assert.ok(!ids.includes('OCULTO') && !ids.includes('BORRADO'));
   assert.doesNotMatch(JSON.stringify(catalog), /updatedBy|@|"rev"/);
   assert.equal((await read()).published?.by, staff.email);
+});
+
+test('a description is saved clean, published, and can be removed', async () => {
+  const { call, save, read, published } = setup();
+  await save({ ...draft, description: '  Limpia el cabello.\n Sin sal. ' });
+  await call('POST', '/api/publish');
+  const find = (id: string) => published.at(-1)!.products.find((product) => product.id === id);
+  assert.equal(find(draft.id)?.description, 'Limpia el cabello. Sin sal.');
+  await save({ ...draft, description: '   ', rev: 1 });
+  assert.equal('description' in (await read()).products.find((p) => p.id === draft.id)!, false);
 });
 
 test('the first publication matches the current site', async () => {

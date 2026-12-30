@@ -18,6 +18,7 @@ export const COLUMNS = [
   'Agotado',
   'Visible',
   'Destacado',
+  'Descripción',
 ] as const;
 type Column = (typeof COLUMNS)[number];
 
@@ -129,6 +130,8 @@ export function planImport(
       if (Number.isNaN(price)) return reject(`El precio «${text(cell('Precio'))}» no es válido.`);
       input.price = price;
     }
+    const description = text(cell('Descripción'));
+    if (description) input.description = description;
     for (const [column, key] of [
       ['Agotado', 'soldOut'],
       ['Visible', 'visible'],
@@ -161,6 +164,9 @@ export function planImport(
     ]
       .filter(([, before, after]) => before !== after)
       .map(([label, before, after]) => `${label}: ${before} → ${after}`);
+    if (previous.description !== parsed.description) {
+      changes.push(`Descripción: ${parsed.description}`);
+    }
     if (changes.length === 0) plan.unchanged += 1;
     else plan.rows.push({ input: parsed, isNew: false, changes });
   });

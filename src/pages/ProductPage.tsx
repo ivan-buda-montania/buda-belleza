@@ -115,6 +115,9 @@ export function ProductPage() {
                 </ButtonLink>
               )}
             </div>
+            {product.description && (
+              <p className="text-ink-700 mt-4 max-w-prose leading-relaxed">{product.description}</p>
+            )}
             <DeliveryInfo />
           </div>
         </div>

@@ -7,6 +7,7 @@ const PAGES: [path: string, heading: string | RegExp][] = [
   ['/catalogo?q=perox%20kuul&orden=nombre', 'Resultados para «perox kuul»'],
   ['/catalogo?marca=kuul&cat=tintes&tag=new', 'Catálogo'],
   ['/categoria/tintes', 'Tintes y Color'],
+  ['/categoria/otros', 'Otros productos'],
   ['/categoria/tintes?tipo=peroxido&marca=kuul&vol=20&contenido=chico', 'Tintes y Color'],
   ['/categoria/capilar?cabello=rizado', 'Tratamiento Capilar'],
   ['/producto/5609/kuul-aceite-de-argan', 'Kuul Aceite de argán'],

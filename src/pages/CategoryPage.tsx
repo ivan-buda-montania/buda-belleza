@@ -76,6 +76,17 @@ export function CategoryPage() {
         <FilteredGrid products={products} id={category.slug} />
       </section>
 
+      <section aria-labelledby="guia-title" className="max-w-prose">
+        <h2 id="guia-title" className="font-display text-display-md text-ink-900 font-medium">
+          Cómo elegir en {category.name}
+        </h2>
+        {category.guide.map((paragraph) => (
+          <p key={paragraph} className="text-ink-700 mt-3 leading-relaxed">
+            {paragraph}
+          </p>
+        ))}
+      </section>
+
       <section
         aria-labelledby="ayuda-title"
         className="bg-brand-50 rounded-panel flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8"

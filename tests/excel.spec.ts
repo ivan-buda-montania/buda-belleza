@@ -63,6 +63,17 @@ test('adds new products and explains every rejected row', () => {
   expect(result.errors.map((error) => error.row)).toEqual([3, 4, 5, 6, 7, 8, 9]);
 });
 
+test('descriptions arrive by spreadsheet too', () => {
+  const sheet = [
+    ['Clave', 'Descripción'],
+    ['750', ' Limpia el cabello. '],
+  ];
+  const { rows, errors } = planImport(sheet, [base], brands, categories);
+  expect(errors).toEqual([]);
+  expect(rows[0].input.description).toBe('Limpia el cabello.');
+  expect(rows[0].changes).toEqual(['Descripción: Limpia el cabello.']);
+});
+
 test('needs the Clave column', () => {
   expect(planImport([['Nombre']], [base], brands, categories).errors).toHaveLength(1);
 });

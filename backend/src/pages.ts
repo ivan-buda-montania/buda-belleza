@@ -53,6 +53,7 @@ function structuredData({ product, trail, path }: PageHead, brand?: string) {
             url,
             ...(brand && { brand: { '@type': 'Brand', name: brand } }),
             ...(product.image && { image: SITE_URL + product.image }),
+            ...(product.description && { description: product.description }),
             offers: {
               '@type': 'Offer',
               price: product.price,
