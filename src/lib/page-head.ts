@@ -5,6 +5,7 @@
  */
 import { branch, SHOP_NAME, STORE_NAME } from '../data/business.ts';
 import { categoryDefinitions } from '../data/category-definitions.ts';
+import { publishedGuides } from '../data/guide-pages.ts';
 import { legalPages, type LegalSlug } from '../data/legal-pages.ts';
 import type { CatalogFile, CatalogProduct } from '../types/product.ts';
 import { displayName } from './display-name.ts';
@@ -179,12 +180,28 @@ function segment(value: string) {
   }
 }
 
+function guideHead(slug: string): PageHead {
+  const guide = publishedGuides().find((published) => published.slug === slug);
+  if (!guide) return missing('Página no encontrada');
+  const path = `/guias/${slug}`;
+  const category = categoryDefinitions.find((definition) => definition.slug === guide.category)!;
+  return {
+    ...page(path, guide.title, guide.summary),
+    trail: [
+      CATALOG,
+      { name: category.name, path: `/categoria/${category.slug}` },
+      { name: guide.title, path },
+    ],
+  };
+}
+
 export function describePage(pathname: string, catalog: CatalogFile): PageHead {
   const [section = '', slug, ...rest] = pathname.split('/').filter(Boolean).map(segment);
   if (section === 'producto' && slug && rest.length <= 1) return productHead(slug, catalog);
   if (section === 'categoria' && slug && rest.length === 0) return categoryHead(slug, catalog);
   if (section === 'tonos' && slug && rest.length === 0) return shadesHead(slug, catalog);
   if (section === 'marca' && slug && rest.length === 0) return brandHead(slug, catalog);
+  if (section === 'guias' && slug && rest.length === 0) return guideHead(slug);
   if (slug) return missing('Página no encontrada');
 
   switch (section) {
@@ -251,6 +268,7 @@ export function publicPaths(catalog: CatalogFile) {
     ...catalog.brands
       .filter(({ id }) => catalog.products.some((product) => product.brandId === id))
       .map(({ id }) => `/marca/${id}`),
+    ...publishedGuides().map(({ slug }) => `/guias/${slug}`),
     '/mayoristas',
     '/contacto',
     ...Object.keys(legalPages).map((slug) => `/${slug}`),

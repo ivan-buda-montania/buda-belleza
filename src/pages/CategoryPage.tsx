@@ -6,6 +6,7 @@ import { WhatsAppIcon } from '../components/icons/SocialIcons';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { ButtonAnchor, ButtonLink } from '../components/ui/Button';
 import { categories, getCategoryBySlug } from '../data/categories';
+import { publishedGuides } from '../data/guide-pages';
 import { getProductsByCategory } from '../data/products';
 import { buildWhatsappHref, categoryWhatsappMessage } from '../lib/whatsapp';
 
@@ -85,6 +86,15 @@ export function CategoryPage() {
             {paragraph}
           </p>
         ))}
+        <div className="mt-4 flex flex-wrap gap-2.5 empty:hidden">
+          {publishedGuides()
+            .filter((guide) => guide.category === category.slug)
+            .map((guide) => (
+              <ButtonLink key={guide.slug} to={`/guias/${guide.slug}`} variant="outline">
+                {guide.title}
+              </ButtonLink>
+            ))}
+        </div>
       </section>
 
       <section

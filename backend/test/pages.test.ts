@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { CatalogFile } from '../../src/types/product.ts';
+import { guidePages } from '../../src/data/guide-pages.ts';
 import { publicPaths } from '../../src/lib/page-head.ts';
 import { renderPage, renderSitemap } from '../src/pages.ts';
 
@@ -54,6 +55,22 @@ test('pages without a photo of their own share the picture of the store', () => 
   assert.deepEqual(html.match(/og:image" content="[^"]*"/g), [
     'og:image" content="https://buda.beauty/compartir.png"',
   ]);
+});
+
+test('a guide is published once a stylist has checked it', () => {
+  for (const guide of guidePages) {
+    const path = `/guias/${guide.slug}`;
+    const before = guide.reviewedBy;
+    guide.reviewedBy = undefined;
+    assert.equal(renderPage(shell, catalog, path, render).status, 404);
+    assert.ok(!publicPaths(catalog).includes(path));
+    guide.reviewedBy = 'Una estilista';
+    const { status, html } = renderPage(shell, catalog, path, render);
+    assert.equal(status, 200);
+    assert.ok(html.includes(`<title>${guide.title} — Buda Beauty</title>`));
+    assert.ok(publicPaths(catalog).includes(path));
+    guide.reviewedBy = before;
+  }
 });
 
 test('a description reaches search engines, shortened where they cut it', () => {

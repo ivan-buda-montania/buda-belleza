@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { guidePages } from '../src/data/guide-pages';
 import { expect, test } from './fixtures';
 
 const paths = [
@@ -19,6 +20,7 @@ const paths = [
   '/terminos-de-venta',
   '/politica-de-envios',
   '/no-existe',
+  ...guidePages.map(({ slug }) => `/guias/${slug}`),
 ];
 
 /** Claims the owner has not confirmed, or asked to remove. */

@@ -10,6 +10,7 @@ const PAGES = [
   ['/tonos/:brandId?', 'ShadesPage'],
   ['/marcas', 'BrandsPage'],
   ['/marca/:brandId', 'BrandPage'],
+  ['/guias/:slug', 'GuidePage'],
   ['/lista', 'SharedListPage'],
   ['/mayoristas', 'ClientsPage'],
   ['/contacto', 'ContactPage'],

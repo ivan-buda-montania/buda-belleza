@@ -1,3 +1,4 @@
+import { guidePages } from '../src/data/guide-pages';
 import { expect, test, whatsappFrom } from './fixtures';
 
 /** One of each page the server writes. */
@@ -20,6 +21,11 @@ const PAGES: [path: string, heading: string | RegExp][] = [
   ['/contacto', /./],
   ['/politica-de-envios', /envíos/i],
   ['/no-existe', 'No encontramos esta página'],
+  // Not published until a stylist checks it.
+  ...guidePages.map(({ slug, title, reviewedBy }): [string, string] => [
+    `/guias/${slug}`,
+    reviewedBy ? title : 'No encontramos esta página',
+  ]),
 ];
 
 test.describe('without JavaScript', () => {
