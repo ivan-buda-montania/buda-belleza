@@ -567,24 +567,27 @@ export function Navbar() {
               </ButtonAnchor>
             </div>
 
-            <ul className="mt-5 flex items-center gap-2.5">
-              {socialLinks.map((link) => {
-                const Icon = socialIconMap[link.id];
-                return (
-                  <li key={link.id}>
-                    <a
-                      href={socialLinkHref(link)}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${link.label} de Buda Beauty`}
-                      className="border-line text-ink-600 hover:border-ink-900 hover:text-ink-900 grid h-11 w-11 place-items-center rounded-full border transition-colors"
-                    >
-                      <Icon className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+            {/* The button above already covers WhatsApp. */}
+            {socialLinks.length > 1 && (
+              <ul className="mt-5 flex items-center gap-2.5">
+                {socialLinks.map((link) => {
+                  const Icon = socialIconMap[link.id];
+                  return (
+                    <li key={link.id}>
+                      <a
+                        href={socialLinkHref(link)}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${link.label} de Buda Beauty`}
+                        className="border-line text-ink-600 hover:border-ink-900 hover:text-ink-900 grid h-11 w-11 place-items-center rounded-full border transition-colors"
+                      >
+                        <Icon className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
         </div>
       </div>

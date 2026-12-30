@@ -147,6 +147,6 @@ nunca devuelve «6.31».
 ## Antes de publicar
 
 - Revisar `src/data/legal.ts` con el negocio: razón social, devoluciones y garantías.
-- Confirmar las cuentas de `src/data/social-links.ts`.
+- Agregar las cuentas de redes a `src/data/social-links.ts` cuando existan.
 - Los testimonios están ocultos hasta agregar reales en `src/data/institutional.ts`.
 - Las fotos de categoría son de Unsplash (`src/lib/images.ts`).
