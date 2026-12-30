@@ -1,6 +1,6 @@
-import { ChevronRight } from 'lucide-react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { WhatsAppIcon } from '../components/icons/SocialIcons';
+import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { AddToListControl } from '../components/product/AddToListControl';
 import { DeliveryInfo } from '../components/product/DeliveryInfo';
 import { ProductGrid } from '../components/product/ProductGrid';
@@ -9,7 +9,6 @@ import { ProductThumb } from '../components/product/ProductThumb';
 import { ButtonAnchor, ButtonLink } from '../components/ui/Button';
 import { ShareButton } from '../components/ui/ShareButton';
 import { getBrandById } from '../data/brands';
-import { getCategoryBySlug } from '../data/categories';
 import { getProductById, getProductsByCategory } from '../data/products';
 import { sortByRelevance } from '../lib/catalog-search';
 import { productPath, SITE_URL } from '../lib/links';
@@ -55,35 +54,11 @@ export function ProductPage() {
   if (pathname !== path) return <Navigate to={path} replace />;
 
   const brand = getBrandById(product.brandId);
-  const category = getCategoryBySlug(product.categorySlug);
 
   return (
     <div className="shell flex flex-col gap-12 pt-4 pb-10 sm:pt-8">
       <article aria-labelledby="producto-title">
-        <nav aria-label="Ruta de navegación">
-          <ol className="text-ink-500 flex items-center gap-1.5 text-xs font-medium">
-            <li>
-              <Link to="/catalogo" className="hover:text-ink-900 inline-block py-1.5">
-                Catálogo
-              </Link>
-            </li>
-            {category && (
-              <>
-                <li aria-hidden="true">
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </li>
-                <li>
-                  <Link
-                    to={`/categoria/${category.slug}`}
-                    className="hover:text-ink-900 inline-block py-1.5"
-                  >
-                    {category.name}
-                  </Link>
-                </li>
-              </>
-            )}
-          </ol>
-        </nav>
+        <Breadcrumbs />
 
         <div className="mt-2 grid gap-6 md:grid-cols-2 md:gap-10">
           <ProductThumb
@@ -96,7 +71,14 @@ export function ProductPage() {
             iconClassName="h-14 w-14"
           />
           <div className="flex flex-col gap-2">
-            {brand && <p className="eyebrow text-ink-500">{brand.name}</p>}
+            {brand && (
+              <Link
+                to={`/marca/${brand.id}`}
+                className="eyebrow text-ink-600 hover:text-brand-700 flex min-h-11 items-center self-start"
+              >
+                {brand.name}
+              </Link>
+            )}
             <h1
               id="producto-title"
               className="font-display text-display-md text-ink-900 font-medium wrap-anywhere"
@@ -128,7 +110,7 @@ export function ProductPage() {
               </ButtonAnchor>
               <ShareButton label="Compartir" title={product.title} url={SITE_URL + path} />
               {parseShade(product) && (
-                <ButtonLink to={`/tonos?marca=${product.brandId}`} variant="ghost">
+                <ButtonLink to={`/tonos/${product.brandId}`} variant="ghost">
                   Ver todos los tonos {brand?.name}
                 </ButtonLink>
               )}

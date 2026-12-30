@@ -82,7 +82,11 @@ test('sharing copies the public address when there is no share sheet', async ({
 test('a colour order in a few taps', async ({ page }) => {
   await page.goto('/categoria/tintes');
   await page.getByRole('link', { name: 'Elegir por tono' }).click();
-  await page.getByRole('button', { name: 'Nefertiti', exact: true }).click();
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /^Nefertiti \d+ tonos/ })
+    .click();
+  await expect(page).toHaveURL(/\/tonos\/nefertiti$/);
   const level = page.getByRole('region', { name: '6 · Rubio oscuro' });
   await expect(level.getByRole('listitem')).toHaveText(
     ['6', '6.07', '6.22', '6.26', '6.3', '6.5', '6.66', '6.8', '6.88'],
@@ -91,6 +95,11 @@ test('a colour order in a few taps', async ({ page }) => {
   const shade = level.getByRole('button', { name: /Tinte Nefertiti 6\.3 .* a mi lista/ });
   await shade.click();
   await shade.click();
+  await expect(shade).toHaveAccessibleName(/2 en tu lista/);
+  // One too many: corrected on the spot, without opening the list.
+  const strip = page.getByRole('region', { name: 'Último tono' });
+  await shade.click();
+  await strip.getByRole('button', { name: /^Quitar una pieza/ }).click();
   await expect(shade).toHaveAccessibleName(/2 en tu lista/);
   await level.getByRole('button', { name: /Nefertiti 6\.66 / }).click();
   // The POS misspells this one.
@@ -153,4 +162,21 @@ test('from dyes, the 20 volume Kuul peroxide is three taps away', async ({ page 
   await expect(page.getByRole('article')).toHaveCount(2);
   await page.getByRole('button', { name: 'Quitar filtros' }).click();
   await expect(page.getByRole('article')).toHaveCount(24);
+});
+
+test('the addresses of shades and brands before they had pages still work', async ({ page }) => {
+  await page.goto('/tonos?marca=voglia');
+  await expect(page).toHaveURL(/\/tonos\/voglia$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tintes Voglia');
+  await page.goto('/catalogo?marca=voglia');
+  await expect(page.getByRole('button', { name: 'Quitar filtro Voglia' })).toBeVisible();
+});
+
+test('a dye leads to its line, and its brand to everything else', async ({ page }) => {
+  await page.goto('/marca/kuul');
+  await page.getByRole('main').getByRole('link', { name: 'Elegir tinte por tono' }).click();
+  await expect(page).toHaveURL(/\/tonos\/kuul$/);
+  await page.goto('/producto/5609/kuul-aceite-de-argan');
+  await page.getByRole('main').getByRole('link', { name: 'Kuul', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Productos Kuul');
 });

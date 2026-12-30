@@ -15,7 +15,7 @@ export function BrandsPage() {
         {brands.map((brand) => (
           <li key={brand.id}>
             <Link
-              to={`/catalogo?marca=${brand.id}`}
+              to={`/marca/${brand.id}`}
               className="group bg-surface rounded-panel ring-ink-900/[0.06] hover:ring-brand-300 flex items-center justify-between gap-4 p-6 shadow-[var(--shadow-e1)] ring-1 transition-shadow duration-250 sm:p-8"
             >
               <span>

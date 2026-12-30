@@ -1,7 +1,7 @@
 import { cn } from '../../lib/cn';
 import type { offeredFacets, Selection } from '../../lib/facets';
 
-interface CategoryFiltersProps {
+interface FacetRowsProps {
   facets: ReturnType<typeof offeredFacets>;
   selection: Selection;
   /** Without a value, the filter is removed. */
@@ -9,7 +9,7 @@ interface CategoryFiltersProps {
 }
 
 /** One row per filter, each option a single tap. Long rows slide sideways on phones. */
-export function CategoryFilters({ facets, selection, onChoose }: CategoryFiltersProps) {
+export function FacetRows({ facets, selection, onChoose }: FacetRowsProps) {
   return (
     <div className="mb-4 flex flex-col gap-2">
       {facets.map(({ key, label, options }) => (

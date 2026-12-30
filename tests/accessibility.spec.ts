@@ -9,6 +9,8 @@ const paths = [
   '/producto/5609/kuul-aceite-de-argan',
   '/producto/no-existe',
   '/tonos',
+  '/tonos/kuul',
+  '/marca/kuul',
   '/lista?p=5609:2',
   '/marcas',
   '/mayoristas',

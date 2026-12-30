@@ -148,3 +148,17 @@ export function offeredFacets(
     return isWorthIt || selection[key] ? [{ key, label, options }] : [];
   });
 }
+
+const listed = new Intl.ListFormat('es-MX', { type: 'conjunction' });
+
+/** "tintes, shampoos, peróxidos y mascarillas": the kinds with several products, most first. */
+export function describeKinds(products: Named[]) {
+  const [kinds] = FACETS;
+  const values = products.map(kinds.read);
+  const common = kinds
+    .options!.map(({ value, label }) => ({ label, count: countOf(values, value) }))
+    .filter(({ count }) => count > 1)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 4);
+  return listed.format(common.map(({ label }) => label.toLowerCase()));
+}

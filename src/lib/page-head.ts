@@ -8,7 +8,9 @@ import { categoryDefinitions } from '../data/category-definitions.ts';
 import { legalPages, type LegalSlug } from '../data/legal-pages.ts';
 import type { CatalogFile, CatalogProduct } from '../types/product.ts';
 import { displayName } from './display-name.ts';
+import { describeKinds } from './facets.ts';
 import { productPath } from './links.ts';
+import { describeLevels, parseShade } from './shades.ts';
 
 export interface PageHead {
   status: 200 | 404;
@@ -80,10 +82,56 @@ function categoryHead(slug: string, catalog: CatalogFile): PageHead {
   };
 }
 
+/** The dyes of a brand that have a page of shades. */
+const shadesOf = (catalog: CatalogFile, brandId: string) =>
+  catalog.products.filter((product) => product.brandId === brandId && parseShade(product));
+
+const shadesStep = ({ id, name }: { id: string; name: string }) => ({
+  name: `Tonos ${name}`,
+  path: `/tonos/${id}`,
+});
+
+function shadesHead(brandId: string, catalog: CatalogFile): PageHead {
+  const brand = catalog.brands.find(({ id }) => id === brandId);
+  const shades = shadesOf(catalog, brandId);
+  if (!brand || shades.length === 0) return missing('Página no encontrada');
+  const step = shadesStep(brand);
+  const levels = describeLevels(shades);
+  return {
+    ...page(
+      step.path,
+      `Tintes ${brand.name}: ${shades.length} tonos`,
+      `Elige entre ${shades.length} tonos de tinte ${brand.name}${levels ? `, ${levels}` : ''}. Arma tu pedido de color completo en unos toques y mándalo por WhatsApp.`,
+    ),
+    trail: [CATALOG, { name: 'Tonos', path: '/tonos' }, step],
+  };
+}
+
+function brandHead(brandId: string, catalog: CatalogFile): PageHead {
+  const brand = catalog.brands.find(({ id }) => id === brandId);
+  const products = catalog.products.filter((product) => product.brandId === brandId);
+  if (!brand || products.length === 0) return missing('Página no encontrada');
+  const kinds = describeKinds(
+    products.map((product) => ({ ...product, title: displayName(product) })),
+  );
+  const path = `/marca/${brandId}`;
+  return {
+    ...page(
+      path,
+      `Productos ${brand.name} en ${branch.city}`,
+      `${pieces(products.length)} ${brand.name}${kinds && `: ${kinds}`}. Pide por WhatsApp o recoge en ${branch.city}.`,
+    ),
+    trail: [
+      { name: 'Marcas', path: '/marcas' },
+      { name: brand.name, path },
+    ],
+  };
+}
+
 function productHead(id: string, catalog: CatalogFile): PageHead {
   const product = catalog.products.find((candidate) => candidate.id === id);
   if (!product) return missing('Producto no encontrado');
-  const brand = catalog.brands.find((candidate) => candidate.id === product.brandId)?.name;
+  const brand = catalog.brands.find((candidate) => candidate.id === product.brandId);
   const category = categoryDefinitions.find(({ slug }) => slug === product.categorySlug);
   const name = displayName(product);
   // The POS repeats a few names; the code tells those pages apart.
@@ -98,7 +146,7 @@ function productHead(id: string, catalog: CatalogFile): PageHead {
         product.soldOut
           ? 'Agotado por ahora'
           : product.price !== undefined && `${money.format(product.price)} (precio por confirmar)`,
-        brand,
+        brand?.name,
         `Clave ${product.id}`,
         `Pídelo por WhatsApp o recógelo en ${branch.city}`,
       ]
@@ -108,6 +156,7 @@ function productHead(id: string, catalog: CatalogFile): PageHead {
     trail: [
       CATALOG,
       ...(category ? [{ name: category.name, path: `/categoria/${category.slug}` }] : []),
+      ...(brand && parseShade(product) ? [shadesStep(brand)] : []),
       { name, path: productPath(product) },
     ],
     product,
@@ -127,6 +176,8 @@ export function describePage(pathname: string, catalog: CatalogFile): PageHead {
   const [section = '', slug, ...rest] = pathname.split('/').filter(Boolean).map(segment);
   if (section === 'producto' && slug && rest.length <= 1) return productHead(slug, catalog);
   if (section === 'categoria' && slug && rest.length === 0) return categoryHead(slug, catalog);
+  if (section === 'tonos' && slug && rest.length === 0) return shadesHead(slug, catalog);
+  if (section === 'marca' && slug && rest.length === 0) return brandHead(slug, catalog);
   if (slug) return missing('Página no encontrada');
 
   switch (section) {
@@ -186,7 +237,13 @@ export function publicPaths(catalog: CatalogFile) {
       .filter(({ slug }) => used.has(slug))
       .map(({ slug }) => `/categoria/${slug}`),
     '/tonos',
+    ...catalog.brands
+      .filter(({ id }) => shadesOf(catalog, id).length > 0)
+      .map((brand) => shadesStep(brand).path),
     '/marcas',
+    ...catalog.brands
+      .filter(({ id }) => catalog.products.some((product) => product.brandId === id))
+      .map(({ id }) => `/marca/${id}`),
     '/mayoristas',
     '/contacto',
     ...Object.keys(legalPages).map((slug) => `/${slug}`),

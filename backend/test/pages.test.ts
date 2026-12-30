@@ -86,6 +86,9 @@ test('what does not exist answers 404 and stays out of search results', () => {
     // Valid, but with nothing published.
     '/categoria/unas',
     '/catalogo/extra',
+    '/tonos/ouro',
+    '/marca/no-existe',
+    '/marca/kuul/extra',
     '/no-existe',
     '/constructor',
   ]) {
@@ -114,6 +117,22 @@ test('other spellings of an address lead to the official one', () => {
   }
   // Never to another site.
   assert.equal(page('//example.com').location, undefined);
+});
+
+test('dye lines and brands are pages of their own, linked from their products', () => {
+  const published: CatalogFile = JSON.parse(read('../../src/data/catalog.json'));
+  const paths = publicPaths(published);
+  assert.deepEqual(
+    paths.filter((path) => path.startsWith('/tonos/')),
+    ['/tonos/nefertiti', '/tonos/voglia', '/tonos/kuul'],
+  );
+  assert.ok(paths.includes('/marca/ouro'));
+  const dye = published.products.find(({ name }) => name === 'TINTE KUUL 8.1')!;
+  const { html } = renderPage(shell, published, `/producto/${dye.id}/tinte-kuul-8-1`);
+  assert.deepEqual(
+    structuredData(html).BreadcrumbList.itemListElement.map(({ name }: { name: string }) => name),
+    ['Catálogo', 'Tintes y Color', 'Tonos Kuul', 'Tinte Kuul 8.1 · Rubio claro'],
+  );
 });
 
 test('every address in the sitemap has its own title, description and canonical', () => {

@@ -13,6 +13,7 @@ const CategoryPage = lazy(() =>
 const ClientsPage = lazy(() =>
   import('./pages/ClientsPage').then((m) => ({ default: m.ClientsPage })),
 );
+const BrandPage = lazy(() => import('./pages/BrandPage').then((m) => ({ default: m.BrandPage })));
 const BrandsPage = lazy(() =>
   import('./pages/BrandsPage').then((m) => ({ default: m.BrandsPage })),
 );
@@ -50,9 +51,10 @@ function App() {
         <Route path="catalogo" element={<CatalogPage />} />
         <Route path="categoria/:slug" element={<CategoryPage />} />
         <Route path="producto/:id/:slug?" element={<ProductPage />} />
-        <Route path="tonos" element={<ShadesPage />} />
+        <Route path="tonos/:brandId?" element={<ShadesPage />} />
         <Route path="lista" element={<SharedListPage />} />
         <Route path="mayoristas" element={<ClientsPage />} />
+        <Route path="marca/:brandId" element={<BrandPage />} />
         <Route path="marcas" element={<BrandsPage />} />
         <Route path="contacto" element={<ContactPage />} />
         <Route path="aviso-de-privacidad" element={<LegalPage />} />

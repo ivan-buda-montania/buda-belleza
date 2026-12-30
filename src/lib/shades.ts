@@ -58,3 +58,15 @@ export function groupShades(products: Product[]): ShadeGroup[] {
     { title: 'Fantasía y especiales', shades: shades.filter((shade) => shade.level === undefined) },
   ].filter((group) => group.shades.length > 0);
 }
+
+/** "del negro al superaclarante", from the shades a line really has. */
+export function describeLevels(
+  products: Pick<CatalogProduct, 'name' | 'brandId' | 'categorySlug'>[],
+) {
+  const levels = products
+    .map((product) => parseShade(product)?.level)
+    .filter((n) => n !== undefined);
+  if (levels.length === 0) return undefined;
+  const [first, last] = [Math.min(...levels), Math.max(...levels)];
+  return `del ${levelName(first).toLowerCase()} al ${levelName(last).toLowerCase()}`;
+}
