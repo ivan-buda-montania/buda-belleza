@@ -94,7 +94,7 @@ test('a colour order in a few taps', async ({ page }) => {
   await level.getByRole('button', { name: /Nefertiti 6\.66 / }).click();
   // The POS misspells this one.
   await page.getByRole('button', { name: /Tinte Nefertiti 10\.02/ }).click();
-  await expect(page.getByRole('button', { name: 'Ver mi lista (3)' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mi lista (3)' })).toBeVisible();
 });
 
 test('an order can be repeated after emptying the list', async ({ page }) => {
@@ -117,7 +117,7 @@ test('an order can be repeated after emptying the list', async ({ page }) => {
 test('a shared list is only added when asked, and skips what is gone', async ({ page }) => {
   await page.goto('/lista?p=5609:3,7501438363215:1,ya-no-existe:2');
   await expect(page.getByText('2 productos · 1 ya no están en la tienda')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Mi lista' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Mi lista', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Añadir todo a mi lista' }).click();
   const drawer = page.getByRole('dialog', { name: 'Mi lista' });
   await expect(drawer.getByText('2 productos · 4 piezas')).toBeVisible();

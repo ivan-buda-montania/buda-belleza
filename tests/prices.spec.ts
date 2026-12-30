@@ -45,7 +45,7 @@ test('prices, availability and an estimated total, also on WhatsApp', async ({ p
   await card(page, 'Shampoo dos')
     .getByRole('button', { name: /^Añadir/ })
     .click();
-  await page.getByRole('button', { name: /^Ver mi lista/ }).click();
+  await page.getByRole('button', { name: /^Mi lista/ }).click();
   const drawer = page.getByRole('dialog', { name: 'Mi lista' });
   await expect(drawer.getByText('Total estimado (por confirmar)')).toBeVisible();
   await expect(drawer.getByText('$259.80', { exact: true })).toBeVisible();

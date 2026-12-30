@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, whatsappFrom } from './fixtures';
 
 test('from search to a complete WhatsApp order', async ({ page }) => {
@@ -19,8 +20,8 @@ test('from search to a complete WhatsApp order', async ({ page }) => {
     .getByRole('button', { name: /^Añadir/ })
     .click();
 
-  const bar = page.getByRole('region', { name: 'Mi lista' });
-  await bar.getByRole('button', { name: 'Ver mi lista (2)' }).click();
+  const shortcuts = page.getByRole('navigation', { name: 'Accesos rápidos' });
+  await shortcuts.getByRole('button', { name: 'Mi lista (2)' }).click();
 
   const drawer = page.getByRole('dialog', { name: 'Mi lista' });
   await drawer.getByLabel('Nombre').fill('Ana');
@@ -35,12 +36,13 @@ test('from search to a complete WhatsApp order', async ({ page }) => {
   expect(text).toMatch(/• 1 × .*KUUL/);
   expect(text).toContain('Nombre: Ana\nCiudad: Tampico\nEntrega: Recoger en sucursal');
 
-  // The sticky bar sends the same message, and everything survives a reload.
+  // Everything survives a reload.
   await drawer.getByText('Entrega en Tampico, Ciudad Madero y Altamira').click();
   await expect(drawer.getByText('Te confirmamos costo y día antes de que pagues.')).toBeVisible();
   await page.reload();
+  await shortcuts.getByRole('button', { name: 'Mi lista (2)' }).click();
   const again = await whatsappFrom(page, () =>
-    bar.getByRole('link', { name: 'Pedir por WhatsApp' }).click(),
+    drawer.getByRole('link', { name: 'Pedir por WhatsApp' }).click(),
   );
   expect(again.text).toBe(
     text.replace(/Entrega: .*/, 'Entrega: Entrega local (Tampico, Ciudad Madero y Altamira)'),
@@ -53,9 +55,10 @@ test('the optional details can stay empty', async ({ page }) => {
     .getByRole('button', { name: /^Añadir/ })
     .first()
     .click();
+  await page.getByRole('button', { name: 'Mi lista (1)' }).click();
   const { text } = await whatsappFrom(page, () =>
     page
-      .getByRole('region', { name: 'Mi lista' })
+      .getByRole('dialog', { name: 'Mi lista' })
       .getByRole('link', { name: 'Pedir por WhatsApp' })
       .click(),
   );
@@ -84,7 +87,7 @@ test('the card button becomes a stepper and back', async ({ page }) => {
   await pieces.press('Enter');
   await card.getByRole('button', { name: /^Quitar .* de la lista/ }).click();
   await expect(card.getByRole('button', { name: /^Añadir/ })).toBeFocused();
-  await expect(page.getByRole('region', { name: 'Mi lista' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Mi lista', exact: true })).toBeVisible();
 });
 
 test('the first "Añadir" is on the first screen, with no sideways scroll', async ({ page }) => {
@@ -106,7 +109,9 @@ test('nothing floats over the add buttons', async ({ page }) => {
     .first()
     .click();
   const covered = await page.evaluate(() => {
-    const bar = document.querySelector('section[aria-label="Mi lista"]')!.getBoundingClientRect();
+    const bar = document
+      .querySelector('nav[aria-label="Accesos rápidos"]')!
+      .getBoundingClientRect();
     const header = document.querySelector('header')!.getBoundingClientRect();
     const failures: string[] = [];
     for (const button of document.querySelectorAll<HTMLElement>('article button')) {
@@ -144,4 +149,34 @@ test('choosing a suggested product opens its page', async ({ page }) => {
   await page.getByRole('option', { name: /Tinte Kuul 8\.1 / }).click();
   await expect(page).toHaveURL(/\/producto\//);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tinte Kuul 8.1 · Rubio claro');
+});
+
+test('any category is two taps away, and a product three', async ({ page }) => {
+  await page.goto('/contacto');
+  const shortcuts = page.getByRole('navigation', { name: 'Accesos rápidos' });
+  for (const item of await shortcuts.locator('a, button').all()) {
+    // Not exactly 1: phones place it on half pixels.
+    await expect(item).toBeInViewport({ ratio: 0.98 });
+    const box = (await item.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+  await shortcuts.getByRole('button', { name: 'Categorías' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Categorías' });
+  const { violations } = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+  const close = [
+    () => page.keyboard.press('Escape'),
+    () => sheet.getByRole('button', { name: 'Cerrar' }).click(),
+  ];
+  for (const leave of close) {
+    await leave();
+    await expect(sheet).toHaveCount(0);
+    await expect(shortcuts.getByRole('button', { name: 'Categorías' })).toBeFocused();
+    await shortcuts.getByRole('button', { name: 'Categorías' }).click();
+  }
+  await sheet.getByRole('link', { name: /^Tratamiento Capilar/ }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page).toHaveURL(/\/categoria\/capilar$/);
+  await page.getByRole('article').first().getByRole('link').click();
+  await expect(page).toHaveURL(/\/producto\//);
 });

@@ -4,9 +4,9 @@ import { categories } from '../../data/categories';
 import { getProductById } from '../../data/products';
 import { socialLinks } from '../../data/social-links';
 import { ProductBar } from '../product/ProductBar';
-import { OrderBar } from '../quote/OrderBar';
 import { QuoteDrawer } from '../quote/QuoteDrawer';
 import { AnnouncementBar } from './AnnouncementBar';
+import { BottomNav } from './BottomNav';
 import { Footer } from './Footer';
 import { Head } from './Head';
 import { Navbar } from './Navbar';
@@ -39,7 +39,7 @@ export function Layout() {
       </main>
 
       <Footer categories={categories} socialLinks={socialLinks} />
-      {product && !product.soldOut ? <ProductBar product={product} /> : <OrderBar />}
+      {product && !product.soldOut ? <ProductBar product={product} /> : <BottomNav />}
       <QuoteDrawer />
     </div>
   );
