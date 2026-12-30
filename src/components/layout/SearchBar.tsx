@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { categoryIconMap } from '../icons/categoryIconMap';
 import { getBrandById } from '../../data/brands';
 import { products } from '../../data/products';
+import { useChangeParams } from '../../lib/change-params';
 import { cn } from '../../lib/cn';
 import { findCategories, searchCatalog, sortByRelevance } from '../../lib/catalog-search';
 import { formatPrice, formatProductCount } from '../../lib/format';
@@ -29,7 +30,8 @@ export function SearchBar({ className }: SearchBarProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const { pathname } = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const changeParams = useChangeParams();
   // On the catalog this is *the* search field, so it always mirrors the active query.
   const activeQuery = pathname === '/catalogo' ? (searchParams.get('q') ?? '') : '';
   const [query, setQuery] = useState(activeQuery);
@@ -100,14 +102,7 @@ export function SearchBar({ className }: SearchBarProps) {
     setActiveIndex(-1);
     inputRef.current?.focus();
     if (!activeQuery) return;
-    setSearchParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        next.delete('q');
-        return next;
-      },
-      { replace: true },
-    );
+    changeParams((next) => next.delete('q'));
   };
 
   const selectSuggestion = (suggestion: Suggestion) => {

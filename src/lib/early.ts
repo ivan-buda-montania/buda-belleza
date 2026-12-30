@@ -38,14 +38,16 @@ function write(field: Field, value: string) {
 /** Call right after the app starts to take over the page. */
 export function replay(actions: Window['early']['actions']) {
   const written = new Map<Field, string>();
-  let button: HTMLButtonElement | null = null;
+  const buttons: HTMLButtonElement[] = [];
   for (const { type, target, value = '' } of actions) {
-    if (type === 'click') button = target.closest('button') ?? button;
-    else if (!/^(?:checkbox|radio)$/.test((target as Field).type)) {
+    if (type === 'click') {
+      const button = target.closest('button');
+      // Impatient taps on the same button are one.
+      if (button && button !== buttons.at(-1)) buttons.push(button);
+    } else if (!/^(?:checkbox|radio)$/.test((target as Field).type)) {
       written.set(target as Field, value);
     } else if (type === 'change') (target as HTMLInputElement).click();
   }
   for (const [field, value] of written) write(field, value);
-  // Only the last: impatient taps are one.
-  button?.click();
+  for (const button of buttons) button.click();
 }

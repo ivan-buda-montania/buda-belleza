@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { brands } from '../../data/brands';
+import { useChangeParams } from '../../lib/change-params';
 import { FACETS, filterByFacets, offeredFacets, type Selection } from '../../lib/facets';
 import { formatProductCount } from '../../lib/format';
 import { isSortKey, sortProducts, type SortKey } from '../../lib/sort';
@@ -16,6 +17,7 @@ const WORTH_FILTERING = 12;
 /** The products of a category or a brand, with the filters that make sense for them. */
 export function FilteredGrid({ products, id }: { products: Product[]; id: string }) {
   const [params, setParams] = useSearchParams();
+  const changeParams = useChangeParams();
   const sortParam = params.get('orden');
   const sort: SortKey = isSortKey(sortParam) ? sortParam : 'relevancia';
   const choices = params.toString();
@@ -39,15 +41,10 @@ export function FilteredGrid({ products, id }: { products: Product[]; id: string
 
   // Filters live in the address: they survive going back from a product and can be shared.
   const choose = (key: string, value?: string) =>
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        return next;
-      },
-      { replace: true },
-    );
+    changeParams((next) => {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    });
   const clear = () => setParams(sort === 'relevancia' ? {} : { orden: sort }, { replace: true });
 
   return (

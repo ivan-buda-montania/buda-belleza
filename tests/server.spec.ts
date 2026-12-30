@@ -120,6 +120,20 @@ test('a tap before the app is ready is not lost', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Mi lista (1)' })).toBeVisible();
 });
 
+test('nor are several, in the order they were made', async ({ page }) => {
+  const start = await openSlowly(page, '/categoria/tintes');
+  const tap = (facet: string, option: RegExp) =>
+    page.getByRole('group', { name: facet }).getByRole('button', { name: option }).click();
+  await tap('Tipo', /^Peróxidos/);
+  await tap('Marca', /^Kuul/);
+  // Once more, out of impatience: still one choice.
+  await tap('Marca', /^Kuul/);
+  start();
+  await expect(page).toHaveURL(/\?tipo=peroxido&marca=kuul$/);
+  await tap('Volumen', /^20 vol/);
+  await expect(page).toHaveURL(/vol=20/);
+});
+
 test('nor is what was written', async ({ page }) => {
   const start = await openSlowly(page, '/contacto');
   await page.getByLabel('Nombre').fill('Ana');

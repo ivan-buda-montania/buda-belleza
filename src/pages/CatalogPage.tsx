@@ -10,6 +10,7 @@ import { getBrandById } from '../data/brands';
 import { getCategoryBySlug } from '../data/categories';
 import { products } from '../data/products';
 import { productMatches, searchCatalog } from '../lib/catalog-search';
+import { useChangeParams } from '../lib/change-params';
 import { cn } from '../lib/cn';
 import { formatInteger } from '../lib/format';
 import { isSortKey, sortProducts, type SortKey } from '../lib/sort';
@@ -34,7 +35,7 @@ interface ActiveChip {
 }
 
 export function CatalogPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const sheetId = useId();
 
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -66,19 +67,7 @@ export function CatalogPage() {
     [tagParam],
   );
 
-  const updateParams = useCallback(
-    (mutate: (next: URLSearchParams) => void) => {
-      setSearchParams(
-        (current) => {
-          const next = new URLSearchParams(current);
-          mutate(next);
-          return next;
-        },
-        { replace: true },
-      );
-    },
-    [setSearchParams],
-  );
+  const updateParams = useChangeParams();
 
   const toggleValue = useCallback(
     (key: string, value: string) => {
