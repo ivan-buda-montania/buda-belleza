@@ -15,6 +15,9 @@ export const CREDIT_DAYS = 30;
 /** Free-shipping threshold, in MXN. */
 export const FREE_SHIPPING_MXN = 6000;
 
+/** Where the store delivers. Shipping anywhere else is quoted on WhatsApp. */
+export const LOCAL_DELIVERY = 'Tampico, Ciudad Madero y Altamira';
+
 export const PHONE = { label: '+52 833 105 7952', href: 'tel:+528331057952' } as const;
 
 export const branch: Branch = {

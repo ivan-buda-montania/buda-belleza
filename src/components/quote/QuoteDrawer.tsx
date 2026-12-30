@@ -1,9 +1,9 @@
 import { ShoppingCart, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuote, type DeliveryMethod } from '../../context/quote-store';
+import { useQuote } from '../../context/quote-store';
 import { getBrandById } from '../../data/brands';
-import { branch } from '../../data/business';
+import { deliveryOptions } from '../../data/delivery';
 import { cn } from '../../lib/cn';
 import { lineTotal } from '../../lib/estimate';
 import { formatInteger, formatPrice } from '../../lib/format';
@@ -21,11 +21,6 @@ import { QuantityStepper } from './QuantityStepper';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-const DELIVERY_OPTIONS: { value: DeliveryMethod; label: string }[] = [
-  { value: 'pickup', label: `Recoger en ${branch.city}` },
-  { value: 'shipping', label: 'Envío a domicilio' },
-];
 
 function OrderDetailsFields() {
   const { details, setDetails, close } = useQuote();
@@ -57,11 +52,11 @@ function OrderDetailsFields() {
         />
       </div>
 
-      <div role="radiogroup" aria-label="Entrega" className="mt-3 grid grid-cols-2 gap-2">
-        {DELIVERY_OPTIONS.map((option) => (
+      <div role="radiogroup" aria-label="Entrega" className="mt-3 flex flex-col gap-2">
+        {deliveryOptions.map((option) => (
           <label
             key={option.value}
-            className="border-line-strong text-ink-700 has-checked:border-brand-600 has-checked:bg-brand-50 has-checked:text-brand-700 has-focus-visible:outline-brand-600 flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-2 py-2 text-center text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+            className="border-line-strong has-checked:border-brand-600 has-checked:bg-brand-50 has-focus-visible:outline-brand-600 min-h-11 cursor-pointer rounded-xl border px-3.5 py-2 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
           >
             <input
               type="radio"
@@ -69,9 +64,12 @@ function OrderDetailsFields() {
               value={option.value}
               checked={details.delivery === option.value}
               onChange={() => setDetails({ delivery: option.value })}
-              className="sr-only"
+              className="peer sr-only"
             />
-            {option.label}
+            <span className="text-ink-800 peer-checked:text-brand-700 block text-sm font-medium">
+              {option.label}
+            </span>
+            <span className="text-ink-600 block text-xs">{option.detail}</span>
           </label>
         ))}
       </div>

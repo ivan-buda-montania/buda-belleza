@@ -19,6 +19,10 @@ test('a product has its own page, reached from the card', async ({ page }) => {
   );
   expect(text).toContain('Me interesa TINTE NEFERTITI 6.3 (clave ');
 
+  const delivery = page.getByRole('region', { name: 'Cómo lo recibes' });
+  await expect(delivery.getByRole('listitem')).toHaveCount(3);
+  await expect(delivery).toContainText('Recoger en Ciudad MaderoSin costo.');
+
   const related = page.getByRole('region', { name: 'También te puede interesar' });
   await expect(related.getByRole('article')).toHaveCount(4);
 });

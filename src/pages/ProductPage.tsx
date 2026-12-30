@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { WhatsAppIcon } from '../components/icons/SocialIcons';
 import { AddToListControl } from '../components/product/AddToListControl';
+import { DeliveryInfo } from '../components/product/DeliveryInfo';
 import { ProductGrid } from '../components/product/ProductGrid';
 import { ProductPrice } from '../components/product/ProductPrice';
 import { ProductThumb } from '../components/product/ProductThumb';
@@ -130,6 +131,7 @@ export function ProductPage() {
                 </ButtonLink>
               )}
             </div>
+            <DeliveryInfo />
           </div>
         </div>
       </article>

@@ -18,7 +18,7 @@ export interface Order {
   lines: OrderLine[];
   name?: string;
   city?: string;
-  delivery?: 'pickup' | 'shipping';
+  delivery?: 'pickup' | 'local' | 'shipping';
 }
 
 export interface DayCounts {
@@ -129,7 +129,7 @@ export function parseOrder(
     lines: [...clean.values()],
     ...(name && { name }),
     ...(city && { city }),
-    ...((delivery === 'pickup' || delivery === 'shipping') && { delivery }),
+    ...((delivery === 'pickup' || delivery === 'local' || delivery === 'shipping') && { delivery }),
   };
 }
 

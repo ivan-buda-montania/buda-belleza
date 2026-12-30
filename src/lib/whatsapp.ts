@@ -1,5 +1,5 @@
 import type { OrderDetails, QuoteLine } from '../context/quote-store';
-import { branch } from '../data/business';
+import { deliveryOptions } from '../data/delivery';
 import { socialLinks } from '../data/social-links';
 import type { Product } from '../types/product';
 import type { SocialLink } from '../types/social';
@@ -44,12 +44,6 @@ function fieldLines(fields: [label: string, value: string][]) {
   return fields.flatMap(([label, value]) => (value.trim() ? [`${label}: ${value.trim()}`] : []));
 }
 
-const deliveryLabels: Record<OrderDetails['delivery'], string> = {
-  '': '',
-  pickup: `Recoger en sucursal (${branch.city})`,
-  shipping: 'Envío a domicilio',
-};
-
 function orderLine(line: QuoteLine) {
   const { product, quantity } = line;
   const total = lineTotal(line);
@@ -66,7 +60,7 @@ export function orderWhatsappMessage(lines: QuoteLine[], details: OrderDetails) 
   const customer = fieldLines([
     ['Nombre', details.name],
     ['Ciudad', details.city],
-    ['Entrega', deliveryLabels[details.delivery]],
+    ['Entrega', deliveryOptions.find(({ value }) => value === details.delivery)?.message ?? ''],
   ]);
   return [
     `${GREETING} Este es mi pedido; me gustaría confirmar precios y existencias:`,

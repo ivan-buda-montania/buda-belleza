@@ -12,7 +12,11 @@ const dateTime = new Intl.DateTimeFormat('es-MX', {
   hour: 'numeric',
   minute: '2-digit',
 });
-const DELIVERY = { pickup: 'Recoge en sucursal', shipping: 'Envío a domicilio' } as const;
+const DELIVERY = {
+  pickup: 'Recoge en sucursal',
+  local: 'Entrega local',
+  shipping: 'Envío a domicilio',
+} as const;
 
 function orderTotal(order: Order) {
   const cents = order.lines.reduce(

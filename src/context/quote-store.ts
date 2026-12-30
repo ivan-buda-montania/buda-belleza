@@ -6,7 +6,8 @@ export interface QuoteLine {
   quantity: number;
 }
 
-export type DeliveryMethod = 'pickup' | 'shipping';
+export type DeliveryMethod = 'pickup' | 'local' | 'shipping';
+export const DELIVERY_METHODS: readonly unknown[] = ['pickup', 'local', 'shipping'];
 
 /** Optional details the shopper can add to the WhatsApp message. */
 export interface OrderDetails {

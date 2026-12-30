@@ -1,4 +1,4 @@
-import { branch, SHOP_NAME } from './business';
+import { branch, LOCAL_DELIVERY, SHOP_NAME } from './business';
 import { legalPages, type LegalSlug } from './legal-pages';
 
 export interface LegalSection {
@@ -118,8 +118,9 @@ export const legalDocuments: LegalDocument[] = [
     updated: '30 de diciembre de 2026',
     sections: [
       {
-        heading: 'Tiempos de entrega',
+        heading: 'Zona y tiempos de entrega',
         body: [
+          `Entregamos en ${LOCAL_DELIVERY}. A otras ciudades cotizamos el envío por WhatsApp.`,
           'El tiempo de entrega depende de tu ciudad y de las existencias. Te lo confirmamos por WhatsApp junto con tu pedido.',
         ],
       },

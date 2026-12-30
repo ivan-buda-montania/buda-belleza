@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { resolveLines } from '../data/products';
 import {
+  DELIVERY_METHODS,
   DETAILS_STORAGE_KEY,
   EMPTY_DETAILS,
   MAX_ORDERS,
@@ -62,7 +63,7 @@ function parseDetails(value: unknown): OrderDetails {
   return {
     name: typeof stored.name === 'string' ? stored.name : '',
     city: typeof stored.city === 'string' ? stored.city : '',
-    delivery: stored.delivery === 'pickup' || stored.delivery === 'shipping' ? stored.delivery : '',
+    delivery: DELIVERY_METHODS.includes(stored.delivery) ? (stored.delivery ?? '') : '',
   };
 }
 

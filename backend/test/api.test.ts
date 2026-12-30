@@ -256,6 +256,20 @@ test('a shopper can leave an order, but not read, change or fake one', async () 
   assert.deepEqual((await activity()).orders, []);
 });
 
+test('an order keeps how it will be received, and nothing invented', async () => {
+  const { call } = setup();
+  for (const [sent, kept] of [
+    ['local', 'local'],
+    ['shipping', 'shipping'],
+    ['dron', undefined],
+  ]) {
+    const body = orderBody({ delivery: sent });
+    await call('POST', '/api/orders', body, null);
+    const { orders } = (await call('GET', '/api/activity')).body as Activity;
+    assert.equal(orders.find(({ folio }) => folio === body.folio)?.delivery, kept);
+  }
+});
+
 test('invalid or oversized orders are refused', async () => {
   const { call } = setup();
   const line = { id: first.id, quantity: 1 };

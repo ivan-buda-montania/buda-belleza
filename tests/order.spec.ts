@@ -36,11 +36,15 @@ test('from search to a complete WhatsApp order', async ({ page }) => {
   expect(text).toContain('Nombre: Ana\nCiudad: Tampico\nEntrega: Recoger en sucursal');
 
   // The sticky bar sends the same message, and everything survives a reload.
+  await drawer.getByText('Entrega en Tampico, Ciudad Madero y Altamira').click();
+  await expect(drawer.getByText('Te confirmamos costo y día antes de que pagues.')).toBeVisible();
   await page.reload();
   const again = await whatsappFrom(page, () =>
     bar.getByRole('link', { name: 'Pedir por WhatsApp' }).click(),
   );
-  expect(again.text).toBe(text);
+  expect(again.text).toBe(
+    text.replace(/Entrega: .*/, 'Entrega: Entrega local (Tampico, Ciudad Madero y Altamira)'),
+  );
 });
 
 test('the optional details can stay empty', async ({ page }) => {
