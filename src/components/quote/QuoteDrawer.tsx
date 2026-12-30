@@ -6,7 +6,7 @@ import { getBrandById } from '../../data/brands';
 import { deliveryOptions } from '../../data/delivery';
 import { cn } from '../../lib/cn';
 import { lineTotal } from '../../lib/estimate';
-import { formatInteger, formatPrice } from '../../lib/format';
+import { formatPieceCount, formatPrice, formatProductCount } from '../../lib/format';
 import { productPath } from '../../lib/links';
 import { listLink } from '../../lib/list-link';
 import { savesOrders } from '../../lib/track';
@@ -179,7 +179,7 @@ export function QuoteDrawer() {
             <p className="text-ink-500 mt-1 text-xs">
               {itemCount === 0
                 ? 'Sin productos todavía'
-                : `${itemCount} ${itemCount === 1 ? 'producto' : 'productos'} · ${formatInteger(totalUnits)} piezas`}
+                : `${formatProductCount(itemCount)} · ${formatPieceCount(totalUnits)}`}
             </p>
           </div>
           <button
@@ -224,7 +224,7 @@ export function QuoteDrawer() {
               {lines.map(({ product, quantity }) => {
                 const total = lineTotal({ product, quantity });
                 return (
-                  <li key={product.id} className="flex gap-4 py-4">
+                  <li key={product.id} className="relative flex gap-4 py-4">
                     <ProductThumb
                       product={product}
                       className="ring-ink-900/[0.06] h-18 w-18 shrink-0 rounded-[0.875rem] p-1.5 ring-1"
@@ -235,7 +235,7 @@ export function QuoteDrawer() {
                         <Link
                           to={productPath(product)}
                           onClick={close}
-                          className="hover:text-brand-700"
+                          className="hover:text-brand-700 after:absolute after:inset-x-0 after:top-0 after:h-20"
                         >
                           {product.title}
                         </Link>
@@ -249,7 +249,7 @@ export function QuoteDrawer() {
                           Agotado por ahora
                         </p>
                       )}
-                      <div className="mt-2 flex items-center justify-between">
+                      <div className="relative mt-2 flex items-center justify-between">
                         <QuantityStepper
                           productName={product.title}
                           quantity={quantity}

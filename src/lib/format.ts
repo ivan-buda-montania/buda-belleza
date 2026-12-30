@@ -23,6 +23,10 @@ export function formatInteger(amount: number) {
 }
 
 /** "1 producto" / "1,234 productos". */
+export function formatPieceCount(count: number) {
+  return `${formatInteger(count)} ${count === 1 ? 'pieza' : 'piezas'}`;
+}
+
 export function formatProductCount(count: number) {
   return `${formatInteger(count)} ${count === 1 ? 'producto' : 'productos'}`;
 }

@@ -78,7 +78,7 @@ const REPLACED = [
   /<title>[^<]*<\/title>\s*/,
   /<meta\s+name="description"[^>]*>\s*/,
   /<link\s+rel="canonical"[^>]*>\s*/,
-  /<meta\s+property="og:(?:type|title|description)"[^>]*>\s*/g,
+  /<meta\s+property="og:(?:type|title|description|image)"[^>]*>\s*/g,
 ];
 
 function headTags(head: PageHead, catalog: CatalogFile) {
@@ -94,7 +94,7 @@ function headTags(head: PageHead, catalog: CatalogFile) {
     meta('property', 'og:title', product ? displayName(product) : title),
     meta('property', 'og:description', description),
     ...(url ? [meta('property', 'og:url', url)] : []),
-    ...(product?.image ? [meta('property', 'og:image', SITE_URL + product.image)] : []),
+    meta('property', 'og:image', SITE_URL + (product?.image ?? '/compartir.png')),
     ...structuredData(head, brand),
   ].join('\n');
 }

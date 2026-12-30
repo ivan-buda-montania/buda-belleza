@@ -22,8 +22,8 @@ const companyLinks = [
 ];
 
 const linkClass =
-  'text-ink-300 inline-block py-1.5 text-sm transition-colors duration-200 hover:text-white';
-const headingClass = 'eyebrow text-gold-300 mb-3';
+  'text-ink-300 flex min-h-11 items-center text-sm transition-colors duration-200 hover:text-white';
+const headingClass = 'eyebrow text-gold-300 mb-1.5';
 
 export function Footer({ categories, socialLinks }: FooterProps) {
   return (
@@ -103,7 +103,7 @@ export function Footer({ categories, socialLinks }: FooterProps) {
             <li>
               <a
                 href={PHONE.href}
-                className="flex items-center gap-2.5 py-1 tabular-nums transition-colors hover:text-white"
+                className="flex min-h-11 items-center gap-2.5 tabular-nums transition-colors hover:text-white"
               >
                 <Phone className="text-gold-400 h-4 w-4 shrink-0" aria-hidden="true" />
                 {PHONE.label}

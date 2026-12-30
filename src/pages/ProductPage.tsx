@@ -74,7 +74,7 @@ export function ProductPage() {
             {brand && (
               <Link
                 to={`/marca/${brand.id}`}
-                className="eyebrow text-ink-600 hover:text-brand-700 flex min-h-11 items-center self-start"
+                className="eyebrow text-ink-600 hover:text-brand-700 flex min-h-11 min-w-11 items-center self-start"
               >
                 {brand.name}
               </Link>

@@ -21,7 +21,7 @@ export function Breadcrumbs() {
               </li>
             )}
             <li>
-              <Link to={path} className="hover:text-ink-900 flex min-h-11 items-center">
+              <Link to={path} className="hover:text-ink-900 flex min-h-11 min-w-11 items-center">
                 {name}
               </Link>
             </li>

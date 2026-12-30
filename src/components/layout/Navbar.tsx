@@ -371,12 +371,7 @@ export function Navbar() {
                               <p className="font-display text-display-sm font-medium text-white">
                                 {formatInteger(products.length)} productos para pedir por WhatsApp
                               </p>
-                              <ButtonLink
-                                to="/catalogo"
-                                variant="glass"
-                                size="sm"
-                                className="self-start"
-                              >
+                              <ButtonLink to="/catalogo" variant="glass" className="self-start">
                                 Explorar el catálogo
                               </ButtonLink>
                             </div>
@@ -423,7 +418,7 @@ export function Navbar() {
             />
           </button>
 
-          <Link to="/" className="rounded-lg">
+          <Link to="/" className="flex min-h-11 items-center rounded-lg">
             <Logotype />
           </Link>
 

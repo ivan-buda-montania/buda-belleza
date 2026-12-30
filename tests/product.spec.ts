@@ -166,7 +166,7 @@ test('the last order is two taps from the home page, and nothing moves to show i
 
 test('a shared list is only added when asked, and skips what is gone', async ({ page }) => {
   await page.goto('/lista?p=5609:3,7501438363215:1,ya-no-existe:2');
-  await expect(page.getByText('2 productos · 1 ya no están en la tienda')).toBeVisible();
+  await expect(page.getByText('2 productos · 1 ya no está en la tienda')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mi lista', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Añadir todo a mi lista' }).click();
   const drawer = page.getByRole('dialog', { name: 'Mi lista' });

@@ -23,7 +23,7 @@ export function LegalPage() {
           <ul className="mt-7 flex flex-wrap justify-center gap-2.5">
             {legalDocuments.map((item) => (
               <li key={item.slug}>
-                <ButtonLink to={`/${item.slug}`} variant="outline" size="sm">
+                <ButtonLink to={`/${item.slug}`} variant="outline">
                   {item.title}
                 </ButtonLink>
               </li>
@@ -38,10 +38,10 @@ export function LegalPage() {
     <>
       <Section tone="ink" padding="md" className="grain">
         <div className="max-w-3xl">
-          <nav aria-label="Ruta de navegación" className="mb-5">
+          <nav aria-label="Ruta de navegación" className="mb-2">
             <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/60">
               <li>
-                <Link to="/" className="hover:text-white">
+                <Link to="/" className="flex min-h-11 min-w-11 items-center hover:text-white">
                   Inicio
                 </Link>
               </li>
@@ -69,7 +69,7 @@ export function LegalPage() {
                 <li key={section.heading}>
                   <a
                     href={`#seccion-${index + 1}`}
-                    className="text-ink-600 hover:text-brand-700 hover:border-brand-400 border-line block border-l-2 py-1.5 pl-3 text-sm transition-colors"
+                    className="text-ink-600 hover:text-brand-700 hover:border-brand-400 border-line flex min-h-11 items-center border-l-2 py-1.5 pl-3 text-sm transition-colors"
                   >
                     {section.heading}
                   </a>
@@ -101,7 +101,7 @@ export function LegalPage() {
                 ¿Tienes dudas sobre este documento? Escríbenos por WhatsApp o visítanos en la
                 sucursal.
               </p>
-              <ButtonLink to="/contacto" variant="outline" size="sm" className="mt-5">
+              <ButtonLink to="/contacto" variant="outline" className="mt-5">
                 Ir a contacto
               </ButtonLink>
             </div>

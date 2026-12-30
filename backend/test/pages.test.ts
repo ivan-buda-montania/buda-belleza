@@ -49,6 +49,13 @@ test('a product page carries its own preview, once, and still loads the app', ()
   assert.match(html, /src="\/src\/main\.tsx"/);
 });
 
+test('pages without a photo of their own share the picture of the store', () => {
+  const { html } = renderPage(shell, catalog, '/contacto', render);
+  assert.deepEqual(html.match(/og:image" content="[^"]*"/g), [
+    'og:image" content="https://buda.beauty/compartir.png"',
+  ]);
+});
+
 test('a description reaches search engines, shortened where they cut it', () => {
   const description =
     `Shampoo para uso diario. ${'Deja el cabello limpio y suave. '.repeat(6)}`.trim();

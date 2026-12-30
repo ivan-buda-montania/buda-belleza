@@ -32,18 +32,19 @@ export function SharedListPage() {
         <>
           <p className="text-ink-600 mt-1 text-sm">
             {formatProductCount(lines.length)}
-            {missing > 0 && ` · ${formatInteger(missing)} ya no están en la tienda`}
+            {missing > 0 &&
+              ` · ${formatInteger(missing)} ya no ${missing === 1 ? 'está' : 'están'} en la tienda`}
           </p>
           <ul className="divide-line mt-4 divide-y">
             {lines.map(({ product, quantity }) => (
-              <li key={product.id} className="flex items-center gap-4 py-3">
+              <li key={product.id} className="relative flex items-center gap-4 py-3">
                 <ProductThumb
                   product={product}
                   className="ring-ink-900/[0.06] h-14 w-14 shrink-0 rounded-xl p-1 ring-1"
                 />
                 <Link
                   to={productPath(product)}
-                  className="text-ink-900 hover:text-brand-700 min-w-0 flex-1 text-sm font-semibold wrap-anywhere"
+                  className="text-ink-900 hover:text-brand-700 min-w-0 flex-1 text-sm font-semibold wrap-anywhere after:absolute after:inset-0"
                 >
                   {product.title}
                 </Link>
