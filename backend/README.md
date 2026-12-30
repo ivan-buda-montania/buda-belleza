@@ -1,6 +1,6 @@
 # Panel y servidor
 
-Todo lo que necesita `/admin`, como código. Nada de esto corre en Vercel.
+Todo lo que necesita `/admin`, como código.
 
 ```
 Cliente ──► CloudFront ─┬─ /, /categoria/… páginas (Lambda)
@@ -80,8 +80,8 @@ aws cognito-idp admin-add-user-to-group --user-pool-id POOL --username CORREO --
 Quitar el acceso: `aws cognito-idp admin-disable-user --user-pool-id POOL --username CORREO`. Una
 sesión abierta puede seguir hasta una hora.
 
-Conectar el sitio de Vercel: instalar con `-c allowedOrigins=https://SITIO` (varios, separados por
-comas), definir `VITE_BACKEND_URL=https://buda.beauty` en Vercel y volver a desplegar. Sin esa variable, el sitio usa el catálogo incluido y `/admin` queda apagado.
+La copia del sitio en Vercel ya no muestra la tienda: `vercel.json` manda cada dirección a la misma en
+`https://buda.beauty` (301), para que haya una sola.
 
 ## Respaldos
 

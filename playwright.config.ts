@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** The site alone, as on Vercel: the browser writes every page. */
+/** The site alone, without a server: the browser writes every page. */
 const STATIC = 4173;
 /** The store as in production, from `npm run build:store`: the backend writes its pages. */
 const STORE = 4175;
