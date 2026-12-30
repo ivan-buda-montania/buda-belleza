@@ -23,7 +23,8 @@ const catalog: CatalogFile = {
   ],
 };
 const PRODUCT = '/producto/P-1/tinte-nandu-script-b-8-1';
-const page = (path: string) => renderPage(shell, catalog, path);
+const render = (url: string) => `<main>${url} $&</main>`;
+const page = (path: string) => renderPage(shell, catalog, path, render);
 /** What Google reads on a page, by type. */
 function structuredData(html: string) {
   const items = [...html.matchAll(/ld\+json">(.*?)<\/script>/gs)].flatMap(
@@ -42,7 +43,9 @@ test('a product page carries its own preview, once, and still loads the app', ()
   assert.match(html, /og:image" content="https:\/\/buda\.beauty\/products\/a\.jpg"/);
   assert.ok(html.includes(`href="https://buda.beauty${PRODUCT}"`));
   assert.match(html, /\$129\.50 \(precio por confirmar\) · Kuul · Clave P-1/);
-  assert.match(html, /<div id="root"><\/div>/);
+  assert.ok(html.includes(`<div id="root"><main>${PRODUCT} $&</main></div>`));
+  const [, data] = /id="catalog">(.*?)<\/script>/s.exec(html)!;
+  assert.deepEqual(JSON.parse(data), catalog);
   assert.match(html, /src="\/src\/main\.tsx"/);
 });
 
@@ -73,9 +76,19 @@ test('products are offered to Google only with a price, and pages say where they
   assert.deepEqual(structuredData(page('/contacto').html), {});
 });
 
+test('if writing the content fails, the app writes it in the browser', (context) => {
+  context.mock.method(console, 'error', () => {});
+  const { status, html } = renderPage(shell, catalog, '/contacto', () => {
+    throw new Error('broken');
+  });
+  assert.equal(status, 200);
+  assert.match(html, /<div id="root"><\/div>/);
+  assert.match(html, /<title>Contacto/);
+});
+
 test('sold out and missing-catalog pages', () => {
   assert.match(page('/producto/P-2/agotado').html, /OutOfStock/);
-  assert.deepEqual(renderPage(shell, null, PRODUCT), { status: 200, html: shell });
+  assert.deepEqual(renderPage(shell, null, PRODUCT, render), { status: 200, html: shell });
 });
 
 test('what does not exist answers 404 and stays out of search results', () => {
@@ -112,6 +125,7 @@ test('other spellings of an address lead to the official one', () => {
     ['/producto/P-1/nombre-viejo', PRODUCT],
     ['/categoria/tintes/', '/categoria/tintes'],
     ['//catalogo', '/catalogo'],
+    ['/categoria/tintes/?tipo=tinte', '/categoria/tintes?tipo=tinte'],
   ]) {
     assert.deepEqual(page(path), { status: 301, html: '', location });
   }
@@ -128,7 +142,7 @@ test('dye lines and brands are pages of their own, linked from their products', 
   );
   assert.ok(paths.includes('/marca/ouro'));
   const dye = published.products.find(({ name }) => name === 'TINTE KUUL 8.1')!;
-  const { html } = renderPage(shell, published, `/producto/${dye.id}/tinte-kuul-8-1`);
+  const { html } = renderPage(shell, published, `/producto/${dye.id}/tinte-kuul-8-1`, render);
   assert.deepEqual(
     structuredData(html).BreadcrumbList.itemListElement.map(({ name }: { name: string }) => name),
     ['Catálogo', 'Tintes y Color', 'Tonos Kuul', 'Tinte Kuul 8.1 · Rubio claro'],
@@ -141,7 +155,7 @@ test('every address in the sitemap has its own title, description and canonical'
   assert.equal(count(renderSitemap(published), '<loc>'), paths.length);
   const seen = new Map<string, string>();
   for (const path of paths) {
-    const { status, html } = renderPage(shell, published, path);
+    const { status, html } = renderPage(shell, published, path, render);
     assert.equal(status, 200, path);
     const [title, description] = [
       /<title>([^<]+)<\/title>/,

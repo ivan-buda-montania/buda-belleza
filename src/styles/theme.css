@@ -332,22 +332,6 @@
   }
 }
 
-/* Scroll-reveal primitive. `Reveal` toggles [data-revealed] via IntersectionObserver. */
-@utility reveal {
-  opacity: 0;
-  transform: translate3d(0, var(--reveal-y, 18px), 0) scale(var(--reveal-s, 1));
-  transition:
-    opacity 0.7s var(--ease-out-quint),
-    transform 0.7s var(--ease-out-quint);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
-
-  &[data-revealed='true'] {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -360,10 +344,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
   }
 }

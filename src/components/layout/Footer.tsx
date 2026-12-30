@@ -113,8 +113,12 @@ export function Footer({ categories, socialLinks }: FooterProps) {
         </div>
       </div>
 
-      <p className="text-ink-300 border-t border-white/10 px-5 py-5 text-center text-xs">
-        © {new Date().getFullYear()} Buda Beauty · Hecho en México
+      {/* On New Year's Eve the server's year may differ. */}
+      <p
+        suppressHydrationWarning
+        className="text-ink-300 border-t border-white/10 px-5 py-5 text-center text-xs"
+      >
+        {`© ${new Date().getFullYear()} Buda Beauty · Hecho en México`}
       </p>
     </footer>
   );

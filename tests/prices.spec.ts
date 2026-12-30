@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, whatsappFrom } from './fixtures';
+import { expect, test, whatsappFrom, withoutServerContent } from './fixtures';
 
 const product = (id: string, name: string, extra = {}) => ({
   id,
@@ -10,8 +10,9 @@ const product = (id: string, name: string, extra = {}) => ({
 });
 
 /** A published catalog where some products have a price. */
-test.beforeEach(({ page }) =>
-  page.route('**/catalog/catalog.json', (route) =>
+test.beforeEach(async ({ page }) => {
+  await withoutServerContent(page);
+  await page.route('**/catalog/catalog.json', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
       json: {
@@ -23,8 +24,8 @@ test.beforeEach(({ page }) =>
         ],
       },
     }),
-  ),
-);
+  );
+});
 
 const card = (page: import('@playwright/test').Page, name: string) =>
   page.getByRole('article').filter({ hasText: name });

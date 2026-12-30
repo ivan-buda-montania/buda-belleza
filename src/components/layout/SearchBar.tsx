@@ -160,6 +160,8 @@ export function SearchBar({ className }: SearchBarProps) {
     >
       <form
         role="search"
+        // Also works before the app is ready.
+        action="/catalogo"
         onSubmit={(event) => {
           event.preventDefault();
           const value = query.trim();
@@ -175,6 +177,7 @@ export function SearchBar({ className }: SearchBarProps) {
         <input
           ref={inputRef}
           type="search"
+          name="q"
           enterKeyHint="search"
           role="combobox"
           value={query}

@@ -6,6 +6,7 @@ import { handle } from './api.ts';
 import type { CatalogFile } from '../../src/types/product.ts';
 import { createDynamoStore, createFileReader, createS3Files } from './aws.ts';
 import { parseGroups } from './groups.ts';
+import { render } from 'site';
 import { renderPage } from './pages.ts';
 
 function env(name: string) {
@@ -24,18 +25,26 @@ const readFile = createFileReader(env('MEDIA_BUCKET'));
  */
 const CACHED = 'public, max-age=0, s-maxage=300, stale-if-error=86400';
 
+let last: { text: string; catalog: CatalogFile } | undefined;
+
+/** The same object while nothing new is published, so the site computes its lists only once. */
+function parseCatalog(text: string) {
+  if (last?.text !== text) last = { text, catalog: JSON.parse(text) };
+  return last.catalog;
+}
+
 /** Public: every page of the store. It reads nothing but published files. */
-async function storePage(path: string): Promise<APIGatewayProxyStructuredResultV2> {
+async function storePage(url: string): Promise<APIGatewayProxyStructuredResultV2> {
   const [shell, catalog] = await Promise.all([
     readFile('index.html'),
     readFile('catalog/catalog.json')
-      .then((text): CatalogFile => JSON.parse(text))
+      .then(parseCatalog)
       .catch((error: unknown) => {
         console.error(error);
         return null;
       }),
   ]);
-  const { status, html, location } = renderPage(shell, catalog, path);
+  const { status, html, location } = renderPage(shell, catalog, url, render);
   return {
     statusCode: status,
     headers: {
@@ -50,7 +59,9 @@ async function storePage(path: string): Promise<APIGatewayProxyStructuredResultV
 export async function handler(
   event: APIGatewayProxyEventV2WithJWTAuthorizer,
 ): Promise<APIGatewayProxyStructuredResultV2> {
-  if (!event.rawPath.startsWith('/api/')) return storePage(event.rawPath);
+  if (!event.rawPath.startsWith('/api/')) {
+    return storePage(event.rawPath + (event.rawQueryString && `?${event.rawQueryString}`));
+  }
 
   // API Gateway has already verified the token's signature, issuer, audience and expiry.
   const claims = event.requestContext.authorizer?.jwt?.claims;

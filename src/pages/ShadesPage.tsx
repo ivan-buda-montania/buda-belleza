@@ -6,16 +6,26 @@ import { AddToListControl } from '../components/product/AddToListControl';
 import { useQuote } from '../context/quote-store';
 import { brands } from '../data/brands';
 import { getProductsByCategory } from '../data/products';
+import { fromCatalog } from '../data/source';
 import { cn } from '../lib/cn';
 import { productPath } from '../lib/links';
 import { describeLevels, groupShades, parseShade, type ShadeGroup } from '../lib/shades';
 import type { Product } from '../types/product';
 import { NotFoundPage } from './NotFoundPage';
 
-const dyes = getProductsByCategory('tintes').filter((product) => parseShade(product));
-const lines = brands
-  .map(({ id, name }) => ({ id, name, shades: dyes.filter(({ brandId }) => brandId === id) }))
-  .filter(({ shades }) => shades.length > 0);
+interface DyeLine {
+  id: string;
+  name: string;
+  shades: Product[];
+}
+
+let lines: DyeLine[] = [];
+fromCatalog(() => {
+  const dyes = getProductsByCategory('tintes').filter((product) => parseShade(product));
+  lines = brands
+    .map(({ id, name }) => ({ id, name, shades: dyes.filter(({ brandId }) => brandId === id) }))
+    .filter(({ shades }) => shades.length > 0);
+});
 
 function ShadeButton({
   shade: { product, label, level },
@@ -90,7 +100,7 @@ function LineList() {
   );
 }
 
-function Line({ line }: { line: (typeof lines)[number] }) {
+function Line({ line }: { line: DyeLine }) {
   const groups = useMemo(() => groupShades(line.shades), [line]);
   const [last, setLast] = useState<Product>();
 

@@ -2,7 +2,6 @@ import { ChevronRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { ButtonLink } from '../components/ui/Button';
 import { Eyebrow } from '../components/ui/Eyebrow';
-import { Reveal } from '../components/ui/Reveal';
 import { Section } from '../components/ui/Section';
 import { getLegalDocument, legalDocuments } from '../data/legal';
 
@@ -38,7 +37,7 @@ export function LegalPage() {
   return (
     <>
       <Section tone="ink" padding="md" className="grain">
-        <Reveal className="max-w-3xl">
+        <div className="max-w-3xl">
           <nav aria-label="Ruta de navegación" className="mb-5">
             <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/60">
               <li>
@@ -58,7 +57,7 @@ export function LegalPage() {
           </h1>
           <p className="text-lead text-ink-300 mt-4">{document_.summary}</p>
           <p className="text-ink-300 mt-6 text-sm">Última actualización: {document_.updated}</p>
-        </Reveal>
+        </div>
       </Section>
 
       <Section tone="canvas" padding="lg">
@@ -81,10 +80,8 @@ export function LegalPage() {
 
           <div className="max-w-2xl">
             {document_.sections.map((section, index) => (
-              <Reveal
+              <section
                 key={section.heading}
-                as="section"
-                delay={index * 50}
                 id={`seccion-${index + 1}`}
                 className="border-line scroll-mt-32 border-t py-8 first:border-t-0 first:pt-0"
               >
@@ -96,7 +93,7 @@ export function LegalPage() {
                     {paragraph}
                   </p>
                 ))}
-              </Reveal>
+              </section>
             ))}
 
             <div className="bg-surface ring-line rounded-panel mt-10 p-7 ring-1">

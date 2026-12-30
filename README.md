@@ -21,8 +21,8 @@ Tamaulipas, para salones y público en general. El cliente arma una lista y la p
 npm install
 npm run dev           # servidor de desarrollo
 npm run build         # tsc -b && vite build
-npm run preview       # sirve el build de producción
-npm test              # pruebas en teléfono y escritorio (npx playwright install chromium la primera vez)
+npm run preview       # sirve ese build
+npm test              # pruebas de la tienda como en producción, del sitio solo y del panel (npx playwright install chromium la primera vez)
 npm run lint          # oxlint
 npm run format        # prettier --write .
 npm run admin         # servidor local del panel (ver backend/README.md)

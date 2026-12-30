@@ -1,9 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import writeExcelFile from 'write-excel-file/universal-single-thread';
-import { expect, test, whatsappFrom } from './fixtures';
+import { expect, test, whatsappFrom, withoutServerContent } from './fixtures';
 
-const BACKEND = 'http://localhost:5191';
+/** The same address as the site, as in production. */
+const BACKEND = 'http://localhost:4174';
 
 // They share one backend, so they run in order; each uses its own products.
 test.describe.configure({ mode: 'default' });
@@ -274,7 +275,10 @@ test('nothing reaches the store until it is published, and staff data never does
 });
 
 test('the store still works when the backend is down', async ({ page }) => {
-  await page.route(`${BACKEND}/**`, (route) => route.abort());
+  await withoutServerContent(page);
+  for (const path of ['api', 'catalog']) {
+    await page.route(`${BACKEND}/${path}/**`, (route) => route.abort());
+  }
   await page.goto('/catalogo');
   await expect(page.getByRole('button', { name: /^Añadir/ }).first()).toBeVisible();
 });

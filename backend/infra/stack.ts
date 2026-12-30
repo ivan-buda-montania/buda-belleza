@@ -25,6 +25,7 @@ import { HttpJwtAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import type { Construct } from 'constructs';
 import { PUBLIC_ROUTES, STAFF_GROUP } from '../src/api.ts';
+import { PAGE_QUERY } from '../src/pages.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 
@@ -115,6 +116,8 @@ export class BudaBellezaStack extends Stack {
       minTtl: Duration.seconds(0),
       // How long the last good copy of a page can stand in while the backend fails.
       maxTtl: Duration.days(1),
+      // At most 10, the quota of a policy. Tracking codes in shared links reuse the same copy.
+      queryStringBehavior: cloudfront.CacheQueryStringBehavior.allowList(...PAGE_QUERY),
       enableAcceptEncodingBrotli: true,
       enableAcceptEncodingGzip: true,
     });
@@ -259,10 +262,26 @@ export class BudaBellezaStack extends Stack {
       depsLockFilePath: join(ROOT, 'backend/package-lock.json'),
       runtime: lambda.Runtime.NODEJS_22_X,
       architecture: lambda.Architecture.ARM_64,
-      memorySize: 512,
+      // It also writes the pages, and Lambda gives CPU in proportion to memory.
+      memorySize: 1024,
       timeout: Duration.seconds(15),
       environment: { TABLE_NAME: table.tableName, MEDIA_BUCKET: bucket.bucketName },
-      bundling: { minify: true, format: nodejs.OutputFormat.CJS, externalModules: [] },
+      bundling: {
+        minify: true,
+        format: nodejs.OutputFormat.CJS,
+        externalModules: [],
+        // The ES modules of each package: only what is used gets in.
+        mainFields: ['module', 'main'],
+        // The store itself, built as in `npm run build:aws`.
+        esbuildArgs: {
+          '--alias': [`site=${join(ROOT, 'src/entry-server.tsx')}`],
+          '--jsx': 'automatic',
+        },
+        define: {
+          'import.meta.env.VITE_BACKEND_URL': JSON.stringify('/'),
+          'process.env.NODE_ENV': JSON.stringify('production'),
+        },
+      },
       logGroup: new logs.LogGroup(this, 'ApiLogs', {
         retention: logs.RetentionDays.ONE_MONTH,
         removalPolicy: RemovalPolicy.DESTROY,

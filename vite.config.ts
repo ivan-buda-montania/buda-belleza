@@ -77,7 +77,12 @@ function businessData(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
-  return { plugins: [react(), tailwindcss(), businessData(), preloadApp(env.VITE_BACKEND_URL)] };
+  return {
+    plugins: [react(), tailwindcss(), businessData(), preloadApp(env.VITE_BACKEND_URL)],
+    // src/entry-server.tsx becomes one file that runs anywhere, without the site's photos.
+    ssr: { noExternal: true },
+    build: { copyPublicDir: !isSsrBuild },
+  };
 });

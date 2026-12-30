@@ -23,6 +23,22 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <script>
+      // Kept until the app is ready to answer: see src/lib/early.ts.
+      window.early = {
+        types: ['click', 'input', 'change', 'submit'],
+        actions: [],
+        keep: function (event) {
+          var target = event.target;
+          if (event.type !== 'submit') {
+            window.early.actions.push({ type: event.type, target: target, value: target.value });
+          } else if (!target.hasAttribute('action')) event.preventDefault();
+        },
+      };
+      window.early.types.forEach(function (type) {
+        addEventListener(type, window.early.keep, true);
+      });
+    </script>
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
   </head>
   <body>

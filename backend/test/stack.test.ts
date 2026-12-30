@@ -154,3 +154,22 @@ test('public writes have their own low limit, and what they store expires', () =
     TimeToLiveSpecification: { AttributeName: 'expiresAt', Enabled: true },
   });
 });
+
+test('CloudFront keeps a copy of each filtered page, not of each tracking code', () => {
+  const [policy] = Object.values(template.findResources('AWS::CloudFront::CachePolicy'));
+  const { QueryStringsConfig } =
+    policy.Properties.CachePolicyConfig.ParametersInCacheKeyAndForwardedToOrigin;
+  assert.equal(QueryStringsConfig.QueryStringBehavior, 'whitelist');
+  assert.deepEqual([...QueryStringsConfig.QueryStrings].sort(), [
+    'cabello',
+    'cat',
+    'contenido',
+    'marca',
+    'orden',
+    'p',
+    'q',
+    'tag',
+    'tipo',
+    'vol',
+  ]);
+});

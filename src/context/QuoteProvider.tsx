@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { resolveLines } from '../data/products';
 import {
   DELIVERY_METHODS,
@@ -72,20 +80,28 @@ function parseDetails(value: unknown): OrderDetails {
  * reaches the store as a WhatsApp message.
  */
 export function QuoteProvider({ children }: { children: ReactNode }) {
-  const [lines, setLines] = useState<QuoteLine[]>(() =>
-    readStorage(QUOTE_STORAGE_KEY, parseLines, []),
-  );
-  const [details, setAllDetails] = useState<OrderDetails>(() =>
-    readStorage(DETAILS_STORAGE_KEY, parseDetails, EMPTY_DETAILS),
-  );
-  const [sent, setSent] = useState<PastOrder[]>(() =>
-    readStorage(ORDERS_STORAGE_KEY, parseOrders, []),
-  );
+  // Empty at first, as the server writes it; what this browser remembers arrives right after.
+  const [lines, setLines] = useState<QuoteLine[]>([]);
+  const [details, setAllDetails] = useState<OrderDetails>(EMPTY_DETAILS);
+  const [sent, setSent] = useState<PastOrder[]>([]);
+  const [isRestored, setIsRestored] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => writeStorage(QUOTE_STORAGE_KEY, toStored(lines)), [lines]);
+  // Before the browser paints, so the list never appears to be empty.
+  useLayoutEffect(() => {
+    setLines(readStorage(QUOTE_STORAGE_KEY, parseLines, []));
+    setAllDetails(readStorage(DETAILS_STORAGE_KEY, parseDetails, EMPTY_DETAILS));
+    setSent(readStorage(ORDERS_STORAGE_KEY, parseOrders, []));
+    setIsRestored(true);
+  }, []);
 
-  useEffect(() => writeStorage(DETAILS_STORAGE_KEY, details), [details]);
+  useEffect(() => {
+    if (isRestored) writeStorage(QUOTE_STORAGE_KEY, toStored(lines));
+  }, [isRestored, lines]);
+
+  useEffect(() => {
+    if (isRestored) writeStorage(DETAILS_STORAGE_KEY, details);
+  }, [isRestored, details]);
 
   const add = useCallback((product: Product) => {
     track({ type: 'add' });
