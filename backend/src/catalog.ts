@@ -181,3 +181,22 @@ export function fromPublishedCatalog(catalog: CatalogFile, now: Date): AdminProd
     updatedBy: 'carga inicial',
   }));
 }
+
+/** Photos that came with the site; the ones staff upload have a longer name and end in .jpg. */
+const BUNDLED_PHOTO = /^\/products\/[0-9a-f]{12}\.webp$/;
+
+/** Products that should take the bundled catalog's photo. Never replaces one staff uploaded. */
+export function withBundledPhotos(
+  products: AdminProduct[],
+  catalog: CatalogFile,
+  now: Date,
+): AdminProduct[] {
+  const photos = new Map(catalog.products.map(({ id, image }) => [id, image]));
+  return products.flatMap((product) => {
+    const image = photos.get(product.id);
+    if (!image || image === product.image) return [];
+    if (product.image && !BUNDLED_PHOTO.test(product.image)) return [];
+    const updatedAt = now.toISOString();
+    return [{ ...product, image, rev: product.rev + 1, updatedAt, updatedBy: 'fotos del sitio' }];
+  });
+}

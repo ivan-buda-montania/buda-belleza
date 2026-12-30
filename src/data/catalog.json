@@ -37,7 +37,8 @@
       "salesRank": 8,
       "tags": [
         "bestseller"
-      ]
+      ],
+      "image": "/products/6765bedd1f8f.webp"
     },
     {
       "id": "7503013561924",
@@ -47,7 +48,8 @@
       "salesRank": 4,
       "tags": [
         "bestseller"
-      ]
+      ],
+      "image": "/products/eeb71b92de92.webp"
     },
     {
       "id": "PHG",
@@ -82,14 +84,16 @@
       "name": "KUUL BIFASICO 300 ML",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2024-11-21"
+      "firstSeen": "2024-11-21",
+      "image": "/products/701da3fa5328.webp"
     },
     {
       "id": "7501438363321",
       "name": "KUUL CERA ELASTICA PARA EL CABELLO 100G",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2020-07-20"
+      "firstSeen": "2020-07-20",
+      "image": "/products/07510c13066c.webp"
     },
     {
       "id": "G406",
@@ -97,14 +101,15 @@
       "brandId": "kuul",
       "categorySlug": "capilar",
       "firstSeen": "2021-11-16",
-      "image": "/products/39c206c65fa3.webp"
+      "image": "/products/a7abd9b163e1.webp"
     },
     {
       "id": "7501438366445",
       "name": "KUUL CURE ME TRAT AGUACATE 1KG",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2024-01-31"
+      "firstSeen": "2024-01-31",
+      "image": "/products/4ab60904999b.webp"
     },
     {
       "id": "7501438360894",
@@ -119,7 +124,8 @@
       "name": "KUUL CURE ME TRATAMIENTO RECONSTRUCTOR SIN ENJUAR",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2020-10-24"
+      "firstSeen": "2020-10-24",
+      "image": "/products/7c2f37495153.webp"
     },
     {
       "id": "7501438363185",
@@ -142,7 +148,8 @@
       "name": "KUUL DECOLORANTE 350 GRS CON PEROX 30V",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2020-07-18"
+      "firstSeen": "2020-07-18",
+      "image": "/products/f96821d2c86b.webp"
     },
     {
       "id": "7501438363086",
@@ -153,7 +160,8 @@
       "salesRank": 9,
       "tags": [
         "bestseller"
-      ]
+      ],
+      "image": "/products/e8e5edc4cbdd.webp"
     },
     {
       "id": "7501438305932",
@@ -163,7 +171,8 @@
       "firstSeen": "2026-08-19",
       "tags": [
         "new"
-      ]
+      ],
+      "image": "/products/5c513817123f.webp"
     },
     {
       "id": "7501438306069",
@@ -181,14 +190,16 @@
       "name": "KUUL FIX ME ALACIANTE TEMP BOTELLA NEGRA",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2022-02-05"
+      "firstSeen": "2022-02-05",
+      "image": "/products/a42d68436cf3.webp"
     },
     {
       "id": "G684",
       "name": "KUUL FIX ME CERA ELASTICA",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2022-03-27"
+      "firstSeen": "2022-03-27",
+      "image": "/products/8bfad7258c42.webp"
     },
     {
       "id": "7501438363338",
@@ -211,21 +222,24 @@
       "name": "KUUL FIX WAX CERA GEL ASP HUMEDO",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2020-08-08"
+      "firstSeen": "2020-08-08",
+      "image": "/products/c7fd43933a2a.webp"
     },
     {
       "id": "7501438363291",
       "name": "KUUL FIX WAX GEL ASPEC NATURAL",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2020-08-08"
+      "firstSeen": "2020-08-08",
+      "image": "/products/a7abd9b163e1.webp"
     },
     {
       "id": "7501438300227",
       "name": "Kuul Funny Verde Pera",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2026-01-13"
+      "firstSeen": "2026-01-13",
+      "image": "/products/d4b72a54f9ea.webp"
     },
     {
       "id": "7501438363352",
@@ -240,7 +254,8 @@
       "name": "KUUL GEL DE FIJACION MEDIA CON ASPECTO NATURAL 100G",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2021-11-24"
+      "firstSeen": "2021-11-24",
+      "image": "/products/16b8fdd032a0.webp"
     },
     {
       "id": "7501438363369",
@@ -254,14 +269,16 @@
       "name": "KUUL MASCARILLA RESCUE Cabello Muy Maltratado",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2024-11-06"
+      "firstSeen": "2024-11-06",
+      "image": "/products/d8be11ba870f.webp"
     },
     {
       "id": "7501438366452",
       "name": "KUUL ME CREAM GEL",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2025-06-26"
+      "firstSeen": "2025-06-26",
+      "image": "/products/1807e69bb1e8.webp"
     },
     {
       "id": "7501438363000",
@@ -269,7 +286,7 @@
       "brandId": "kuul",
       "categorySlug": "tintes",
       "firstSeen": "2020-07-20",
-      "image": "/products/93224249f92f.webp"
+      "image": "/products/8827cae5ef99.webp"
     },
     {
       "id": "7501438302498",
@@ -277,7 +294,7 @@
       "brandId": "kuul",
       "categorySlug": "tintes",
       "firstSeen": "2024-12-19",
-      "image": "/products/93224249f92f.webp"
+      "image": "/products/a4401b264d77.webp"
     },
     {
       "id": "7501438363024",
@@ -285,7 +302,7 @@
       "brandId": "kuul",
       "categorySlug": "tintes",
       "firstSeen": "2020-08-25",
-      "image": "/products/93224249f92f.webp"
+      "image": "/products/a29e7cc5c36f.webp"
     },
     {
       "id": "7501438302535",
@@ -293,7 +310,7 @@
       "brandId": "kuul",
       "categorySlug": "tintes",
       "firstSeen": "2024-12-19",
-      "image": "/products/93224249f92f.webp"
+      "image": "/products/eb9aa0abdb59.webp"
     },
     {
       "id": "7501438363048",
@@ -301,7 +318,7 @@
       "brandId": "kuul",
       "categorySlug": "tintes",
       "firstSeen": "2020-07-23",
-      "image": "/products/93224249f92f.webp"
+      "image": "/products/3d40b5e665f6.webp"
     },
     {
       "id": "7501438302443",
@@ -309,7 +326,7 @@
       "brandId": "kuul",
       "categorySlug": "tintes",
       "firstSeen": "2025-04-02",
-      "image": "/products/93224249f92f.webp"
+      "image": "/products/b4d4780de612.webp"
     },
     {
       "id": "7501438363062",
@@ -317,7 +334,7 @@
       "brandId": "kuul",
       "categorySlug": "tintes",
       "firstSeen": "2020-07-20",
-      "image": "/products/93224249f92f.webp"
+      "image": "/products/89373103cc34.webp"
     },
     {
       "id": "7501438302573",
@@ -325,7 +342,7 @@
       "brandId": "kuul",
       "categorySlug": "tintes",
       "firstSeen": "2025-03-13",
-      "image": "/products/93224249f92f.webp"
+      "image": "/products/22a74e2f0b4d.webp"
     },
     {
       "id": "7501438363956",
@@ -336,21 +353,24 @@
       "salesRank": 5,
       "tags": [
         "bestseller"
-      ]
+      ],
+      "image": "/products/046850d580b2.webp"
     },
     {
       "id": "7501438366469",
       "name": "KUUL REPAIR LEAV-IN CREMA",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2025-04-21"
+      "firstSeen": "2025-04-21",
+      "image": "/products/7bda5b1ecc43.webp"
     },
     {
       "id": "7501438363987",
       "name": "KUUL RESCUE ME TRATAMIENTO PROFUNDO SIN ENJUAGUE",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2023-01-26"
+      "firstSeen": "2023-01-26",
+      "image": "/products/1a95ea88f9fe.webp"
     },
     {
       "id": "7501438363130",
@@ -381,7 +401,8 @@
       "name": "KUUL SHAMPOO MATIZADOR 300ML.FC",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2021-02-15"
+      "firstSeen": "2021-02-15",
+      "image": "/products/1aa6b7c41d6b.webp"
     },
     {
       "id": "7501438363406",
@@ -411,28 +432,32 @@
       "name": "KUUL SHAMPOO RESCUE Cabello Muy Maltratado",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2024-11-07"
+      "firstSeen": "2024-11-07",
+      "image": "/products/23aa5ce8a6c7.webp"
     },
     {
       "id": "7501438368548",
       "name": "KUUL SILICA CABELLO",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2024-11-21"
+      "firstSeen": "2024-11-21",
+      "image": "/products/ef3eff7f0ae2.webp"
     },
     {
       "id": "7501438363208",
       "name": "KUUL STRAIGHT ME SHAMPOO ANTI FRIZZ",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2022-02-18"
+      "firstSeen": "2022-02-18",
+      "image": "/products/99580572b62c.webp"
     },
     {
       "id": "7501438366483",
       "name": "KUUL TRATAMIENTO DE AGUACATE 245 GR...Fc",
       "brandId": "kuul",
       "categorySlug": "capilar",
-      "firstSeen": "2021-05-29"
+      "firstSeen": "2021-05-29",
+      "image": "/products/8a6f068f98ba.webp"
     },
     {
       "id": "601800000",
@@ -446,21 +471,24 @@
       "name": "NEFERTITI 2 FASES LIBRE DE SALES",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2025-10-03"
+      "firstSeen": "2025-10-03",
+      "image": "/products/4c354c50cfd4.webp"
     },
     {
       "id": "7502238705953",
       "name": "NEFERTITI ACIDO HIALURONICO SPRAY",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2025-08-05"
+      "firstSeen": "2025-08-05",
+      "image": "/products/809ef80f3feb.webp"
     },
     {
       "id": "7502238701276",
       "name": "NEFERTITI ACLARANT",
       "brandId": "nefertiti",
       "categorySlug": "tintes",
-      "firstSeen": "2023-12-06"
+      "firstSeen": "2023-12-06",
+      "image": "/products/ffbb89994a89.webp"
     },
     {
       "id": "7502238705182",
@@ -523,7 +551,8 @@
       "name": "NEFERTITI AMP CAJA ANTICAIDA",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2026-04-10"
+      "firstSeen": "2026-04-10",
+      "image": "/products/79399003f8c8.webp"
     },
     {
       "id": "7502238706158",
@@ -570,7 +599,8 @@
       "name": "NEFERTITI AMP. JALEA INTENSIVO",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2023-07-27"
+      "firstSeen": "2023-07-27",
+      "image": "/products/1ffd4145d830.webp"
     },
     {
       "id": "7502238705557",
@@ -609,7 +639,8 @@
       "salesRank": 1,
       "tags": [
         "bestseller"
-      ]
+      ],
+      "image": "/products/69e0719fd788.webp"
     },
     {
       "id": "7502238705328",
@@ -624,14 +655,16 @@
       "name": "NEFERTITI AZOREE DECOLORANTE EN BOTE 600G",
       "brandId": "nefertiti",
       "categorySlug": "tintes",
-      "firstSeen": "2024-10-18"
+      "firstSeen": "2024-10-18",
+      "image": "/products/efdb8aacc3e1.webp"
     },
     {
       "id": "7502238701351",
       "name": "NEFERTITI AZOREE TERMO PROTECTOR",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2023-03-01"
+      "firstSeen": "2023-03-01",
+      "image": "/products/8154f9517fb0.webp"
     },
     {
       "id": "7502238702495",
@@ -646,14 +679,16 @@
       "name": "NEFERTITI BIOELIXIR COCO",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2025-08-05"
+      "firstSeen": "2025-08-05",
+      "image": "/products/bd42c6d00189.webp"
     },
     {
       "id": "7502238704666",
       "name": "NEFERTITI BIOELIXIR REPAIR",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2025-03-04"
+      "firstSeen": "2025-03-04",
+      "image": "/products/369825133d61.webp"
     },
     {
       "id": "7502238704680",
@@ -679,7 +714,8 @@
       "firstSeen": "2026-08-08",
       "tags": [
         "new"
-      ]
+      ],
+      "image": "/products/1236f43f65c4.webp"
     },
     {
       "id": "7502238702594",
@@ -742,7 +778,8 @@
       "name": "NEFERTITI COLOR OFF CREMA DESM TIN",
       "brandId": "nefertiti",
       "categorySlug": "tintes",
-      "firstSeen": "2026-04-10"
+      "firstSeen": "2026-04-10",
+      "image": "/products/e1f23ca60f0d.webp"
     },
     {
       "id": "7502238706066",
@@ -846,35 +883,40 @@
       "name": "NEFERTITI DECOLORANTE AZZORE SOBRE",
       "brandId": "nefertiti",
       "categorySlug": "tintes",
-      "firstSeen": "2025-10-06"
+      "firstSeen": "2025-10-06",
+      "image": "/products/e2c4d1d77bbe.webp"
     },
     {
       "id": "7502238705274",
       "name": "NEFERTITI DUO BLUE MATIZADOR",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2023-12-05"
+      "firstSeen": "2023-12-05",
+      "image": "/products/7a7c1ef69594.webp"
     },
     {
       "id": "7502238705441",
       "name": "NEFERTITI DUO MATIZADOR CASTAÑO",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2024-08-13"
+      "firstSeen": "2024-08-13",
+      "image": "/products/d14f0bba4d77.webp"
     },
     {
       "id": "7502238705243",
       "name": "NEFERTITI DUO ROJOS",
       "brandId": "nefertiti",
       "categorySlug": "otros",
-      "firstSeen": "2024-10-09"
+      "firstSeen": "2024-10-09",
+      "image": "/products/7f4af9bf3e18.webp"
     },
     {
       "id": "7502238704130",
       "name": "NEFERTITI GEL",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2025-10-06"
+      "firstSeen": "2025-10-06",
+      "image": "/products/034791a3e2ea.webp"
     },
     {
       "id": "7502238704338",
@@ -905,42 +947,48 @@
       "name": "NEFERTITI KIT ARGAN",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2024-12-03"
+      "firstSeen": "2024-12-03",
+      "image": "/products/a3445deffabf.webp"
     },
     {
       "id": "NKC",
       "name": "NEFERTITI KIT CHOCOLATE",
       "brandId": "nefertiti",
       "categorySlug": "otros",
-      "firstSeen": "2024-12-03"
+      "firstSeen": "2024-12-03",
+      "image": "/products/e3afec8c789f.webp"
     },
     {
       "id": "KBP",
       "name": "NEFERTITI KIT PIES",
       "brandId": "nefertiti",
       "categorySlug": "otros",
-      "firstSeen": "2024-10-09"
+      "firstSeen": "2024-10-09",
+      "image": "/products/1b2c53b4e7ea.webp"
     },
     {
       "id": "7502238705045",
       "name": "NEFERTITI KIT PIOJOS",
       "brandId": "nefertiti",
       "categorySlug": "otros",
-      "firstSeen": "2025-06-17"
+      "firstSeen": "2025-06-17",
+      "image": "/products/3b4b48629a09.webp"
     },
     {
       "id": "7502238700712",
       "name": "NEFERTITI LOCION ONDULANTE DUO",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2023-05-22"
+      "firstSeen": "2023-05-22",
+      "image": "/products/6e437932df53.webp"
     },
     {
       "id": "7502238700729",
       "name": "NEFERTITI LOCION ONDULANTE FLER",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2023-06-05"
+      "firstSeen": "2023-06-05",
+      "image": "/products/ea6967ebef37.webp"
     },
     {
       "id": "7502238705946",
@@ -1071,7 +1119,7 @@
       "brandId": "nefertiti",
       "categorySlug": "tintes",
       "firstSeen": "2026-01-09",
-      "image": "/products/737004957efd.webp"
+      "image": "/products/058567ecb00b.webp"
     },
     {
       "id": "7502238702730",
@@ -1111,7 +1159,7 @@
       "brandId": "nefertiti",
       "categorySlug": "tintes",
       "firstSeen": "2025-11-12",
-      "image": "/products/5c06856729f4.webp"
+      "image": "/products/2a202c8494c0.webp"
     },
     {
       "id": "7502238702747",
@@ -1196,7 +1244,8 @@
       "name": "NEFERTITI SALES PIE",
       "brandId": "nefertiti",
       "categorySlug": "otros",
-      "firstSeen": "2023-04-03"
+      "firstSeen": "2023-04-03",
+      "image": "/products/2d0f8d78f768.webp"
     },
     {
       "id": "7502238705939",
@@ -1283,21 +1332,24 @@
       "name": "NEFERTITI SHAMPOO MATIZADOR BLUE",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2025-06-17"
+      "firstSeen": "2025-06-17",
+      "image": "/products/be0959787fc4.webp"
     },
     {
       "id": "7502238702273",
       "name": "NEFERTITI SHAMPOO MATIZADOR BLUE 3.8",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2025-10-03"
+      "firstSeen": "2025-10-03",
+      "image": "/products/4ae0c80a57a3.webp"
     },
     {
       "id": "7502238705281",
       "name": "NEFERTITI SHAMPOO MATIZADOR VIOLETA",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2024-10-09"
+      "firstSeen": "2024-10-09",
+      "image": "/products/fbe37ed794a4.webp"
     },
     {
       "id": "7502238703539",
@@ -1313,7 +1365,7 @@
       "brandId": "nefertiti",
       "categorySlug": "capilar",
       "firstSeen": "2024-08-13",
-      "image": "/products/c063db5816da.webp"
+      "image": "/products/98c3bb57a5b7.webp"
     },
     {
       "id": "7502238705311",
@@ -1328,14 +1380,16 @@
       "name": "NEFERTITI SHAMPOO PROTEINA DE ALM",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2025-05-05"
+      "firstSeen": "2025-05-05",
+      "image": "/products/79cc7c53211c.webp"
     },
     {
       "id": "7502238700811",
       "name": "NEFERTITI SHAMPOO PROTEINAS ALM 3.8L",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2025-08-05"
+      "firstSeen": "2025-08-05",
+      "image": "/products/c30eb8d8ba47.webp"
     },
     {
       "id": "7502238705144",
@@ -1402,35 +1456,40 @@
       "name": "NEFERTITI TRAT MATIZ ROSA",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2023-12-05"
+      "firstSeen": "2023-12-05",
+      "image": "/products/9b1854c3c06e.webp"
     },
     {
       "id": "7502238705533",
       "name": "NEFERTITI TRAT MATIZ SAPHIR",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2024-02-29"
+      "firstSeen": "2024-02-29",
+      "image": "/products/64c2d8426ae8.webp"
     },
     {
       "id": "7502238705540",
       "name": "NEFERTITI TRAT MATIZ VERT",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2024-02-29"
+      "firstSeen": "2024-02-29",
+      "image": "/products/95e65e06e4f3.webp"
     },
     {
       "id": "7502238705304",
       "name": "NEFERTITI TRAT MATIZ VIOLET",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2025-09-25"
+      "firstSeen": "2025-09-25",
+      "image": "/products/2c212d5cad67.webp"
     },
     {
       "id": "NMA",
       "name": "NEFERTITI TRATAM. MATIZADOR BLUE",
       "brandId": "nefertiti",
       "categorySlug": "capilar",
-      "firstSeen": "2026-01-12"
+      "firstSeen": "2026-01-12",
+      "image": "/products/7a7c1ef69594.webp"
     },
     {
       "id": "7502238705823",
@@ -1469,7 +1528,8 @@
       "name": "NUTRAPEL ADITIVO PARA CANA BOTE 30ML.",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
-      "firstSeen": "2020-10-19"
+      "firstSeen": "2020-10-19",
+      "image": "/products/35547ead33d0.webp"
     },
     {
       "id": "7501502363134",
@@ -1480,7 +1540,8 @@
       "salesRank": 2,
       "tags": [
         "bestseller"
-      ]
+      ],
+      "image": "/products/b8817b078cd0.webp"
     },
     {
       "id": "7501502326092",
@@ -1527,14 +1588,16 @@
       "name": "NUTRAPEL AMP KERATIVE NUTRITIVE BAMBOO",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
-      "firstSeen": "2022-08-04"
+      "firstSeen": "2022-08-04",
+      "image": "/products/4ff009c4a7bf.webp"
     },
     {
       "id": "A911",
       "name": "NUTRAPEL AMPOLLETA 911 CAJA",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
-      "firstSeen": "2025-03-31"
+      "firstSeen": "2025-03-31",
+      "image": "/products/b2a93afce655.webp"
     },
     {
       "id": "NAH",
@@ -1557,14 +1620,16 @@
       "name": "NUTRAPEL HIDRO-ACTIVE KERATIN",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
-      "firstSeen": "2022-03-03"
+      "firstSeen": "2022-03-03",
+      "image": "/products/36b6b9af7f49.webp"
     },
     {
       "id": "7501502301501",
       "name": "NUTRAPEL HIDRO-ACTIVE SOBRE",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
-      "firstSeen": "2022-03-03"
+      "firstSeen": "2022-03-03",
+      "image": "/products/7abe8d69c012.webp"
     },
     {
       "id": "7501502310145",
@@ -1574,14 +1639,16 @@
       "firstSeen": "2026-07-18",
       "tags": [
         "new"
-      ]
+      ],
+      "image": "/products/2fd7d8a51b08.webp"
     },
     {
       "id": "7501502310183",
       "name": "NUTRAPEL HYALUSILK MASK SOBRE",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
-      "firstSeen": "2026-03-05"
+      "firstSeen": "2026-03-05",
+      "image": "/products/66c80027f6ad.webp"
     },
     {
       "id": "7501502310190",
@@ -1591,7 +1658,8 @@
       "firstSeen": "2026-07-18",
       "tags": [
         "new"
-      ]
+      ],
+      "image": "/products/5bcd7293ddf5.webp"
     },
     {
       "id": "7501502310138",
@@ -1614,7 +1682,8 @@
       "name": "NUTRAPEL INSTA PERM ONDULANTE DUO",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
-      "firstSeen": "2024-02-17"
+      "firstSeen": "2024-02-17",
+      "image": "/products/3226f28f1e28.webp"
     },
     {
       "id": "7501502326375",
@@ -1677,14 +1746,16 @@
       "name": "NUTRAPEL LASSIO 4EVER CHOCOLATE",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
-      "firstSeen": "2020-07-20"
+      "firstSeen": "2020-07-20",
+      "image": "/products/9e43304a4913.webp"
     },
     {
       "id": "L4",
       "name": "NUTRAPEL LASSIO 4EVER CHOCOLATE",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
-      "firstSeen": "2023-12-12"
+      "firstSeen": "2023-12-12",
+      "image": "/products/9e43304a4913.webp"
     },
     {
       "id": "7501502312057",
@@ -1738,7 +1809,8 @@
       "firstSeen": "2026-07-18",
       "tags": [
         "new"
-      ]
+      ],
+      "image": "/products/117755b9ba7d.webp"
     },
     {
       "id": "G430",
@@ -1761,21 +1833,24 @@
       "name": "NUTRAPEL REMOVEDOR De Tinte",
       "brandId": "nutrapel",
       "categorySlug": "tintes",
-      "firstSeen": "2022-08-21"
+      "firstSeen": "2022-08-21",
+      "image": "/products/04c72b60ad1f.webp"
     },
     {
       "id": "7501502312019",
       "name": "NUTRAPEL Shampoo CHOCOLATE 1 L",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
-      "firstSeen": "2022-03-24"
+      "firstSeen": "2022-03-24",
+      "image": "/products/94280ec0ab1e.webp"
     },
     {
       "id": "7501502326139",
       "name": "NUTRAPEL SHAMPOO CURLY",
       "brandId": "nutrapel",
       "categorySlug": "capilar",
-      "firstSeen": "2021-12-17"
+      "firstSeen": "2021-12-17",
+      "image": "/products/735d170429ca.webp"
     },
     {
       "id": "7501502312026",
@@ -1830,14 +1905,16 @@
       "name": "OURO BIFASICO",
       "brandId": "ouro",
       "categorySlug": "capilar",
-      "firstSeen": "2025-11-19"
+      "firstSeen": "2025-11-19",
+      "image": "/products/fe0be08da0be.webp"
     },
     {
       "id": "7502270290271",
       "name": "OURO BISAFICO KIDS",
       "brandId": "ouro",
       "categorySlug": "capilar",
-      "firstSeen": "2025-11-19"
+      "firstSeen": "2025-11-19",
+      "image": "/products/95d8ebd2341e.webp"
     },
     {
       "id": "7502270290004",
@@ -1884,21 +1961,24 @@
       "name": "OURO SEDA UVA 125 ML MED",
       "brandId": "ouro",
       "categorySlug": "capilar",
-      "firstSeen": "2020-08-06"
+      "firstSeen": "2020-08-06",
+      "image": "/products/e80da04d8d21.webp"
     },
     {
       "id": "7500326094255",
       "name": "OURO SEDA UVA 150ML GDE",
       "brandId": "ouro",
       "categorySlug": "capilar",
-      "firstSeen": "2020-07-18"
+      "firstSeen": "2020-07-18",
+      "image": "/products/e80da04d8d21.webp"
     },
     {
       "id": "7500326094262",
       "name": "OURO SEDA UVA 75ML CHICA",
       "brandId": "ouro",
       "categorySlug": "capilar",
-      "firstSeen": "2020-08-06"
+      "firstSeen": "2020-08-06",
+      "image": "/products/709f14800a8d.webp"
     },
     {
       "id": "7502270290189",
@@ -1913,7 +1993,8 @@
       "name": "OURO SHAMPOO MATIZADOR 1LT.",
       "brandId": "ouro",
       "categorySlug": "capilar",
-      "firstSeen": "2020-12-31"
+      "firstSeen": "2020-12-31",
+      "image": "/products/c31c4782cfcd.webp"
     },
     {
       "id": "75502270290417",
@@ -1952,7 +2033,8 @@
       "name": "OURO SRAY FIJADOR CON ACEITE MACADAMIA",
       "brandId": "ouro",
       "categorySlug": "capilar",
-      "firstSeen": "2022-09-01"
+      "firstSeen": "2022-09-01",
+      "image": "/products/e838296e7e2d.webp"
     },
     {
       "id": "7503013561726",
@@ -1971,7 +2053,8 @@
       "name": "TIJERA KUUL METAL GRIS",
       "brandId": "kuul",
       "categorySlug": "accesorios",
-      "firstSeen": "2026-04-28"
+      "firstSeen": "2026-04-28",
+      "image": "/products/31c67e4f54d1.webp"
     },
     {
       "id": "7501438365387",
@@ -2450,14 +2533,16 @@
       "name": "TINTE KUUL AZUL CELESTE",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2025-12-05"
+      "firstSeen": "2025-12-05",
+      "image": "/products/91958dbf5d1b.webp"
     },
     {
       "id": "7501438300210",
       "name": "TINTE KUUL AZUL JEANS",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2026-04-01"
+      "firstSeen": "2026-04-01",
+      "image": "/products/9ccc6d54c48e.webp"
     },
     {
       "id": "7501438363604",
@@ -2472,14 +2557,16 @@
       "name": "TINTE KUUL AZUL OCEANO",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2025-11-22"
+      "firstSeen": "2025-11-22",
+      "image": "/products/2f1b86d9c062.webp"
     },
     {
       "id": "7501438361174",
       "name": "TINTE KUUL BLANCO",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2026-04-01"
+      "firstSeen": "2026-04-01",
+      "image": "/products/2cd41dbddd34.webp"
     },
     {
       "id": "7501438361167",
@@ -2501,7 +2588,8 @@
       "name": "TINTE KUUL F AMARILLO",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2025-05-27"
+      "firstSeen": "2025-05-27",
+      "image": "/products/4c3435861ddd.webp"
     },
     {
       "id": "7501438366575",
@@ -2596,7 +2684,8 @@
       "name": "TINTE KUUL MAGENTA",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2025-05-27"
+      "firstSeen": "2025-05-27",
+      "image": "/products/58f64b7b5dcf.webp"
     },
     {
       "id": "7501438363666",
@@ -2643,7 +2732,8 @@
       "name": "TINTE KUUL REF MORADO",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2025-05-27"
+      "firstSeen": "2025-05-27",
+      "image": "/products/768621f22839.webp"
     },
     {
       "id": "7501438365486",
@@ -2698,7 +2788,8 @@
       "name": "TINTE KUUL ROJO ROSADO",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2026-06-09"
+      "firstSeen": "2026-06-09",
+      "image": "/products/1d93901678bc.webp"
     },
     {
       "id": "7501438300241",
@@ -2713,7 +2804,8 @@
       "name": "TINTE KUUL ROSA",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2025-12-05"
+      "firstSeen": "2025-12-05",
+      "image": "/products/975d15b77695.webp"
     },
     {
       "id": "7501438363598",
@@ -2728,21 +2820,24 @@
       "name": "TINTE KUUL ROSA NEON",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2025-12-05"
+      "firstSeen": "2025-12-05",
+      "image": "/products/9bb777c43c9e.webp"
     },
     {
       "id": "7501438366612",
       "name": "TINTE KUUL VERDE",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2025-05-27"
+      "firstSeen": "2025-05-27",
+      "image": "/products/6874f71662b9.webp"
     },
     {
       "id": "7501438366568",
       "name": "TINTE KUUL VIOLETA",
       "brandId": "kuul",
       "categorySlug": "tintes",
-      "firstSeen": "2025-05-27"
+      "firstSeen": "2025-05-27",
+      "image": "/products/77d7caa9125f.webp"
     },
     {
       "id": "7502238702754",
@@ -3272,7 +3367,8 @@
       "name": "TINTE VOGLIA 4CC",
       "brandId": "voglia",
       "categorySlug": "tintes",
-      "firstSeen": "2025-06-02"
+      "firstSeen": "2025-06-02",
+      "image": "/products/d47b8566624f.webp"
     },
     {
       "id": "7501633786055",
@@ -3311,7 +3407,8 @@
       "name": "TINTE VOGLIA 5CC",
       "brandId": "voglia",
       "categorySlug": "tintes",
-      "firstSeen": "2025-06-02"
+      "firstSeen": "2025-06-02",
+      "image": "/products/316c8789c833.webp"
     },
     {
       "id": "7501633786062",
@@ -3366,14 +3463,16 @@
       "name": "TINTE VOGLIA 6CC",
       "brandId": "voglia",
       "categorySlug": "tintes",
-      "firstSeen": "2025-06-02"
+      "firstSeen": "2025-06-02",
+      "image": "/products/47aef5dc22c8.webp"
     },
     {
       "id": "7501633786970",
       "name": "TINTE VOGLIA 6RI",
       "brandId": "voglia",
       "categorySlug": "tintes",
-      "firstSeen": "2025-06-02"
+      "firstSeen": "2025-06-02",
+      "image": "/products/c7829d8810a2.webp"
     },
     {
       "id": "7501633786079",
@@ -3440,14 +3539,16 @@
       "salesRank": 11,
       "tags": [
         "bestseller"
-      ]
+      ],
+      "image": "/products/445b6dc09a1b.webp"
     },
     {
       "id": "7501633786932",
       "name": "TINTE VOGLIA 7CI",
       "brandId": "voglia",
       "categorySlug": "tintes",
-      "firstSeen": "2025-06-02"
+      "firstSeen": "2025-06-02",
+      "image": "/products/46ef99b79e12.webp"
     },
     {
       "id": "7501633786499",
@@ -3482,7 +3583,8 @@
       "salesRank": 10,
       "tags": [
         "bestseller"
-      ]
+      ],
+      "image": "/products/a3c69d3c896f.webp"
     },
     {
       "id": "7501633786567",
@@ -3521,7 +3623,8 @@
       "name": "TINTE VOGLIA 9CC",
       "brandId": "voglia",
       "categorySlug": "tintes",
-      "firstSeen": "2025-06-02"
+      "firstSeen": "2025-06-02",
+      "image": "/products/39a4b8b04cf8.webp"
     },
     {
       "id": "7501633719312",
@@ -3679,7 +3782,8 @@
       "name": "VOGLIA AFTHER SHAVE",
       "brandId": "voglia",
       "categorySlug": "barberia",
-      "firstSeen": "2023-09-25"
+      "firstSeen": "2023-09-25",
+      "image": "/products/12e4eabb4dc9.webp"
     },
     {
       "id": "7501633712023",
@@ -3749,7 +3853,8 @@
       "name": "VOGLIA CERA MATTE",
       "brandId": "voglia",
       "categorySlug": "capilar",
-      "firstSeen": "2024-09-28"
+      "firstSeen": "2024-09-28",
+      "image": "/products/43b48f03cfbf.webp"
     },
     {
       "id": "1798",
@@ -3764,7 +3869,8 @@
       "name": "VOGLIA FANTASY AZUL 20ML",
       "brandId": "voglia",
       "categorySlug": "tintes",
-      "firstSeen": "2024-09-26"
+      "firstSeen": "2024-09-26",
+      "image": "/products/02dc4c11b717.webp"
     },
     {
       "id": "7501633712085",
@@ -3796,7 +3902,7 @@
       "brandId": "voglia",
       "categorySlug": "tintes",
       "firstSeen": "2025-05-01",
-      "image": "/products/c00f9766dcc4.webp"
+      "image": "/products/b87d43bf8c94.webp"
     },
     {
       "id": "7501633716007",
@@ -3819,7 +3925,8 @@
       "name": "VOGLIA SHAMPOO MATIZADOR ROJO",
       "brandId": "voglia",
       "categorySlug": "capilar",
-      "firstSeen": "2023-09-19"
+      "firstSeen": "2023-09-19",
+      "image": "/products/5791ad49c8a0.webp"
     },
     {
       "id": "7501633719114",
@@ -3888,7 +3995,8 @@
       "name": "VOGLIA XTRONG SPRAY",
       "brandId": "voglia",
       "categorySlug": "capilar",
-      "firstSeen": "2024-07-27"
+      "firstSeen": "2024-07-27",
+      "image": "/products/b27164ea47d4.webp"
     }
   ]
 }

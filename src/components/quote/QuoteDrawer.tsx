@@ -77,7 +77,7 @@ function OrderDetailsFields() {
       </div>
       {savesOrders && (
         <p className="text-ink-600 mt-3 text-xs leading-relaxed">
-          Al pedir guardamos tu lista y estos datos con un folio, durante 12 meses.{' '}
+          Al pedir guardamos tu lista y estos datos durante 12 meses.{' '}
           <Link to="/aviso-de-privacidad" onClick={close} className="text-brand-700 underline">
             Aviso de privacidad
           </Link>

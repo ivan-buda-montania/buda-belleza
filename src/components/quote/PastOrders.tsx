@@ -19,9 +19,6 @@ export function PastOrders() {
               <p className="text-ink-800 font-medium">
                 {formatDate(order.at)} · {formatProductCount(order.lines.length)}
               </p>
-              {order.folio && (
-                <p className="text-ink-600 text-xs tabular-nums">Folio {order.folio}</p>
-              )}
               <p className="text-ink-500 truncate text-xs">
                 {order.lines.map((line) => line.product.name).join(', ')}
               </p>

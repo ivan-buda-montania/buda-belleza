@@ -279,7 +279,9 @@ test('the store still works when the backend is down', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Añadir/ }).first()).toBeVisible();
 });
 
-test('an order reaches WhatsApp and the panel with the same folio', async ({ page }) => {
+test('an order reaches WhatsApp and the panel, and its folio stays in the panel', async ({
+  page,
+}) => {
   await Promise.all([
     page.waitForResponse(`${BACKEND}/api/events`),
     page.goto('/catalogo?q=palabra+rarisima'),
@@ -294,13 +296,13 @@ test('an order reaches WhatsApp and the panel with the same folio', async ({ pag
   const send = () =>
     whatsappFrom(page, () => drawer.getByRole('link', { name: 'Pedir por WhatsApp' }).click());
   const { text } = await send();
-  const folio = /Folio: (BB-\d{6}-[2-9A-Z]{5})\n/.exec(text)![1];
+  expect(text).toContain('KUUL ACEITE DE ARGAN');
+  expect(text).not.toMatch(/folio|BB-/i);
   // Coming back and tapping again is the same order; a changed list is another one.
   expect((await send()).text).toBe(text);
   await drawer.getByRole('button', { name: /^Agregar una pieza/ }).click();
-  const changed = (await send()).text;
-  expect(changed).toContain('Folio: BB-');
-  expect(changed).not.toContain(folio);
+  expect((await send()).text).toContain('2 × KUUL ACEITE DE ARGAN');
+  await expect(page.locator('body')).not.toContainText(/folio|BB-\d/i);
 
   await signIn(page);
   await expect(list(page).first()).toBeVisible();
@@ -308,6 +310,8 @@ test('an order reaches WhatsApp and the panel with the same folio', async ({ pag
   const orders = page.getByRole('list', { name: 'Pedidos' }).locator('details');
   await page.getByLabel('Buscar pedidos').fill('zoila');
   await expect(orders).toHaveCount(2);
+  const first = orders.filter({ hasText: '1 × KUUL' });
+  const folio = /BB-\d{6}-[2-9A-Z]{5}/.exec((await first.locator('summary').textContent())!)![0];
   await page.getByLabel('Buscar pedidos').fill(folio);
   await expect(orders).toHaveCount(1);
   await orders.locator('summary').click();

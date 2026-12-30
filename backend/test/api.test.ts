@@ -3,7 +3,13 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { CatalogFile } from '../../src/types/product.ts';
 import { handle, type ApiRequest, type Files } from '../src/api.ts';
-import type { AdminCatalog, AdminProduct, ProductInput } from '../src/catalog.ts';
+import {
+  fromPublishedCatalog,
+  withBundledPhotos,
+  type AdminCatalog,
+  type AdminProduct,
+  type ProductInput,
+} from '../src/catalog.ts';
 import { createMemoryStore } from '../src/memory.ts';
 import { expiresAt, searchMonths, type Activity } from '../src/orders.ts';
 import { createFolio } from '../../src/lib/folio.ts';
@@ -293,4 +299,28 @@ test('orders expire after 12 months and searches cover the turn of the year', ()
   const now = new Date('2026-12-29T18:00:00Z');
   assert.equal(expiresAt(now), Date.parse('2027-12-29T18:00:00Z') / 1000);
   assert.deepEqual(searchMonths(new Date('2027-01-02T18:00:00Z')), ['2027-01', '2026-12']);
+});
+
+test('bundled photos fill gaps and never replace what staff uploaded', () => {
+  const now = new Date();
+  const image = '/products/0123456789ab.webp';
+  const catalog = { ...seed, products: seed.products.slice(0, 4).map((p) => ({ ...p, image })) };
+  const [empty, old, uploaded, same] = fromPublishedCatalog(catalog, now);
+  const changed = withBundledPhotos(
+    [
+      { ...empty, image: undefined, price: 50, rev: 3 },
+      { ...old, image: '/products/ffffffffffff.webp' },
+      { ...uploaded, image: '/products/7f1c1f0e-0000-4000-8000-000000000000.jpg' },
+      same,
+    ],
+    catalog,
+    now,
+  );
+  assert.deepEqual(
+    changed.map(({ id, image: photo, rev, price }) => ({ id, photo, rev, price })),
+    [
+      { id: empty.id, photo: image, rev: 4, price: 50 },
+      { id: old.id, photo: image, rev: 2, price: undefined },
+    ],
+  );
 });

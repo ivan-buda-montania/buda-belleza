@@ -31,7 +31,7 @@ export const legalDocuments: LegalDocument[] = [
         heading: 'Datos que recabamos',
         body: [
           'Cuando nos escribes por WhatsApp recibimos tu número de teléfono y los datos que decidas compartir: nombre, ciudad, negocio y los productos que te interesan. Los formularios de contacto y mayoreo solo preparan ese mensaje: no lo guardan en un servidor.',
-          'Cuando tocas «Pedir por WhatsApp» guardamos tu pedido con un folio: los productos y, si los escribiste, tu nombre, tu ciudad y la forma de entrega. Lo conservamos 12 meses para atenderlo y darle seguimiento; después se elimina automáticamente, y unas semanas más tarde también de los respaldos. Puedes pedirnos que lo eliminemos antes. Se guarda en servidores de Amazon Web Services en Estados Unidos, que solo lo almacena por nuestra cuenta.',
+          'Cuando tocas «Pedir por WhatsApp» guardamos tu pedido: los productos y, si los escribiste, tu nombre, tu ciudad y la forma de entrega. Lo conservamos 12 meses para atenderlo y darle seguimiento; después se elimina automáticamente, y unas semanas más tarde también de los respaldos. Puedes pedirnos que lo eliminemos antes. Se guarda en servidores de Amazon Web Services en Estados Unidos, que solo lo almacena por nuestra cuenta.',
           'También contamos cuántas búsquedas, productos añadidos y toques a WhatsApp hay en el sitio, y qué se busca, sin identificarte.',
           'Tu lista de productos, tus pedidos anteriores, tu nombre y tu ciudad se conservan en tu propio navegador para que no tengas que escribirlos de nuevo.',
           'Solo si solicitas factura o crédito te pediremos RFC, datos fiscales o referencias comerciales. No recabamos datos personales sensibles.',
