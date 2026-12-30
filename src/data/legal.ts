@@ -1,4 +1,5 @@
-import { branch, SHOP_NAME, STORE_NAME } from './business';
+import { branch, SHOP_NAME } from './business';
+import { legalPages, type LegalSlug } from './legal-pages';
 
 export interface LegalSection {
   heading: string;
@@ -6,7 +7,7 @@ export interface LegalSection {
 }
 
 export interface LegalDocument {
-  slug: string;
+  slug: LegalSlug;
   title: string;
   eyebrow: string;
   summary: string;
@@ -17,10 +18,8 @@ export interface LegalDocument {
 export const legalDocuments: LegalDocument[] = [
   {
     slug: 'aviso-de-privacidad',
-    title: 'Aviso de privacidad',
+    ...legalPages['aviso-de-privacidad'],
     eyebrow: 'Legal',
-    summary:
-      'Cómo Buda Belleza S.A. de C.V. recaba, usa y protege los datos personales de sus clientes.',
     updated: '30 de diciembre de 2026',
     sections: [
       {
@@ -68,9 +67,8 @@ export const legalDocuments: LegalDocument[] = [
   },
   {
     slug: 'terminos-de-venta',
-    title: 'Términos de venta',
+    ...legalPages['terminos-de-venta'],
     eyebrow: 'Legal',
-    summary: `Condiciones comerciales aplicables a las compras en ${STORE_NAME}, la tienda en línea de ${SHOP_NAME}.`,
     updated: '30 de diciembre de 2026',
     sections: [
       {
@@ -115,9 +113,8 @@ export const legalDocuments: LegalDocument[] = [
   },
   {
     slug: 'politica-de-envios',
-    title: 'Política de envíos',
+    ...legalPages['politica-de-envios'],
     eyebrow: 'Legal',
-    summary: 'Tiempos, costos, recolección y qué hacer si tu pedido llega incompleto o dañado.',
     updated: '30 de diciembre de 2026',
     sections: [
       {

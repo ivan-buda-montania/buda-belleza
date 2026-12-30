@@ -10,7 +10,7 @@ import type { CatalogFile } from '../../src/types/product.ts';
 import { handle, STAFF_GROUP, type Files } from './api.ts';
 import type { AdminCatalog } from './catalog.ts';
 import { createMemoryStore } from './memory.ts';
-import { renderProductPage, renderSitemap } from './pages.ts';
+import { renderPage, renderSitemap } from './pages.ts';
 
 const PORT = Number(process.env.PORT ?? 5190);
 const ORIGIN = `http://localhost:${PORT}`;
@@ -104,11 +104,6 @@ const server = createServer(async (request, response) => {
     }
     if (path === '/catalog/catalog.json') return send(200, live);
     if (path === '/sitemap.xml') return send(200, renderSitemap(live), 'application/xml');
-    // The preview WhatsApp would read; the site itself runs on its own port.
-    if (path.startsWith('/producto/')) {
-      const page = renderProductPage(readFileSync(join(ROOT, 'index.html'), 'utf8'), live, path);
-      return send(page.status, page.html, 'text/html; charset=utf-8');
-    }
     if (path === '/cognito') {
       const target = String(request.headers['x-amz-target']).split('.')[1];
       const result = cognito(target, JSON.parse(raw.toString()));
@@ -131,6 +126,13 @@ const server = createServer(async (request, response) => {
       return photo
         ? send(200, photo, path.endsWith('.jpg') ? 'image/jpeg' : 'image/webp')
         : send(404, {});
+    }
+
+    // What search engines and WhatsApp would read; the site itself runs on its own port.
+    if (!path.startsWith('/api/')) {
+      const page = renderPage(readFileSync(join(ROOT, 'index.html'), 'utf8'), live, path);
+      if (page.location) response.setHeader('location', page.location);
+      return send(page.status, page.html, 'text/html; charset=utf-8');
     }
 
     const email = request.headers.authorization?.replace('Bearer local:', '') ?? '';

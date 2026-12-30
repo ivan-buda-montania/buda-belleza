@@ -1,5 +1,4 @@
 import { ChevronRight } from 'lucide-react';
-import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ButtonLink } from '../components/ui/Button';
 import { Eyebrow } from '../components/ui/Eyebrow';
@@ -11,12 +10,6 @@ export function LegalPage() {
   // Each legal document has its own top-level path, so the slug comes from the URL itself.
   const { pathname } = useLocation();
   const document_ = getLegalDocument(pathname.replace(/^\/+|\/+$/g, ''));
-
-  useEffect(() => {
-    document.title = document_
-      ? `${document_.title} — Buda Beauty`
-      : 'Documento no encontrado — Buda Beauty';
-  }, [document_]);
 
   if (!document_) {
     return (

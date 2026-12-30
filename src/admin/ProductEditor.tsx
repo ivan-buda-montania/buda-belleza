@@ -8,7 +8,7 @@ import {
 } from '../../backend/src/catalog';
 import { FormField } from '../components/forms/FormField';
 import { Button } from '../components/ui/Button';
-import { categoryDefinitions } from '../data/categories';
+import { categoryDefinitions } from '../data/category-definitions';
 import { mediaUrl } from '../data/source';
 import { cn } from '../lib/cn';
 import type { CategorySlug } from '../types/category';

@@ -3,16 +3,20 @@
 Todo lo que necesita `/admin`, como código. Nada de esto corre en Vercel.
 
 ```
-Cliente ──► CloudFront ─┬─ /            sitio (S3)
+Cliente ──► CloudFront ─┬─ /, /categoria/… páginas (Lambda)
+                        ├─ /assets/*, *.*   archivos del sitio (S3)
                         ├─ /products/*  fotos (S3)
                         ├─ /catalog/*   catálogo publicado (S3)
-                        ├─ /producto/*  vista previa para WhatsApp y Google (Lambda)
 Personal ─► Cognito ────┴─ /api/*       API Gateway ► Lambda ► DynamoDB
 ```
 
 La tienda solo lee `catalog/catalog.json`; nunca consulta la base. Guardar en el panel cambia
 DynamoDB, y **Publicar** escribe ese archivo. Los precios y los agotados
 se publican con él.
+
+Cada página sale del servidor con su título, descripción y dirección oficial, y lo que no existe
+responde 404 (`src/pages.ts`; los textos, en `../src/lib/page-head.ts`). CloudFront guarda cada
+página 5 minutos y, si el servidor falla, muestra la última copia hasta por un día.
 
 ## Probar en esta computadora (sin AWS)
 

@@ -1,5 +1,4 @@
 import { CreditCard, FileText, MessageCircle, Truck } from 'lucide-react';
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FormField } from '../components/forms/FormField';
 import { useWhatsappForm } from '../components/forms/useWhatsappForm';
@@ -36,10 +35,6 @@ export function ClientsPage() {
     validate,
     buildMessage: wholesaleWhatsappMessage,
   });
-
-  useEffect(() => {
-    document.title = 'Precio de mayoreo — Buda Beauty';
-  }, []);
 
   return (
     <div className="flex flex-col gap-12 pt-6 pb-10 sm:gap-16 sm:pt-12">

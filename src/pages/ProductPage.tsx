@@ -1,5 +1,4 @@
 import { ChevronRight } from 'lucide-react';
-import { useEffect } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { WhatsAppIcon } from '../components/icons/SocialIcons';
 import { AddToListControl } from '../components/product/AddToListControl';
@@ -32,10 +31,6 @@ export function ProductPage() {
   const { id = '' } = useParams<{ id: string }>();
   const { pathname } = useLocation();
   const product = getProductById(id);
-
-  useEffect(() => {
-    document.title = `${product?.name ?? 'Producto no encontrado'} — Buda Beauty`;
-  }, [product]);
 
   if (!product) {
     return (

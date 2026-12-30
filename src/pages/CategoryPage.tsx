@@ -1,5 +1,5 @@
 import { ChevronRight } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CategoryLinkCard } from '../components/catalog/CategoryLinkCard';
 import { PagedProductGrid } from '../components/catalog/PagedProductGrid';
@@ -53,12 +53,6 @@ export function CategoryPage() {
     () => (category ? sortProducts(getProductsByCategory(category.slug), sort) : []),
     [category, sort],
   );
-
-  useEffect(() => {
-    document.title = category
-      ? `${category.name} — Buda Beauty`
-      : 'Categoría no encontrada — Buda Beauty';
-  }, [category]);
 
   if (!category) return <CategoryNotFound />;
 

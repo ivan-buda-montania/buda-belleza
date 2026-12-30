@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { BranchCard } from '../sections/BranchCard';
 import { BrandLinks } from '../sections/BrandLinks';
 import { CategoryLinks } from '../sections/CategoryLinks';
@@ -8,10 +7,6 @@ import { HowToOrder } from '../sections/HowToOrder';
 import { Testimonials } from '../sections/Testimonials';
 
 export function HomePage() {
-  useEffect(() => {
-    document.title = 'Buda Beauty — Productos de belleza en Ciudad Madero';
-  }, []);
-
   return (
     <>
       <HomeHero />

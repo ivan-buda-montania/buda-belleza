@@ -2,7 +2,7 @@ import { Download, FileSpreadsheet } from 'lucide-react';
 import { useState } from 'react';
 import type { AdminProduct, Brand, ProductInput } from '../../backend/src/catalog';
 import { Button } from '../components/ui/Button';
-import { categoryDefinitions } from '../data/categories';
+import { categoryDefinitions } from '../data/category-definitions';
 import { Dialog, ErrorNote, errorMessage } from './Dialog';
 import { planImport, type ImportPlan } from './excel-plan';
 

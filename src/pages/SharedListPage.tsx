@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ListTotal } from '../components/quote/ListTotal';
 import { ProductThumb } from '../components/product/ProductThumb';
@@ -17,10 +17,6 @@ export function SharedListPage() {
   const requested = useMemo(() => parseListLink(encoded), [encoded]);
   const lines = useMemo(() => resolveLines(requested), [requested]);
   const missing = requested.length - lines.length;
-
-  useEffect(() => {
-    document.title = 'Lista compartida — Buda Beauty';
-  }, []);
 
   return (
     <div className="shell max-w-2xl pt-4 pb-10 sm:pt-8">

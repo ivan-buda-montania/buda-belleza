@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuote } from '../context/quote-store';
 import { brands } from '../data/brands';
@@ -50,10 +50,6 @@ export function ShadesPage() {
     () => groupShades(dyes.filter((product) => product.brandId === brand?.id)),
     [brand],
   );
-
-  useEffect(() => {
-    document.title = 'Elige tu tono — Buda Beauty';
-  }, []);
 
   return (
     <div className="shell pt-4 pb-10 sm:pt-8">

@@ -67,10 +67,6 @@ export function CatalogPage() {
     [tagParam],
   );
 
-  useEffect(() => {
-    document.title = 'Catálogo — Buda Beauty';
-  }, []);
-
   const updateParams = useCallback(
     (mutate: (next: URLSearchParams) => void) => {
       setSearchParams(

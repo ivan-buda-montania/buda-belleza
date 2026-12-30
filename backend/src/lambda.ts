@@ -6,7 +6,7 @@ import { handle } from './api.ts';
 import type { CatalogFile } from '../../src/types/product.ts';
 import { createDynamoStore, createFileReader, createS3Files } from './aws.ts';
 import { parseGroups } from './groups.ts';
-import { renderProductPage } from './pages.ts';
+import { renderPage } from './pages.ts';
 
 function env(name: string) {
   const value = process.env[name];
@@ -18,8 +18,14 @@ const store = createDynamoStore(env('TABLE_NAME'));
 const files = createS3Files(env('MEDIA_BUCKET'));
 const readFile = createFileReader(env('MEDIA_BUCKET'));
 
-/** Public: the only route without a session. It reads nothing but published files. */
-async function productPage(path: string): Promise<APIGatewayProxyStructuredResultV2> {
+/**
+ * CloudFront keeps a page five minutes and, if this function fails, serves its last copy for up to
+ * a day. Browsers always ask again.
+ */
+const CACHED = 'public, max-age=0, s-maxage=300, stale-if-error=86400';
+
+/** Public: every page of the store. It reads nothing but published files. */
+async function storePage(path: string): Promise<APIGatewayProxyStructuredResultV2> {
   const [shell, catalog] = await Promise.all([
     readFile('index.html'),
     readFile('catalog/catalog.json')
@@ -29,13 +35,13 @@ async function productPage(path: string): Promise<APIGatewayProxyStructuredResul
         return null;
       }),
   ]);
-  const { status, html } = renderProductPage(shell, catalog, path);
+  const { status, html, location } = renderPage(shell, catalog, path);
   return {
     statusCode: status,
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      // CloudFront keeps it five minutes; browsers always ask, as with the rest of the pages.
-      'cache-control': status === 200 ? 'public, max-age=0, s-maxage=300' : 'no-cache',
+      'cache-control': catalog && status !== 404 ? CACHED : 'no-cache',
+      ...(location && { location }),
     },
     body: html,
   };
@@ -44,7 +50,7 @@ async function productPage(path: string): Promise<APIGatewayProxyStructuredResul
 export async function handler(
   event: APIGatewayProxyEventV2WithJWTAuthorizer,
 ): Promise<APIGatewayProxyStructuredResultV2> {
-  if (event.rawPath.startsWith('/producto/')) return productPage(event.rawPath);
+  if (!event.rawPath.startsWith('/api/')) return storePage(event.rawPath);
 
   // API Gateway has already verified the token's signature, issuer, audience and expiry.
   const claims = event.requestContext.authorizer?.jwt?.claims;

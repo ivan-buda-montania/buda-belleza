@@ -1,15 +1,10 @@
 import { ArrowRight } from 'lucide-react';
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { BrandWordmark } from '../components/ui/BrandWordmark';
 import { brands } from '../data/brands';
 import { formatProductCount } from '../lib/format';
 
 export function BrandsPage() {
-  useEffect(() => {
-    document.title = 'Marcas — Buda Beauty';
-  }, []);
-
   return (
     <section aria-labelledby="marcas-title" className="shell pt-6 pb-10 sm:pt-12">
       <h1 id="marcas-title" className="font-display text-display-lg text-ink-900 font-medium">

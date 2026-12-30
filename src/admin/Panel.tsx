@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AdminCatalog, AdminProduct, ProductInput } from '../../backend/src/catalog';
 import { Logotype } from '../components/layout/Logotype';
 import { Button } from '../components/ui/Button';
-import { categoryDefinitions } from '../data/categories';
+import { categoryDefinitions } from '../data/category-definitions';
 import { mediaUrl } from '../data/source';
 import { cn } from '../lib/cn';
 import { formatInteger, formatPrice, formatProductCount } from '../lib/format';

@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { FormField } from '../components/forms/FormField';
 import { useWhatsappForm } from '../components/forms/useWhatsappForm';
 import { WhatsappHandoff } from '../components/forms/WhatsappHandoff';
@@ -25,10 +24,6 @@ export function ContactPage() {
     validate,
     buildMessage: contactWhatsappMessage,
   });
-
-  useEffect(() => {
-    document.title = 'Contacto — Buda Beauty';
-  }, []);
 
   return (
     <div className="flex flex-col gap-10 pt-6 pb-10 sm:gap-14 sm:pt-12">

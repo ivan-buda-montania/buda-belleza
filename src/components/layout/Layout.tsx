@@ -5,8 +5,8 @@ import { socialLinks } from '../../data/social-links';
 import { OrderBar } from '../quote/OrderBar';
 import { QuoteDrawer } from '../quote/QuoteDrawer';
 import { AnnouncementBar } from './AnnouncementBar';
-import { Canonical } from './Canonical';
 import { Footer } from './Footer';
+import { Head } from './Head';
 import { Navbar } from './Navbar';
 import { RouteFallback } from './RouteFallback';
 import { ScrollToTop } from './ScrollToTop';
@@ -22,7 +22,7 @@ export function Layout() {
         Saltar al contenido
       </a>
 
-      <Canonical />
+      <Head />
       <ScrollToTop />
       <WhatsappTaps />
       <AnnouncementBar />

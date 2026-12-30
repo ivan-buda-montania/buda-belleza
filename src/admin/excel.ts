@@ -2,7 +2,7 @@
 import { readSheet } from 'read-excel-file/universal-single-thread';
 import writeExcelFile from 'write-excel-file/universal-single-thread';
 import type { AdminProduct, Brand } from '../../backend/src/catalog';
-import { categoryDefinitions } from '../data/categories';
+import { categoryDefinitions } from '../data/category-definitions';
 import { COLUMNS } from './excel-plan';
 
 export async function readRows(file: File): Promise<unknown[][]> {
