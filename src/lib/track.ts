@@ -2,7 +2,7 @@ import type { ShopperEvent } from '../../backend/src/orders';
 import type { OrderDetails, QuoteLine } from '../context/quote-store';
 import { backendUrl } from '../data/source';
 
-/** Only the site with a server saves orders; elsewhere WhatsApp works the same, without folio. */
+/** Only the site with a server saves orders; elsewhere WhatsApp works the same. */
 export const savesOrders = backendUrl !== undefined;
 
 /** Never delays or breaks what the shopper is doing. Sent as text to skip the CORS preflight. */

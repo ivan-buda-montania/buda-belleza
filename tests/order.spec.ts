@@ -56,7 +56,7 @@ test('the optional details can stay empty', async ({ page }) => {
       .click(),
   );
   expect(text).toContain('• 1 × ');
-  // This copy of the site has no server, so it promises no folio.
+  // The order number is for the store only.
   expect(text).not.toMatch(/Nombre|Ciudad:|Entrega|Folio/);
 });
 

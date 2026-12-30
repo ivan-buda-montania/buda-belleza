@@ -61,7 +61,7 @@ function orderLine(line: QuoteLine) {
   return `• ${quantity} × ${product.name} (clave ${product.sku})${note}`;
 }
 
-export function orderWhatsappMessage(lines: QuoteLine[], details: OrderDetails, folio?: string) {
+export function orderWhatsappMessage(lines: QuoteLine[], details: OrderDetails) {
   const estimate = estimateTotal(lines);
   const customer = fieldLines([
     ['Nombre', details.name],
@@ -70,7 +70,6 @@ export function orderWhatsappMessage(lines: QuoteLine[], details: OrderDetails, 
   ]);
   return [
     `${GREETING} Este es mi pedido; me gustaría confirmar precios y existencias:`,
-    ...(folio ? ['', `Folio: ${folio}`] : []),
     '',
     ...lines.map(orderLine),
     ...(estimate

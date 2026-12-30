@@ -44,6 +44,7 @@ cd backend
 npm run diff -- -c budgetUsd=MONTO -c alertEmail=CORREO     # muestra los cambios sin aplicarlos
 npm run deploy -- -c budgetUsd=MONTO -c alertEmail=CORREO   # publica en https://buda.beauty
 npm run seed     # solo la primera vez: carga los productos y los publica
+npm run photos   # tras instalar fotos nuevas del proyecto: muestra a qué productos llegan; con `-- --apply` las guarda
 ```
 
 `npm run deploy` actualiza la tienda que ya está en producción (`BudaBellezaSite`, con el CloudFront de
