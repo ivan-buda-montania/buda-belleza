@@ -38,6 +38,14 @@
       window.early.types.forEach(function (type) {
         addEventListener(type, window.early.keep, true);
       });
+      // Leaves room for "Tu último pedido" (src/sections/LastOrder.tsx).
+      try {
+        if (localStorage.getItem('buda-belleza:orders:v1')) {
+          document.documentElement.dataset.ordered = '';
+        }
+      } catch (error) {
+        /* storage unavailable */
+      }
     </script>
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
   </head>

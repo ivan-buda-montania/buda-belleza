@@ -124,6 +124,46 @@ test('an order can be repeated after emptying the list', async ({ page }) => {
   await expect(drawer.getByRole('textbox', { name: /^Piezas/ })).toHaveValue('2');
 });
 
+test('the last order is two taps from the home page, and nothing moves to show it', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('region', { name: 'Tu último pedido' })).toHaveCount(0);
+  await page.evaluate(() => {
+    const lines = [
+      { id: '5609', quantity: 2 },
+      { id: 'ya-no-existe', quantity: 1 },
+    ];
+    localStorage.setItem(
+      'buda-belleza:orders:v1',
+      JSON.stringify([{ at: '2026-01-05T18:00:00.000Z', lines }]),
+    );
+  });
+  await page.addInitScript(() => {
+    const shifts: number[] = [];
+    Object.assign(window, { shifts });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries())
+        shifts.push((entry as unknown as { value: number }).value);
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await page.reload();
+  const last = page.getByRole('region', { name: 'Tu último pedido' });
+  await expect(last.getByText('Kuul Aceite de argán')).toBeVisible();
+  const moved = await page.evaluate(() =>
+    (window as unknown as { shifts: number[] }).shifts.reduce((sum, value) => sum + value, 0),
+  );
+  expect(moved).toBeLessThan(0.05);
+
+  await last.getByRole('button', { name: /^Pedir de nuevo/ }).click();
+  const drawer = page.getByRole('dialog', { name: 'Mi lista' });
+  await expect(drawer.getByRole('textbox', { name: /^Piezas/ })).toHaveValue('2');
+  const { text } = await whatsappFrom(page, () =>
+    drawer.getByRole('link', { name: 'Pedir por WhatsApp' }).click(),
+  );
+  expect(text).toContain('5609');
+});
+
 test('a shared list is only added when asked, and skips what is gone', async ({ page }) => {
   await page.goto('/lista?p=5609:3,7501438363215:1,ya-no-existe:2');
   await expect(page.getByText('2 productos · 1 ya no están en la tienda')).toBeVisible();
