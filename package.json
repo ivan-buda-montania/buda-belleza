@@ -17,9 +17,12 @@
     "db:import": "node --disable-warning=ExperimentalWarning scripts/db/import-eleventa.ts",
     "db:ui": "node --disable-warning=ExperimentalWarning scripts/db/ui/server.ts",
     "catalog:build": "node --disable-warning=ExperimentalWarning scripts/catalog/build-catalog.ts",
-    "catalog:images": "node --disable-warning=ExperimentalWarning scripts/catalog/images.ts"
+    "catalog:images": "node --disable-warning=ExperimentalWarning scripts/catalog/images.ts",
+    "catalog:small": "node --disable-warning=ExperimentalWarning scripts/catalog/small-photos.ts"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/playfair-display": "^6.0.2",
     "@tailwindcss/vite": "^4.3.3",
     "clsx": "^2.1.1",
     "lucide-react": "^1.33.0",

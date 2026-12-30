@@ -6,7 +6,7 @@ const ADMIN_PORT = 4174;
 const BACKEND_PORT = 5191;
 
 const reuseExistingServer = !process.env.CI;
-const unit = ['search.spec.ts', 'excel.spec.ts'];
+const unit = ['search.spec.ts', 'excel.spec.ts', 'photos.spec.ts'];
 /** They need a published catalog. */
 const admin = ['admin.spec.ts', 'prices.spec.ts'];
 

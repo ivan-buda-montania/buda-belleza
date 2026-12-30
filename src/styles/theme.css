@@ -1,5 +1,30 @@
 @import 'tailwindcss';
 
+/* Served from our own domain. The latin files cover Spanish; vite.config.ts preloads two. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('@fontsource-variable/playfair-display/files/playfair-display-latin-wght-italic.woff2')
+    format('woff2');
+}
+
 /* ============================================================================
    BUDA BELLEZA — "Editorial Atelier" design system
    Layer 1: primitives  ·  Layer 2: semantic tokens  ·  Layer 3: component vars

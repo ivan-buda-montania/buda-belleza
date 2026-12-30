@@ -10,6 +10,8 @@ import { ProductThumb } from './ProductThumb';
 
 interface ProductCardProps {
   product: Product;
+  /** For cards on the first screen: their photo should not wait. */
+  eager?: boolean;
   className?: string;
 }
 
@@ -18,7 +20,7 @@ const tagStyles: Record<ProductTag, { label: string; tone: BadgeTone }> = {
   new: { label: 'Nuevo', tone: 'gold' },
 };
 
-export function ProductCard({ product, className }: ProductCardProps) {
+export function ProductCard({ product, eager, className }: ProductCardProps) {
   const brand = getBrandById(product.brandId);
   const tag = product.tags?.[0];
 
@@ -33,6 +35,8 @@ export function ProductCard({ product, className }: ProductCardProps) {
       <Link to={productPath(product)} tabIndex={-1} aria-hidden="true">
         <ProductThumb
           product={product}
+          eager={eager}
+          sizes="(min-width: 640px) 240px, 160px"
           className="aspect-[3/2] w-full p-3 sm:aspect-[4/3]"
           iconClassName="h-9 w-9"
         />

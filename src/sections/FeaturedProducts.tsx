@@ -34,6 +34,7 @@ export function FeaturedProducts() {
       >
         <ProductGrid
           products={collections[active].slice(0, VISIBLE)}
+          eager={2}
           emptyMessage="Pronto habrá productos nuevos aquí."
         />
       </div>

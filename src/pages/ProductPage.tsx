@@ -90,6 +90,8 @@ export function ProductPage() {
             product={product}
             alt={product.name}
             eager
+            fetchPriority="high"
+            sizes="(min-width: 768px) 480px, 80vw"
             className="rounded-panel ring-ink-900/[0.06] aspect-[4/3] w-full p-5 ring-1 md:aspect-square"
             iconClassName="h-14 w-14"
           />

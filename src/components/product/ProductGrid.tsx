@@ -9,6 +9,8 @@ interface ProductGridProps {
   className?: string;
   /** Columns from `lg` up. Below that the grid is always 2 → 3. */
   columns?: 3 | 4;
+  /** How many cards show on the first screen of a phone. */
+  eager?: number;
   emptyMessage?: string;
   /** What to do next when there is nothing to show. */
   emptyAction?: ReactNode;
@@ -23,6 +25,7 @@ export function ProductGrid({
   products,
   className,
   columns = 4,
+  eager = 0,
   emptyMessage = 'No encontramos productos con estos filtros.',
   emptyAction,
 }: ProductGridProps) {
@@ -54,9 +57,9 @@ export function ProductGrid({
         className,
       )}
     >
-      {products.map((product) => (
+      {products.map((product, index) => (
         <li key={product.id} className="min-w-0">
-          <ProductCard product={product} />
+          <ProductCard product={product} eager={index < eager} />
         </li>
       ))}
     </ul>

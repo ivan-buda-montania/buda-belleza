@@ -1,13 +1,13 @@
 import { test as base, type Page } from '@playwright/test';
 
-/** Tests never leave the machine: fonts, stock photos and WhatsApp itself are stubbed. */
+/** Tests never leave the machine: stock photos and WhatsApp itself are stubbed. */
 export const test = base.extend<{ stubNetwork: void }>({
   stubNetwork: [
     async ({ context }, use) => {
       await context.route(/^https:\/\/wa\.me\//, (route) =>
         route.fulfill({ contentType: 'text/html', body: 'WhatsApp' }),
       );
-      await context.route(/^https:\/\/(fonts\.|images\.unsplash)/, (route) => route.abort());
+      await context.route(/^https:\/\/images\.unsplash/, (route) => route.abort());
       await use();
     },
     { auto: true },

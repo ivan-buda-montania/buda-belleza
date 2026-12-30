@@ -42,6 +42,7 @@ export function PagedProductGrid({
       <h2 className="sr-only">Productos</h2>
       <ProductGrid
         products={visible}
+        eager={4}
         columns={columns}
         emptyMessage={emptyMessage}
         emptyAction={emptyAction}
