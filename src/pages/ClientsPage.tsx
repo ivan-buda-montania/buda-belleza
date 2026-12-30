@@ -38,7 +38,7 @@ export function ClientsPage() {
   });
 
   useEffect(() => {
-    document.title = 'Precio de mayoreo — Buda Belleza';
+    document.title = 'Precio de mayoreo — Buda Beauty';
   }, []);
 
   return (

@@ -275,7 +275,7 @@ export function QuoteDrawer() {
             <OrderDetailsFields />
             <ShareButton
               label="Compartir mi lista"
-              title="Mi lista de Buda Belleza"
+              title="Mi lista de Buda Beauty"
               url={listLink(lines)}
               className="pb-5"
             />

@@ -67,7 +67,7 @@ export function renderProductPage(
 
   const brand = catalog.brands.find(({ id: brandId }) => brandId === product.brandId)?.name;
   const url = `${SITE_URL}${productPath(product)}`;
-  const title = `${product.name} — Buda Belleza`;
+  const title = `${product.name} — Buda Beauty`;
   const description = [
     product.soldOut
       ? 'Agotado por ahora'

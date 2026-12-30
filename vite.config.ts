@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { structuredData } from './src/data/structured-data.ts';
 
 /** Preloads what main.tsx is about to import, so the browser doesn't discover it in steps. */
 function preloadApp(backendUrl: string | undefined): Plugin {
@@ -43,8 +44,22 @@ function preloadApp(backendUrl: string | undefined): Plugin {
   };
 }
 
+function businessData(): Plugin {
+  return {
+    name: 'business-data',
+    transformIndexHtml: () => [
+      {
+        tag: 'script',
+        attrs: { type: 'application/ld+json' },
+        children: JSON.stringify(structuredData),
+        injectTo: 'head',
+      },
+    ],
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
-  return { plugins: [react(), tailwindcss(), preloadApp(env.VITE_BACKEND_URL)] };
+  return { plugins: [react(), tailwindcss(), businessData(), preloadApp(env.VITE_BACKEND_URL)] };
 });

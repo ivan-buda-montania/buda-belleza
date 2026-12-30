@@ -27,7 +27,7 @@ export function ContactPage() {
   });
 
   useEffect(() => {
-    document.title = 'Contacto — Buda Belleza';
+    document.title = 'Contacto — Buda Beauty';
   }, []);
 
   return (

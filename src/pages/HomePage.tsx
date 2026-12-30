@@ -9,7 +9,7 @@ import { Testimonials } from '../sections/Testimonials';
 
 export function HomePage() {
   useEffect(() => {
-    document.title = 'Buda Belleza — Tintes, cuidado capilar y belleza profesional';
+    document.title = 'Buda Beauty — Productos de belleza en Ciudad Madero';
   }, []);
 
   return (

@@ -59,7 +59,7 @@ export function Logotype({ className, variant = 'ink' }: LogotypeProps) {
             onDark ? 'text-gold-300' : 'text-brand-600',
           )}
         >
-          Belleza
+          Beauty
         </span>
       </span>
     </span>

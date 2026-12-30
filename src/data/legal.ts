@@ -1,3 +1,5 @@
+import { branch, SHOP_NAME, STORE_NAME } from './business';
+
 export interface LegalSection {
   heading: string;
   body: string[];
@@ -19,12 +21,12 @@ export const legalDocuments: LegalDocument[] = [
     eyebrow: 'Legal',
     summary:
       'Cómo Buda Belleza S.A. de C.V. recaba, usa y protege los datos personales de sus clientes.',
-    updated: '29 de diciembre de 2026',
+    updated: '30 de diciembre de 2026',
     sections: [
       {
         heading: 'Responsable',
         body: [
-          'Buda Belleza S.A. de C.V., con domicilio en Primero de Mayo, 89400 Ciudad Madero, Tamaulipas, es responsable del tratamiento de tus datos personales conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.',
+          `Buda Belleza S.A. de C.V., con domicilio en ${branch.address}, es responsable del tratamiento de tus datos personales conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.`,
         ],
       },
       {
@@ -68,8 +70,8 @@ export const legalDocuments: LegalDocument[] = [
     slug: 'terminos-de-venta',
     title: 'Términos de venta',
     eyebrow: 'Legal',
-    summary: 'Condiciones comerciales aplicables a las compras en Buda Belleza.',
-    updated: '29 de diciembre de 2026',
+    summary: `Condiciones comerciales aplicables a las compras en ${STORE_NAME}, la tienda en línea de ${SHOP_NAME}.`,
+    updated: '30 de diciembre de 2026',
     sections: [
       {
         heading: 'Quién puede comprar',
@@ -116,7 +118,7 @@ export const legalDocuments: LegalDocument[] = [
     title: 'Política de envíos',
     eyebrow: 'Legal',
     summary: 'Tiempos, costos, recolección y qué hacer si tu pedido llega incompleto o dañado.',
-    updated: '28 de diciembre de 2026',
+    updated: '30 de diciembre de 2026',
     sections: [
       {
         heading: 'Tiempos de entrega',
@@ -133,7 +135,7 @@ export const legalDocuments: LegalDocument[] = [
       {
         heading: 'Recolección en sucursal',
         body: [
-          'Puedes recoger sin costo en nuestra sucursal de Ciudad Madero, Tamaulipas. Espera nuestra confirmación por WhatsApp antes de pasar.',
+          `Puedes recoger sin costo en ${SHOP_NAME}, ${branch.address}. Espera nuestra confirmación por WhatsApp antes de pasar.`,
         ],
       },
       {

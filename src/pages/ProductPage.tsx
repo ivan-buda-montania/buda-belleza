@@ -34,7 +34,7 @@ export function ProductPage() {
   const product = getProductById(id);
 
   useEffect(() => {
-    document.title = `${product?.name ?? 'Producto no encontrado'} — Buda Belleza`;
+    document.title = `${product?.name ?? 'Producto no encontrado'} — Buda Beauty`;
   }, [product]);
 
   if (!product) {
