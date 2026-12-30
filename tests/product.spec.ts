@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, whatsappFrom } from './fixtures';
 
 test('a product has its own page, reached from the card', async ({ page }) => {
@@ -124,4 +125,32 @@ test('a shared list is only added when asked, and skips what is gone', async ({ 
 
   await page.goto('/lista?p=%3Cscript%3E');
   await expect(page.getByText('Este enlace no tiene productos de la tienda.')).toBeVisible();
+});
+
+test('from dyes, the 20 volume Kuul peroxide is three taps away', async ({ page }) => {
+  await page.goto('/categoria/tintes');
+  const choose = (facet: string, option: RegExp) =>
+    page.getByRole('group', { name: facet }).getByRole('button', { name: option }).click();
+  await choose('Tipo', /^Peróxidos/);
+  await choose('Marca', /^Kuul/);
+  await choose('Volumen', /^20 vol/);
+  await expect(page.getByRole('article')).toHaveCount(2);
+  await expect(page.getByRole('article').first()).toContainText('Kuul Peróxido 20 vol');
+
+  // Combinations are not pages of their own for search engines.
+  await expect(page).toHaveURL(/tipo=peroxido&marca=kuul&vol=20/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://buda.beauty/categoria/tintes',
+  );
+  const { violations } = await new AxeBuilder({ page }).exclude('[data-decorative]').analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+
+  // They survive a visit to a product.
+  await page.getByRole('article').first().getByRole('link').click();
+  await expect(page).toHaveURL(/\/producto\//);
+  await page.goBack();
+  await expect(page.getByRole('article')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Quitar filtros' }).click();
+  await expect(page.getByRole('article')).toHaveCount(24);
 });

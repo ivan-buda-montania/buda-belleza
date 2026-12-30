@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { displayName } from '../src/lib/display-name';
+import { filterByFacets, offeredFacets } from '../src/lib/facets';
 import { createSearch } from '../src/lib/search';
 import type { CatalogFile } from '../src/types/product';
 
@@ -106,4 +107,24 @@ test('names are readable, and no product loses its shade or size', () => {
 test('names typed by staff stay as written', () => {
   const product = { id: 'X', name: 'Crema de Rosa Mosqueta', categorySlug: 'otros' } as const;
   expect(displayName(product)).toBe(product.name);
+});
+
+test('category filters read only what names say', () => {
+  const dyes = catalog.products
+    .filter((product) => product.categorySlug === 'tintes')
+    .map((product) => ({ ...product, title: displayName(product) }));
+  const chosen = { tipo: 'peroxido', marca: 'kuul', vol: '20' };
+  expect(filterByFacets(dyes, chosen).map(({ name }) => name)).toEqual([
+    'KUUL PEROX 20V 135ML',
+    'KUUL PEROX 20V Lt',
+  ]);
+  // Volume and content are offered once they describe what is on screen.
+  const offered = (selection: Record<string, string>) =>
+    offeredFacets(dyes, selection, catalog.brands).map(({ key }) => key);
+  expect(offered({})).toEqual(['tipo', 'marca']);
+  expect(offered({ tipo: 'peroxido' })).toEqual(['tipo', 'marca', 'vol', 'contenido']);
+  // A bleach sold with peroxide is a bleach.
+  expect(
+    filterByFacets(dyes, { tipo: 'peroxido' }).some(({ name }) => name.includes('DECOLORANTE')),
+  ).toBe(false);
 });
