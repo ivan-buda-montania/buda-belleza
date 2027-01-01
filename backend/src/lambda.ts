@@ -3,6 +3,7 @@ import type {
   APIGatewayProxyStructuredResultV2,
 } from 'aws-lambda';
 import { handle } from './api.ts';
+import { codiFromEnv } from './payment-routes.ts';
 import type { CatalogFile } from '../../src/types/product.ts';
 import { createDynamoStore, createFileReader, createS3Files } from './aws.ts';
 import { parseGroups } from './groups.ts';
@@ -18,6 +19,8 @@ function env(name: string) {
 const store = createDynamoStore(env('TABLE_NAME'));
 const files = createS3Files(env('MEDIA_BUCKET'));
 const readFile = createFileReader(env('MEDIA_BUCKET'));
+/** Off: the stack sets none of its variables (docs/pagos-codi.md). */
+const codi = codiFromEnv(process.env);
 
 /**
  * CloudFront keeps a page five minutes and, if this function fails, serves its last copy for up to
@@ -75,6 +78,11 @@ export async function handler(
         method: event.requestContext.http.method,
         path: event.rawPath,
         body,
+        headers: event.headers,
+        // "192.0.2.1:46532". Without it, the address is CloudFront's.
+        ip:
+          event.headers?.['cloudfront-viewer-address']?.replace(/:\d+$/, '') ??
+          event.requestContext.http.sourceIp,
         user:
           claims?.token_use === 'id'
             ? { email: String(claims.email ?? ''), groups: parseGroups(claims['cognito:groups']) }
@@ -82,6 +90,8 @@ export async function handler(
       },
       store,
       files,
+      undefined,
+      codi,
     );
   } catch (error) {
     console.error(error);

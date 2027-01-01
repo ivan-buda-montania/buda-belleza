@@ -1,4 +1,7 @@
-/** DynamoDB and S3 implementations. One table: PRODUCT, BRAND and META partitions. */
+/**
+ * DynamoDB and S3 implementations. One table, with a partition per kind: PRODUCT, BRAND, META,
+ * ORDER, DAY, SEARCH#month, and for charges PAYMENT, PAYLINK, WEBHOOK and LIMIT.
+ */
 import {
   ConditionalCheckFailedException,
   DynamoDBClient,
@@ -27,6 +30,7 @@ import {
   type Order,
   type SearchCount,
 } from './orders.ts';
+import type { Payment } from './payments.ts';
 import { storeDate } from '../../src/lib/folio.ts';
 import { renderSitemap } from './pages.ts';
 
@@ -66,17 +70,25 @@ export function createDynamoStore(table: string): Store {
 
   /** The latest items of a partition whose sort key is a date or starts with one. */
   async function readLatest<T>(pk: string, limit: number, now: Date): Promise<T[]> {
-    const page = await db.send(
-      new QueryCommand({
-        TableName: table,
-        KeyConditionExpression: 'pk = :pk',
-        ExpressionAttributeValues: { ':pk': pk },
-        ScanIndexForward: false,
-        Limit: limit,
-      }),
-    );
+    const items: Record<string, unknown>[] = [];
+    let start: Record<string, unknown> | undefined;
+    do {
+      // A page stops at 1 MB, even before the limit.
+      const page = await db.send(
+        new QueryCommand({
+          TableName: table,
+          KeyConditionExpression: 'pk = :pk',
+          ExpressionAttributeValues: { ':pk': pk },
+          ScanIndexForward: false,
+          Limit: limit - items.length,
+          ExclusiveStartKey: start,
+        }),
+      );
+      items.push(...(page.Items ?? []));
+      start = page.LastEvaluatedKey;
+    } while (start && items.length < limit);
     // DynamoDB may take a few days to remove what has expired.
-    return (page.Items ?? [])
+    return items
       .filter((item) => Number(item.expiresAt) > now.getTime() / 1000)
       .map((item) => strip<T>(item));
   }
@@ -192,6 +204,102 @@ export function createDynamoStore(table: string): Store {
     },
     async deleteOrder(folio) {
       await db.send(new DeleteCommand({ TableName: table, Key: { pk: 'ORDER', sk: folio } }));
+    },
+    async readOrder(folio, now) {
+      const { Item } = await db.send(
+        new GetCommand({ TableName: table, Key: { pk: 'ORDER', sk: folio } }),
+      );
+      return Item && Number(Item.expiresAt) > now.getTime() / 1000 ? strip<Order>(Item) : undefined;
+    },
+    async readPayment(folio) {
+      const { Item } = await db.send(
+        new GetCommand({
+          TableName: table,
+          Key: { pk: 'PAYMENT', sk: folio },
+          ConsistentRead: true,
+        }),
+      );
+      return Item && strip<Payment>(Item);
+    },
+    readPayments: (now) => readLatest<Payment>('PAYMENT', MAX_ORDERS_SHOWN, now),
+    async writePayment(payment, now) {
+      const { folio, rev } = payment;
+      const token = payment.charges.at(-1)?.token;
+      const expires = { expiresAt: expiresAt(now) };
+      try {
+        await db.send(
+          new TransactWriteCommand({
+            TransactItems: [
+              {
+                Put: {
+                  TableName: table,
+                  Item: { pk: 'PAYMENT', sk: folio, ...payment, ...expires },
+                  ...(rev === 1
+                    ? { ConditionExpression: 'attribute_not_exists(pk)' }
+                    : {
+                        ConditionExpression: 'rev = :previous',
+                        ExpressionAttributeValues: { ':previous': rev - 1 },
+                      }),
+                },
+              },
+              ...(token
+                ? [
+                    {
+                      Put: {
+                        TableName: table,
+                        Item: { pk: 'PAYLINK', sk: token, folio, ...expires },
+                      },
+                    },
+                  ]
+                : []),
+            ],
+          }),
+        );
+      } catch (error) {
+        if (!(error instanceof TransactionCanceledException)) throw error;
+        const lost = error.CancellationReasons?.some(({ Code }) =>
+          ['ConditionalCheckFailed', 'TransactionConflict'].includes(Code ?? ''),
+        );
+        throw lost ? new ConflictError([folio]) : error;
+      }
+    },
+    async findFolio(token) {
+      const { Item } = await db.send(
+        new GetCommand({ TableName: table, Key: { pk: 'PAYLINK', sk: token } }),
+      );
+      return Item?.folio;
+    },
+    async hit(key, windowSeconds, now) {
+      const window = Math.floor(now.getTime() / 1000 / windowSeconds);
+      const { Attributes } = await db.send(
+        new UpdateCommand({
+          TableName: table,
+          Key: { pk: 'LIMIT', sk: `${key}#${windowSeconds}#${window}` },
+          UpdateExpression: 'ADD hits :one SET expiresAt = :expiresAt',
+          ExpressionAttributeValues: { ':one': 1, ':expiresAt': (window + 1) * windowSeconds },
+          ReturnValues: 'UPDATED_NEW',
+        }),
+      );
+      return Number(Attributes?.hits);
+    },
+    async sawWebhook(id) {
+      const { Item } = await db.send(
+        new GetCommand({
+          TableName: table,
+          Key: { pk: 'WEBHOOK', sk: id },
+          ConsistentRead: true,
+        }),
+      );
+      return Item !== undefined;
+    },
+    async rememberWebhook(id, now) {
+      const in30Days = Math.floor(now.getTime() / 1000) + 30 * 86_400;
+      await db.send(
+        new PutCommand({
+          TableName: table,
+          Item: { pk: 'WEBHOOK', sk: id, expiresAt: in30Days },
+        }),
+      );
     },
     async count(event, now) {
       const today = storeDate(now);

@@ -5,6 +5,7 @@ import { CreateTableCommand, DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { ConflictError } from '../src/api.ts';
 import { createDynamoStore } from '../src/aws.ts';
 import type { AdminProduct } from '../src/catalog.ts';
+import { newCharge, type Payment } from '../src/payments.ts';
 
 const endpoint = process.env.AWS_ENDPOINT_URL_DYNAMODB ?? '';
 const local = /^http:\/\/(localhost|127\.0\.0\.1):/.test(endpoint);
@@ -101,6 +102,44 @@ test('DynamoDB store keeps the same promises as the local one', { skip: !local }
     { date: '', searches: 3, adds: 1, whatsapp: 0 },
   );
   assert.deepEqual(activity.searches, [{ term: 'tinte', count: 2, misses: 1 }]);
+  assert.equal((await store.readOrder(newer, now))?.folio, newer);
+  assert.equal(await store.readOrder('BB-250101-CCCCC', now), undefined);
   await store.deleteOrder(newer);
   assert.equal((await store.readActivity(now)).orders.length, 1);
+
+  const confirmation = {
+    lines: [{ id: 'P0', name: 'Editado', quantity: 2, priceCents: 50 }],
+    shippingCents: 0,
+    totalCents: 100,
+    at: now.toISOString(),
+    by: 'test',
+  };
+  const charge = newCharge(confirmation, 'test', now);
+  const payment: Payment = { folio: older, rev: 1, confirmation, charges: [] };
+  assert.equal(await store.readPayment(older), undefined);
+  await store.writePayment(payment, now);
+  await assert.rejects(store.writePayment(payment, now), lost([older]));
+  const receipt = { id: 'T1', cents: 1.5, currency: 'MXN', paidAt: now.toISOString() };
+  const charged = { ...payment, rev: 2, charges: [{ ...charge, receipts: [receipt] }] };
+  // Of two people at once, one wins.
+  const race = await Promise.allSettled([
+    store.writePayment(charged, now),
+    store.writePayment(charged, now),
+  ]);
+  assert.deepEqual(race.map(({ status }) => status).sort(), ['fulfilled', 'rejected']);
+  assert.ok(race.some((result) => result.status === 'rejected' && lost([older])(result.reason)));
+  assert.deepEqual(await store.readPayment(older), charged);
+  assert.deepEqual(await store.readPayments(now), [charged]);
+  assert.equal(await store.findFolio(charge.token), older);
+  assert.equal(await store.findFolio('x'.repeat(22)), undefined);
+
+  const hits = await Promise.all([1, 2, 3].map(() => store.hit('clave', 3600, now)));
+  assert.deepEqual(hits.sort(), [1, 2, 3]);
+  const nextHour = new Date(now.getTime() + 3_600_000);
+  assert.equal(await store.hit('clave', 3600, nextHour), 1);
+
+  assert.equal(await store.sawWebhook('msg_1'), false);
+  await store.rememberWebhook('msg_1', now);
+  await store.rememberWebhook('msg_1', now);
+  assert.equal(await store.sawWebhook('msg_1'), true);
 });
