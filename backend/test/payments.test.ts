@@ -183,6 +183,7 @@ test('a confirmation with anything odd is refused', async (context) => {
     { lines: [{ ...line, price: undefined }, other] },
     { shipping: -1 },
     { shipping: '5' },
+    { shipping: null },
   ]) {
     assert.equal((await shop.confirm(extra)).status, 400, JSON.stringify(extra));
   }

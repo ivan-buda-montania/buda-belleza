@@ -167,6 +167,19 @@ test('shared lists and the panel work but are not indexed', () => {
   }
 });
 
+test('the link of a charge is not indexed and says nothing about the order', () => {
+  const token = 'abcdefghijklmnopqrstuv';
+  const { status, html } = page(`/pagar/${token}`);
+  assert.equal(status, 200);
+  assert.match(html, /name="robots" content="noindex"/);
+  assert.match(html, /<title>Paga tu pedido — Buda Beauty<\/title>/);
+  assert.equal(count(html, 'rel="canonical"'), 0);
+  assert.ok(!html.slice(0, html.indexOf('</head>')).includes(token));
+  assert.ok(!publicPaths(catalog).some((path) => path.startsWith('/pagar')));
+  assert.equal(page('/pagar').status, 404);
+  assert.equal(page(`/pagar/${token}/extra`).status, 404);
+});
+
 test('other spellings of an address lead to the official one', () => {
   for (const [path, location] of [
     ['/producto/P-1', PRODUCT],

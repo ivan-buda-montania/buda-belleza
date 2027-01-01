@@ -165,7 +165,7 @@ export function parseConfirmation(
   }
   if (lines.length === 0) return 'Deja al menos un producto con existencias.';
 
-  const shippingCents = toCents(body.shipping ?? 0);
+  const shippingCents = body.shipping === undefined ? 0 : toCents(body.shipping);
   if (shippingCents === null) return 'Revisa el costo de envío.';
   const totalCents = lines.reduce(
     (sum, line) => sum + line.priceCents * line.quantity,
