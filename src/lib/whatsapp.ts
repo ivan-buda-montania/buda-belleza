@@ -77,6 +77,16 @@ export function orderWhatsappMessage(lines: QuoteLine[], details: OrderDetails) 
   ].join('\n');
 }
 
+/** From the staff to a customer, whose number the panel does not know: WhatsApp asks for it. */
+export function chargeWhatsappHref(folio: string, amount: number, time: string, link: string) {
+  const message = `Hola, este es el cobro de tu pedido ${folio} en Buda Beauty: ${formatPrice(amount)}. Puedes pagarlo con CoDi hasta las ${time}: ${link}`;
+  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+}
+
+export function paymentHelpMessage(folio?: string) {
+  return `${GREETING} Necesito ayuda con el pago de mi pedido${folio ? ` ${folio}` : ''}.`;
+}
+
 export interface ContactRequest {
   nombre: string;
   negocio: string;

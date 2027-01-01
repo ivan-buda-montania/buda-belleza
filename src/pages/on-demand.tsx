@@ -25,6 +25,7 @@ export const pages: Record<PageName, ComponentType & { load: () => Promise<unkno
   BrandPage: onDemand(() => import('./BrandPage').then((m) => m.BrandPage)),
   GuidePage: onDemand(() => import('./GuidePage').then((m) => m.GuidePage)),
   SharedListPage: onDemand(() => import('./SharedListPage').then((m) => m.SharedListPage)),
+  PayPage: onDemand(() => import('./PayPage').then((m) => m.PayPage)),
   ClientsPage: onDemand(() => import('./ClientsPage').then((m) => m.ClientsPage)),
   ContactPage: onDemand(() => import('./ContactPage').then((m) => m.ContactPage)),
   LegalPage: onDemand(() => import('./LegalPage').then((m) => m.LegalPage)),

@@ -12,6 +12,7 @@ const PAGES = [
   ['/marca/:brandId', 'BrandPage'],
   ['/guias/:slug', 'GuidePage'],
   ['/lista', 'SharedListPage'],
+  ['/pagar/:token', 'PayPage'],
   ['/mayoristas', 'ClientsPage'],
   ['/contacto', 'ContactPage'],
   ['/aviso-de-privacidad', 'LegalPage'],

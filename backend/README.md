@@ -39,6 +39,11 @@ npm run build:aws && npm run admin -- --site   # http://localhost:5190
 
 Usuario `demo@local.test`, contraseña `demo-local`. Solo existen en el servidor local.
 
+## Cobros CoDi
+
+En prueba y solo en esta computadora: [`docs/pagos-codi.md`](../docs/pagos-codi.md). `npm run admin`
+los simula; `npm run admin:codi` cobra de verdad.
+
 ## Pruebas
 
 ```bash

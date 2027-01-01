@@ -1,10 +1,16 @@
 import { ArrowLeft, Search } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import type { Activity, Order } from '../../backend/src/orders';
+import type { PaymentsState, PaymentView } from '../../backend/src/payments';
 import { Button } from '../components/ui/Button';
 import { formatInteger, formatPrice, formatProductCount } from '../lib/format';
-import { deleteOrder, fetchActivity } from './api';
+import { deleteOrder, fetchActivity, fetchPayments } from './api';
 import { Dialog, ErrorNote, errorMessage } from './Dialog';
+import { STATUS } from './payment-status';
+import { PaymentPanel } from './PaymentPanel';
+
+/** While someone may be paying. */
+const REFRESH_MS = 10_000;
 
 const dateTime = new Intl.DateTimeFormat('es-MX', {
   day: 'numeric',
@@ -99,6 +105,7 @@ interface OrdersViewProps {
 
 export function OrdersView({ onBack, guard }: OrdersViewProps) {
   const [activity, setActivity] = useState<Activity>();
+  const [charges, setCharges] = useState<PaymentsState>();
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [removing, setRemoving] = useState<Order>();
@@ -106,6 +113,8 @@ export function OrdersView({ onBack, guard }: OrdersViewProps) {
 
   const load = useCallback(async () => {
     setError('');
+    // The orders are useful even if the charges cannot be read.
+    void fetchPayments().then(setCharges, () => {});
     try {
       setActivity(await fetchActivity());
     } catch (caught) {
@@ -113,6 +122,27 @@ export function OrdersView({ onBack, guard }: OrdersViewProps) {
     }
   }, [guard]);
   useEffect(() => void load(), [load]);
+
+  const payments = charges?.enabled ? charges.payments : [];
+  const waiting = payments.some(({ status }) => status === 'pendiente');
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setInterval(
+      () => void fetchPayments().then(setCharges, () => {}),
+      REFRESH_MS,
+    );
+    return () => window.clearInterval(timer);
+  }, [waiting]);
+
+  const showPayment = (payment: PaymentView) =>
+    setCharges(
+      (now) =>
+        (now?.enabled && {
+          ...now,
+          payments: [...now.payments.filter(({ folio }) => folio !== payment.folio), payment],
+        }) ||
+        now,
+    );
 
   const remove = async (order: Order) => {
     setBusy(true);
@@ -188,6 +218,7 @@ export function OrdersView({ onBack, guard }: OrdersViewProps) {
               >
                 {orders.map((order) => {
                   const total = orderTotal(order);
+                  const payment = payments.find(({ folio }) => folio === order.folio);
                   return (
                     <li key={order.folio}>
                       <details className="group">
@@ -202,6 +233,7 @@ export function OrdersView({ onBack, guard }: OrdersViewProps) {
                               total > 0 && formatPrice(total),
                               order.name,
                               order.city,
+                              payment?.status && `Cobro: ${STATUS[payment.status].label}`,
                             ]
                               .filter(Boolean)
                               .join(' · ')}
@@ -225,6 +257,15 @@ export function OrdersView({ onBack, guard }: OrdersViewProps) {
                           </ul>
                           {order.delivery && (
                             <p className="text-ink-600 mt-2">{DELIVERY[order.delivery]}</p>
+                          )}
+                          {charges?.enabled && (
+                            <PaymentPanel
+                              order={order}
+                              payment={payment}
+                              charges={charges}
+                              onChange={showPayment}
+                              guard={guard}
+                            />
                           )}
                           <Button
                             variant="ghost"

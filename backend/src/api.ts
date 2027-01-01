@@ -20,6 +20,9 @@ import {
   type ShopperEvent,
 } from './orders.ts';
 import { FOLIO_PATTERN } from '../../src/lib/folio.ts';
+import { handlePayment, PAYMENT_ROUTES, receiveWebhook, WEBHOOK_ROUTE } from './payment-routes.ts';
+import type { Codi } from './payment-routes.ts';
+import { blockedBy, hasReceipts, type Payment } from './payments.ts';
 
 export const STAFF_GROUP = 'staff';
 
@@ -47,6 +50,21 @@ export interface Store {
   /** Does nothing if the folio exists: orders never change once saved. */
   addOrder(order: Order, now: Date): Promise<void>;
   deleteOrder(folio: string): Promise<void>;
+  readOrder(folio: string, now: Date): Promise<Order | undefined>;
+  readPayment(folio: string): Promise<Payment | undefined>;
+  /** The most recent orders' payments. */
+  readPayments(now: Date): Promise<Payment[]>;
+  /**
+   * Same rule as products: the stored revision must be exactly one less, or ConflictError. Also
+   * makes the latest charge's token lead to this folio.
+   */
+  writePayment(payment: Payment, now: Date): Promise<void>;
+  /** The folio a public link leads to. */
+  findFolio(token: string): Promise<string | undefined>;
+  /** Counts a use of this key and says how many there are in the current window. */
+  hit(key: string, windowSeconds: number, now: Date): Promise<number>;
+  sawWebhook(id: string): Promise<boolean>;
+  rememberWebhook(id: string, now: Date): Promise<void>;
   count(event: ShopperEvent, now: Date): Promise<void>;
   readActivity(now: Date): Promise<Activity>;
 }
@@ -67,6 +85,9 @@ export interface ApiRequest {
   method: string;
   path: string;
   body?: string;
+  /** In lower case. */
+  headers?: Record<string, string | undefined>;
+  ip?: string;
   /** Null when the caller has no valid session. */
   user: { email: string; groups: string[] } | null;
 }
@@ -76,12 +97,16 @@ export interface ApiResponse {
   body: unknown;
 }
 
-const fail = (status: number, error: string, extra = {}): ApiResponse => ({
+export const fail = (status: number, error: string, extra = {}): ApiResponse => ({
   status,
   body: { error, ...extra },
 });
 
-/** Shoppers have no account: they can only leave an order or add to a counter. */
+/**
+ * Shoppers have no account: they can only leave an order or add to a counter. Whatever is here
+ * opens to the internet with the next installation (../infra/stack.ts), so the payment routes are
+ * in a list of their own.
+ */
 export const PUBLIC_ROUTES: ReadonlySet<string> = new Set(['POST /api/orders', 'POST /api/events']);
 
 export async function handle(
@@ -89,9 +114,12 @@ export async function handle(
   store: Store,
   files: Files,
   now = () => new Date(),
+  /** Without it, orders cannot be charged. */
+  codi?: Codi,
 ): Promise<ApiResponse> {
   const route = `${request.method} ${request.path}`;
-  const isPublic = PUBLIC_ROUTES.has(route);
+  if (!codi && PAYMENT_ROUTES.has(route)) return fail(404, 'No encontrado.');
+  const isPublic = PUBLIC_ROUTES.has(route) || PAYMENT_ROUTES.has(route);
   if (isPublic && (request.body?.length ?? 0) > MAX_ORDER_BYTES) {
     return fail(413, 'Solicitud demasiado grande.');
   }
@@ -100,6 +128,8 @@ export async function handle(
     return fail(403, 'Tu cuenta no tiene permiso para editar el catálogo.');
   }
   const by = request.user?.email ?? '';
+  // Before reading the body: its signature covers it exactly as it came.
+  if (codi && route === WEBHOOK_ROUTE) return receiveWebhook(request, store, codi, now);
 
   let body: Record<string, unknown> = {};
   if (request.body) {
@@ -130,6 +160,10 @@ export async function handle(
       if (typeof body.folio !== 'string' || !FOLIO_PATTERN.test(body.folio)) {
         return fail(400, 'Folio no válido.');
       }
+      const payment = await store.readPayment(body.folio);
+      if (payment && !hasReceipts(payment) && blockedBy(payment, now())) {
+        return fail(409, 'Este pedido tiene un cobro vigente. Espera a que venza.');
+      }
       await store.deleteOrder(body.folio);
       return { status: 200, body: {} };
     }
@@ -157,7 +191,9 @@ export async function handle(
       return { status: 200, body: publication };
     }
     default:
-      return fail(404, 'No encontrado.');
+      return (
+        (await handlePayment(route, body, request, store, codi, now)) ?? fail(404, 'No encontrado.')
+      );
   }
 }
 

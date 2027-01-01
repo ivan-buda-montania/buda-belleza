@@ -202,6 +202,15 @@ export function describePage(pathname: string, catalog: CatalogFile): PageHead {
   if (section === 'tonos' && slug && rest.length === 0) return shadesHead(slug, catalog);
   if (section === 'marca' && slug && rest.length === 0) return brandHead(slug, catalog);
   if (section === 'guias' && slug && rest.length === 0) return guideHead(slug);
+  // Nothing about the order: this is what WhatsApp shows of the link. Without a path, search
+  // engines are told to leave it out.
+  if (section === 'pagar' && slug && rest.length === 0) {
+    return {
+      status: 200,
+      title: `Paga tu pedido — ${STORE_NAME}`,
+      description: 'Paga tu pedido con CoDi desde la app de tu banco.',
+    };
+  }
   if (slug) return missing('Página no encontrada');
 
   switch (section) {

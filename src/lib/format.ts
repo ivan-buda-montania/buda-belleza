@@ -12,6 +12,13 @@ export function formatDate(iso: string) {
   return dateFormatter.format(new Date(iso));
 }
 
+const timeFormatter = new Intl.DateTimeFormat('es-MX', { hour: 'numeric', minute: '2-digit' });
+
+/** "5:30 p.m." */
+export function formatTime(iso: string) {
+  return timeFormatter.format(new Date(iso));
+}
+
 const integerFormatter = new Intl.NumberFormat('es-MX');
 
 export function formatPrice(amount: number) {
