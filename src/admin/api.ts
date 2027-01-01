@@ -6,6 +6,7 @@ import type {
   Publication,
 } from '../../backend/src/catalog';
 import type { Activity } from '../../backend/src/orders';
+import type { PaymentsState, PaymentView } from '../../backend/src/payments';
 import { MAX_BATCH } from '../../backend/src/catalog';
 import { backendUrl } from '../data/source';
 import { getToken, SignedOutError } from './auth';
@@ -46,6 +47,19 @@ export const fetchCatalog = () => request<AdminCatalog>('GET', 'catalog');
 export const createBrand = (name: string) => request<Brand>('POST', 'brands', { name });
 export const fetchActivity = () => request<Activity>('GET', 'activity');
 export const deleteOrder = (folio: string) => request<object>('POST', 'orders/delete', { folio });
+export const fetchPayments = () => request<PaymentsState>('GET', 'payments');
+
+export interface ConfirmationInput {
+  folio: string;
+  rev: number;
+  /** In pesos. The server adds them up. */
+  lines: { id: string; quantity: number; price?: number }[];
+  shipping: number;
+}
+export const confirmOrder = (input: ConfirmationInput) =>
+  request<PaymentView>('POST', 'payments/confirm', input);
+export const createCharge = (folio: string) =>
+  request<PaymentView>('POST', 'payments/charge', { folio });
 export const publish = () => request<Publication>('POST', 'publish');
 
 /** Saves in batches and reports each one, so a failure midway keeps what was already saved. */

@@ -15,6 +15,7 @@ import { GuidePage } from './pages/GuidePage';
 import { HomePage } from './pages/HomePage';
 import { LegalPage } from './pages/LegalPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { PayPage } from './pages/PayPage';
 import { ProductPage } from './pages/ProductPage';
 import { ShadesPage } from './pages/ShadesPage';
 import { SharedListPage } from './pages/SharedListPage';
@@ -31,6 +32,7 @@ const pages: Record<PageName, React.ComponentType> = {
   HomePage,
   LegalPage,
   NotFoundPage,
+  PayPage,
   ProductPage,
   ShadesPage,
   SharedListPage,

@@ -10,7 +10,7 @@ const ADMIN = 4174;
 const reuseExistingServer = !process.env.CI;
 const unit = ['search.spec.ts', 'excel.spec.ts', 'photos.spec.ts'];
 /** They need a published catalog. */
-const admin = ['admin.spec.ts', 'prices.spec.ts'];
+const admin = ['admin.spec.ts', 'pay.spec.ts', 'prices.spec.ts'];
 const at = (port: number) => ({ baseURL: `http://localhost:${port}` });
 const store = (port: number) => ({
   // Always a clean catalog.
