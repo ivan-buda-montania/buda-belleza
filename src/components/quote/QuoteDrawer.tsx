@@ -271,12 +271,6 @@ export function QuoteDrawer() {
               })}
             </ul>
             <OrderDetailsFields />
-            <ShareButton
-              label="Compartir mi lista"
-              title="Mi lista de Buda Beauty"
-              url={listLink(lines)}
-              className="pb-5"
-            />
             <PastOrders />
           </div>
         )}
@@ -290,16 +284,26 @@ export function QuoteDrawer() {
 
             <OrderLink size="lg" className="mt-3 w-full px-4!" />
 
-            <button
-              type="button"
-              onClick={() => {
-                clear();
-                focusClose();
-              }}
-              className="text-ink-400 hover:text-danger-700 mx-auto mt-1 flex h-11 cursor-pointer items-center justify-center px-4 text-xs font-semibold transition-colors duration-250 ease-[var(--ease-out-quint)]"
-            >
-              Vaciar lista
-            </button>
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2">
+              <button
+                type="button"
+                onClick={() => {
+                  clear();
+                  focusClose();
+                }}
+                className="text-ink-700 hover:bg-danger-100 hover:text-danger-700 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors duration-250 ease-[var(--ease-out-quint)]"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                Vaciar lista
+              </button>
+              <ShareButton
+                iconOnly
+                label="Compartir mi lista"
+                title="Mi lista de Buda Beauty"
+                url={listLink(lines)}
+                className="contents"
+              />
+            </div>
           </div>
         )}
       </div>

@@ -79,6 +79,26 @@ test('sharing copies the public address when there is no share sheet', async ({
   );
 });
 
+test('the list is shared from the icon next to emptying it', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.addInitScript(() => Object.assign(Navigator.prototype, { share: undefined }));
+  await page.goto('/lista?p=5609:2');
+  await page.getByRole('button', { name: 'Añadir todo a mi lista' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Mi lista' });
+  const share = drawer.getByRole('button', { name: 'Compartir mi lista' });
+  await expect(share).toHaveText('');
+  const [icon, empty] = await Promise.all([
+    share.boundingBox(),
+    drawer.getByRole('button', { name: 'Vaciar lista' }).boundingBox(),
+  ]);
+  expect(icon!.y).toBe(empty!.y);
+  await share.click();
+  await expect(drawer.getByText('Enlace copiado')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'https://buda.beauty/lista?p=5609:2',
+  );
+});
+
 test('a colour order in a few taps', async ({ page }) => {
   await page.goto('/categoria/tintes');
   await page.getByRole('link', { name: 'Elegir por tono' }).click();
