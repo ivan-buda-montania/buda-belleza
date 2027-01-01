@@ -9,6 +9,7 @@
     "build:aws": "tsc -b && npm run build:store -- dist-aws",
     "build:store": "node --disable-warning=ExperimentalWarning scripts/build-store.ts",
     "admin": "node --disable-warning=ExperimentalWarning backend/src/local.ts",
+    "admin:codi": "node --env-file=.env.local --disable-warning=ExperimentalWarning backend/src/local.ts --codi",
     "admin:site": "VITE_BACKEND_URL=http://localhost:5190 vite",
     "lint": "oxlint",
     "format": "prettier --write .",
