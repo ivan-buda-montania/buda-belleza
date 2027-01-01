@@ -129,7 +129,7 @@ tests/             flujo de pedido, formularios, búsqueda y accesibilidad
 
 ## Datos del negocio
 
-`src/data/business.ts` es la única fuente de sucursal, horario, teléfono, envío gratis y crédito. No
+`src/data/business.ts` es la única fuente de sucursal, horario, teléfono y zona de entrega. No
 se publican cifras ni promesas que el negocio no haya confirmado; `tests/accessibility.spec.ts`
 falla si reaparecen las del demo.
 

@@ -20,7 +20,7 @@ export const legalDocuments: LegalDocument[] = [
     slug: 'aviso-de-privacidad',
     ...legalPages['aviso-de-privacidad'],
     eyebrow: 'Legal',
-    updated: '30 de diciembre de 2026',
+    updated: '31 de diciembre de 2026',
     sections: [
       {
         heading: 'Responsable',
@@ -35,13 +35,13 @@ export const legalDocuments: LegalDocument[] = [
           'Cuando tocas «Pedir por WhatsApp» guardamos tu pedido: los productos y, si los escribiste, tu nombre, tu ciudad y la forma de entrega. Lo conservamos 12 meses para atenderlo y darle seguimiento; después se elimina automáticamente, y unas semanas más tarde también de los respaldos. Puedes pedirnos que lo eliminemos antes. Se guarda en servidores de Amazon Web Services en Estados Unidos, que solo lo almacena por nuestra cuenta.',
           'También contamos cuántas búsquedas, productos añadidos y toques a WhatsApp hay en el sitio, y qué se busca, sin identificarte.',
           'Tu lista de productos, tus pedidos anteriores, tu nombre y tu ciudad se conservan en tu propio navegador para que no tengas que escribirlos de nuevo.',
-          'Solo si solicitas factura o crédito te pediremos RFC, datos fiscales o referencias comerciales. No recabamos datos personales sensibles.',
+          'Solo si solicitas factura te pediremos RFC y datos fiscales. No recabamos datos personales sensibles.',
         ],
       },
       {
         heading: 'Finalidades',
         body: [
-          'Finalidades primarias: responder tu mensaje, confirmar precios y existencias, entregar tu pedido, emitir facturas CFDI y evaluar solicitudes de crédito.',
+          'Finalidades primarias: responder tu mensaje, confirmar precios y existencias, entregar tu pedido y emitir facturas CFDI.',
           'Finalidades secundarias: enviarte novedades y promociones. Puedes oponerte a estas últimas en cualquier momento.',
         ],
       },
@@ -69,7 +69,7 @@ export const legalDocuments: LegalDocument[] = [
     slug: 'terminos-de-venta',
     ...legalPages['terminos-de-venta'],
     eyebrow: 'Legal',
-    updated: '30 de diciembre de 2026',
+    updated: '31 de diciembre de 2026',
     sections: [
       {
         heading: 'Quién puede comprar',
@@ -85,10 +85,8 @@ export const legalDocuments: LegalDocument[] = [
         ],
       },
       {
-        heading: 'Pago y crédito',
-        body: [
-          'Las formas de pago se confirman por WhatsApp al cerrar tu pedido. Manejamos crédito a 30 días, sujeto a revisión.',
-        ],
+        heading: 'Pago',
+        body: ['Las formas de pago se confirman por WhatsApp al cerrar tu pedido.'],
       },
       {
         heading: 'Facturación',
@@ -115,7 +113,7 @@ export const legalDocuments: LegalDocument[] = [
     slug: 'politica-de-envios',
     ...legalPages['politica-de-envios'],
     eyebrow: 'Legal',
-    updated: '30 de diciembre de 2026',
+    updated: '31 de diciembre de 2026',
     sections: [
       {
         heading: 'Zona y tiempos de entrega',
@@ -127,7 +125,7 @@ export const legalDocuments: LegalDocument[] = [
       {
         heading: 'Costos',
         body: [
-          'El envío es gratis en pedidos desde $6,000 MXN. Por debajo de ese monto te confirmamos el costo antes de que pagues.',
+          'El costo de envío depende de tu ciudad y de tu pedido. Te lo confirmamos por WhatsApp antes de que pagues.',
         ],
       },
       {

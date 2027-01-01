@@ -1,14 +1,13 @@
 import { Phone } from 'lucide-react';
-import { CREDIT_DAYS, FREE_SHIPPING_MXN, PHONE } from '../../data/business';
-import { formatPrice } from '../../lib/format';
+import { LOCAL_DELIVERY, PHONE } from '../../data/business';
 
 export function AnnouncementBar() {
   return (
     <aside aria-label="Avisos" className="bg-ink-950">
       <div className="shell text-ink-100 flex h-9 items-center justify-center gap-6 text-xs font-medium lg:justify-between">
         <p>
-          Envío gratis desde {formatPrice(FREE_SHIPPING_MXN)}
-          <span className="hidden sm:inline"> · Crédito a {CREDIT_DAYS} días · Factura CFDI</span>
+          Entrega en {LOCAL_DELIVERY}
+          <span className="hidden sm:inline"> · Factura CFDI</span>
         </p>
         <a
           href={PHONE.href}

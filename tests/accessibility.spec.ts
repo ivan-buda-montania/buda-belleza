@@ -25,7 +25,7 @@ const paths = [
 
 /** Claims the owner has not confirmed, or asked to remove. */
 const banned =
-  /mínimo de \$|pedido mínimo|3,000|3,200|4,500|80 marcas|31 estados|Guadalajara|Monterrey|Insurgentes|centros? de distribución|@budabelleza\.mx/i;
+  /envío (es )?gratis|crédito|6,000|mínimo de \$|pedido mínimo|3,000|3,200|4,500|80 marcas|31 estados|Guadalajara|Monterrey|Insurgentes|centros? de distribución|@budabelleza\.mx/i;
 
 for (const path of paths) {
   test(`${path} is accessible and makes no unconfirmed claims`, async ({ page }) => {

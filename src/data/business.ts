@@ -11,9 +11,6 @@ export const STORE_NAME = 'Buda Beauty';
 export const SHOP_NAME = 'Distribuidora de Belleza Coco';
 
 export const YEARS_IN_BUSINESS = 18;
-export const CREDIT_DAYS = 30;
-/** Free-shipping threshold, in MXN. */
-export const FREE_SHIPPING_MXN = 6000;
 
 /** Where the store delivers. Shipping anywhere else is quoted on WhatsApp. */
 export const LOCAL_DELIVERY = 'Tampico, Ciudad Madero y Altamira';

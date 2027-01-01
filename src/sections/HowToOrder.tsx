@@ -1,11 +1,8 @@
-import { CreditCard, FileText, Store, Truck } from 'lucide-react';
-import { CREDIT_DAYS, FREE_SHIPPING_MXN, YEARS_IN_BUSINESS } from '../data/business';
+import { FileText, Store } from 'lucide-react';
+import { YEARS_IN_BUSINESS } from '../data/business';
 import { orderSteps } from '../data/institutional';
-import { formatPrice } from '../lib/format';
 
 const facts = [
-  { icon: Truck, label: `Envío gratis desde ${formatPrice(FREE_SHIPPING_MXN)}` },
-  { icon: CreditCard, label: `Crédito a ${CREDIT_DAYS} días` },
   { icon: FileText, label: 'Factura CFDI' },
   { icon: Store, label: `${YEARS_IN_BUSINESS} años en el negocio` },
 ];
@@ -33,7 +30,7 @@ export function HowToOrder() {
             </li>
           ))}
         </ol>
-        <ul className="mt-7 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/10 pt-6 lg:grid-cols-4">
+        <ul className="mt-7 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/10 pt-6">
           {facts.map((fact) => (
             <li key={fact.label} className="text-ink-100 flex items-center gap-2.5 text-sm">
               <fact.icon aria-hidden="true" className="text-gold-300 h-4 w-4 shrink-0" />
