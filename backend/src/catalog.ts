@@ -20,6 +20,8 @@ export interface ProductInput {
   categorySlug: CategorySlug;
   brandId?: string;
   image?: string;
+  /** What it is and what it is for. Products saved before this existed lack it. */
+  description?: string;
   /** Retail price in MXN. Public once published. */
   price?: number;
   /** Stays in the store, marked "Agotado". Products saved before this existed lack it. */
@@ -68,6 +70,8 @@ export const CATEGORY_SLUGS: readonly CategorySlug[] = [
 export const MAX_BATCH = 100;
 export const MAX_PRICE = 1_000_000;
 export const MAX_NAME = 120;
+/** Every page carries the whole catalog, so texts stay short. */
+export const MAX_DESCRIPTION = 500;
 export const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/;
 const IMAGE_PATTERN = /^\/products\/[A-Za-z0-9-]+\.(webp|jpg)$/;
 const NEW_FOR_DAYS = 90;
@@ -77,7 +81,10 @@ export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): Pro
   if (typeof value !== 'object' || value === null) return 'Producto no válido.';
   const raw = value as Record<string, unknown>;
   const { id, categorySlug, brandId, image, price, soldOut, visible, featured, deleted, rev } = raw;
-  const name = typeof raw.name === 'string' ? raw.name.trim().replace(/\s+/g, ' ') : '';
+  const clean = (text: unknown) =>
+    typeof text === 'string' ? text.trim().replace(/\s+/g, ' ') : '';
+  const name = clean(raw.name);
+  const description = clean(raw.description);
 
   if (typeof id !== 'string' || !ID_PATTERN.test(id)) {
     return 'La clave solo puede tener letras, números, puntos y guiones (máximo 40).';
@@ -90,6 +97,12 @@ export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): Pro
   }
   if (image !== undefined && (typeof image !== 'string' || !IMAGE_PATTERN.test(image))) {
     return 'La foto no es válida.';
+  }
+  if (raw.description !== undefined && typeof raw.description !== 'string') {
+    return 'Producto no válido.';
+  }
+  if (description.length > MAX_DESCRIPTION) {
+    return `La descripción puede tener hasta ${MAX_DESCRIPTION} letras.`;
   }
   if (price !== undefined && (typeof price !== 'number' || !(price > 0 && price <= MAX_PRICE))) {
     return 'El precio debe ser mayor que cero.';
@@ -111,6 +124,7 @@ export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): Pro
     categorySlug: categorySlug as CategorySlug,
     ...(brandId !== undefined && { brandId }),
     ...(image !== undefined && { image }),
+    ...(description && { description }),
     ...(price !== undefined && { price: Math.round(price * 100) / 100 }),
     ...(soldOut === true && { soldOut }),
     visible,
@@ -152,6 +166,7 @@ export function toPublishedCatalog(
         firstSeen: product.createdAt,
         ...(product.brandId && { brandId: product.brandId }),
         ...(product.image && { image: product.image }),
+        ...(product.description && { description: product.description }),
         ...(product.price !== undefined && { price: product.price }),
         ...(product.soldOut && { soldOut: true }),
         ...(salesRank && { salesRank }),
@@ -169,6 +184,7 @@ export function fromPublishedCatalog(catalog: CatalogFile, now: Date): AdminProd
     categorySlug: product.categorySlug,
     ...(product.brandId && { brandId: product.brandId }),
     ...(product.image && { image: product.image }),
+    ...(product.description && { description: product.description }),
     ...(product.price !== undefined && { price: product.price }),
     ...(product.soldOut && { soldOut: true }),
     visible: true,

@@ -1,23 +1,27 @@
 import { MAX_QUANTITY, type QuoteLine } from '../context/quote-store';
+import { displayName } from '../lib/display-name';
 import type { CategorySlug } from '../types/category';
-import type { Product } from '../types/product';
-import { getCatalog } from './source';
+import type { CatalogFile, Product } from '../types/product';
+import { fromCatalog } from './source';
 
-const catalog = getCatalog();
+export let catalogBrands: CatalogFile['brands'] = [];
+export let products: Product[] = [];
+/** Prices appear in the store as staff add them. */
+export let showsPrices = false;
+let byId = new Map<string, Product>();
 
-export const catalogBrands = catalog.brands;
-
-export const products: Product[] = catalog.products.map((product) => ({
-  ...product,
-  sku: product.id,
-}));
-
-const byId = new Map(products.map((product) => [product.id, product]));
+fromCatalog((catalog) => {
+  catalogBrands = catalog.brands;
+  products = catalog.products.map((product) => ({
+    ...product,
+    sku: product.id,
+    title: displayName(product),
+  }));
+  showsPrices = products.some((product) => product.price !== undefined);
+  byId = new Map(products.map((product) => [product.id, product]));
+});
 
 export const getProductById = (id: string) => byId.get(id);
-
-/** Prices appear in the store as staff add them. */
-export const showsPrices = products.some((product) => product.price !== undefined);
 
 /** Turns saved or shared codes into lines, skipping products that are no longer published. */
 export function resolveLines(items: { id: string; quantity: number }[]): QuoteLine[] {

@@ -1,9 +1,7 @@
 import { ChevronRight } from 'lucide-react';
-import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ButtonLink } from '../components/ui/Button';
 import { Eyebrow } from '../components/ui/Eyebrow';
-import { Reveal } from '../components/ui/Reveal';
 import { Section } from '../components/ui/Section';
 import { getLegalDocument, legalDocuments } from '../data/legal';
 
@@ -11,12 +9,6 @@ export function LegalPage() {
   // Each legal document has its own top-level path, so the slug comes from the URL itself.
   const { pathname } = useLocation();
   const document_ = getLegalDocument(pathname.replace(/^\/+|\/+$/g, ''));
-
-  useEffect(() => {
-    document.title = document_
-      ? `${document_.title} — Buda Beauty`
-      : 'Documento no encontrado — Buda Beauty';
-  }, [document_]);
 
   if (!document_) {
     return (
@@ -31,7 +23,7 @@ export function LegalPage() {
           <ul className="mt-7 flex flex-wrap justify-center gap-2.5">
             {legalDocuments.map((item) => (
               <li key={item.slug}>
-                <ButtonLink to={`/${item.slug}`} variant="outline" size="sm">
+                <ButtonLink to={`/${item.slug}`} variant="outline">
                   {item.title}
                 </ButtonLink>
               </li>
@@ -45,11 +37,11 @@ export function LegalPage() {
   return (
     <>
       <Section tone="ink" padding="md" className="grain">
-        <Reveal className="max-w-3xl">
-          <nav aria-label="Ruta de navegación" className="mb-5">
+        <div className="max-w-3xl">
+          <nav aria-label="Ruta de navegación" className="mb-2">
             <ol className="flex flex-wrap items-center gap-1.5 text-sm text-white/60">
               <li>
-                <Link to="/" className="hover:text-white">
+                <Link to="/" className="flex min-h-11 min-w-11 items-center hover:text-white">
                   Inicio
                 </Link>
               </li>
@@ -65,7 +57,7 @@ export function LegalPage() {
           </h1>
           <p className="text-lead text-ink-300 mt-4">{document_.summary}</p>
           <p className="text-ink-300 mt-6 text-sm">Última actualización: {document_.updated}</p>
-        </Reveal>
+        </div>
       </Section>
 
       <Section tone="canvas" padding="lg">
@@ -77,7 +69,7 @@ export function LegalPage() {
                 <li key={section.heading}>
                   <a
                     href={`#seccion-${index + 1}`}
-                    className="text-ink-600 hover:text-brand-700 hover:border-brand-400 border-line block border-l-2 py-1.5 pl-3 text-sm transition-colors"
+                    className="text-ink-600 hover:text-brand-700 hover:border-brand-400 border-line flex min-h-11 items-center border-l-2 py-1.5 pl-3 text-sm transition-colors"
                   >
                     {section.heading}
                   </a>
@@ -88,10 +80,8 @@ export function LegalPage() {
 
           <div className="max-w-2xl">
             {document_.sections.map((section, index) => (
-              <Reveal
+              <section
                 key={section.heading}
-                as="section"
-                delay={index * 50}
                 id={`seccion-${index + 1}`}
                 className="border-line scroll-mt-32 border-t py-8 first:border-t-0 first:pt-0"
               >
@@ -103,7 +93,7 @@ export function LegalPage() {
                     {paragraph}
                   </p>
                 ))}
-              </Reveal>
+              </section>
             ))}
 
             <div className="bg-surface ring-line rounded-panel mt-10 p-7 ring-1">
@@ -111,7 +101,7 @@ export function LegalPage() {
                 ¿Tienes dudas sobre este documento? Escríbenos por WhatsApp o visítanos en la
                 sucursal.
               </p>
-              <ButtonLink to="/contacto" variant="outline" size="sm" className="mt-5">
+              <ButtonLink to="/contacto" variant="outline" className="mt-5">
                 Ir a contacto
               </ButtonLink>
             </div>

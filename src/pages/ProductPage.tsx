@@ -1,15 +1,14 @@
-import { ChevronRight } from 'lucide-react';
-import { useEffect } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { WhatsAppIcon } from '../components/icons/SocialIcons';
+import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { AddToListControl } from '../components/product/AddToListControl';
+import { DeliveryInfo } from '../components/product/DeliveryInfo';
 import { ProductGrid } from '../components/product/ProductGrid';
 import { ProductPrice } from '../components/product/ProductPrice';
 import { ProductThumb } from '../components/product/ProductThumb';
 import { ButtonAnchor, ButtonLink } from '../components/ui/Button';
 import { ShareButton } from '../components/ui/ShareButton';
 import { getBrandById } from '../data/brands';
-import { getCategoryBySlug } from '../data/categories';
 import { getProductById, getProductsByCategory } from '../data/products';
 import { sortByRelevance } from '../lib/catalog-search';
 import { productPath, SITE_URL } from '../lib/links';
@@ -33,10 +32,6 @@ export function ProductPage() {
   const { pathname } = useLocation();
   const product = getProductById(id);
 
-  useEffect(() => {
-    document.title = `${product?.name ?? 'Producto no encontrado'} — Buda Beauty`;
-  }, [product]);
-
   if (!product) {
     return (
       <section aria-labelledby="producto-404-title" className="shell py-12">
@@ -59,51 +54,36 @@ export function ProductPage() {
   if (pathname !== path) return <Navigate to={path} replace />;
 
   const brand = getBrandById(product.brandId);
-  const category = getCategoryBySlug(product.categorySlug);
 
   return (
     <div className="shell flex flex-col gap-12 pt-4 pb-10 sm:pt-8">
       <article aria-labelledby="producto-title">
-        <nav aria-label="Ruta de navegación">
-          <ol className="text-ink-500 flex items-center gap-1.5 text-xs font-medium">
-            <li>
-              <Link to="/catalogo" className="hover:text-ink-900 inline-block py-1.5">
-                Catálogo
-              </Link>
-            </li>
-            {category && (
-              <>
-                <li aria-hidden="true">
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </li>
-                <li>
-                  <Link
-                    to={`/categoria/${category.slug}`}
-                    className="hover:text-ink-900 inline-block py-1.5"
-                  >
-                    {category.name}
-                  </Link>
-                </li>
-              </>
-            )}
-          </ol>
-        </nav>
+        <Breadcrumbs />
 
         <div className="mt-2 grid gap-6 md:grid-cols-2 md:gap-10">
           <ProductThumb
             product={product}
-            alt={product.name}
+            alt={product.title}
             eager
+            fetchPriority="high"
+            sizes="(min-width: 768px) 480px, 80vw"
             className="rounded-panel ring-ink-900/[0.06] aspect-[4/3] w-full p-5 ring-1 md:aspect-square"
             iconClassName="h-14 w-14"
           />
           <div className="flex flex-col gap-2">
-            {brand && <p className="eyebrow text-ink-500">{brand.name}</p>}
+            {brand && (
+              <Link
+                to={`/marca/${brand.id}`}
+                className="eyebrow text-ink-600 hover:text-brand-700 flex min-h-11 min-w-11 items-center self-start"
+              >
+                {brand.name}
+              </Link>
+            )}
             <h1
               id="producto-title"
               className="font-display text-display-md text-ink-900 font-medium wrap-anywhere"
             >
-              {product.name}
+              {product.title}
             </h1>
             <p className="text-ink-500 text-sm tabular-nums">Clave {product.sku}</p>
             <ProductPrice product={product} className="text-2xl" />
@@ -113,7 +93,12 @@ export function ProductPage() {
                 : 'Te confirmamos precio y existencias por WhatsApp.'}
             </p>
             <div className="mt-3 flex max-w-sm flex-col gap-2.5">
-              {!product.soldOut && <AddToListControl product={product} />}
+              {/* Smaller screens have it in ProductBar, always in view. */}
+              {!product.soldOut && (
+                <div className="hidden lg:block">
+                  <AddToListControl product={product} />
+                </div>
+              )}
               <ButtonAnchor
                 href={buildWhatsappHref(productWhatsappMessage(product))}
                 target="_blank"
@@ -123,13 +108,17 @@ export function ProductPage() {
                 <WhatsAppIcon className="h-4 w-4" aria-hidden="true" />
                 Preguntar por WhatsApp
               </ButtonAnchor>
-              <ShareButton label="Compartir" title={product.name} url={SITE_URL + path} />
+              <ShareButton label="Compartir" title={product.title} url={SITE_URL + path} />
               {parseShade(product) && (
-                <ButtonLink to={`/tonos?marca=${product.brandId}`} variant="ghost">
+                <ButtonLink to={`/tonos/${product.brandId}`} variant="ghost">
                   Ver todos los tonos {brand?.name}
                 </ButtonLink>
               )}
             </div>
+            {product.description && (
+              <p className="text-ink-700 mt-4 max-w-prose leading-relaxed">{product.description}</p>
+            )}
+            <DeliveryInfo />
           </div>
         </div>
       </article>

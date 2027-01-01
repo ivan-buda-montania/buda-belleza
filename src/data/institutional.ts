@@ -1,13 +1,5 @@
-import { formatPrice } from '../lib/format';
 import type { Faq, Testimonial } from '../types/institutional';
-import {
-  branch,
-  branchHoursShort,
-  CREDIT_DAYS,
-  FREE_SHIPPING_MXN,
-  SHOP_NAME,
-  STORE_NAME,
-} from './business';
+import { branch, branchHoursShort, SHOP_NAME, STORE_NAME } from './business';
 
 /** Real, attributable quotes only. The home page hides the section while this is empty. */
 export const testimonials: Testimonial[] = [];
@@ -48,17 +40,13 @@ export const faqs: Faq[] = [
   {
     id: 'faq-envio',
     question: '¿Cuánto cuesta el envío?',
-    answer: `El envío es gratis en pedidos desde ${formatPrice(FREE_SHIPPING_MXN)}. Para montos menores te confirmamos el costo por WhatsApp antes de que pagues.`,
+    answer:
+      'Depende de tu ciudad y de tu pedido. Te confirmamos el costo por WhatsApp antes de que pagues.',
   },
   {
     id: 'faq-recoger',
     question: '¿Puedo recoger mi pedido?',
     answer: `Sí, en ${SHOP_NAME}, ${branch.address}. Horario: ${branchHoursShort}. Espera nuestra confirmación antes de pasar.`,
-  },
-  {
-    id: 'faq-credito',
-    question: '¿Manejan crédito?',
-    answer: `Sí, manejamos crédito a ${CREDIT_DAYS} días. Pregúntanos por las condiciones en WhatsApp.`,
   },
   {
     id: 'faq-factura',

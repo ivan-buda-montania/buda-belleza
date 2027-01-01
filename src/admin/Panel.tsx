@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AdminCatalog, AdminProduct, ProductInput } from '../../backend/src/catalog';
 import { Logotype } from '../components/layout/Logotype';
 import { Button } from '../components/ui/Button';
-import { categoryDefinitions } from '../data/categories';
+import { categoryDefinitions } from '../data/category-definitions';
 import { mediaUrl } from '../data/source';
 import { cn } from '../lib/cn';
 import { formatInteger, formatPrice, formatProductCount } from '../lib/format';
@@ -616,7 +616,7 @@ export function Panel({ onSignOut }: PanelProps) {
             {pending === 1
               ? 'Un producto con cambios se verá en la tienda'
               : `${formatInteger(pending)} productos con cambios se verán en la tienda`}{' '}
-            en un par de minutos, con sus precios y los que estén agotados.
+            en unos 5 minutos, con sus precios y los que estén agotados.
           </p>
           <div className="mt-4 empty:hidden">
             <ErrorNote>{actionError}</ErrorNote>
@@ -630,7 +630,7 @@ export function Panel({ onSignOut }: PanelProps) {
                 const publication = await publish();
                 setCatalog((now) => now && { ...now, published: publication });
                 setDialog(undefined);
-                setToast({ message: 'Publicado. Se verá en un par de minutos.' });
+                setToast({ message: 'Publicado. Puede tardar 5 minutos en verse.' });
               })
             }
           >

@@ -1,5 +1,30 @@
 @import 'tailwindcss';
 
+/* Served from our own domain. The latin files cover Spanish; vite.config.ts preloads two. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('@fontsource-variable/playfair-display/files/playfair-display-latin-wght-italic.woff2')
+    format('woff2');
+}
+
 /* ============================================================================
    BUDA BELLEZA — "Editorial Atelier" design system
    Layer 1: primitives  ·  Layer 2: semantic tokens  ·  Layer 3: component vars
@@ -307,22 +332,6 @@
   }
 }
 
-/* Scroll-reveal primitive. `Reveal` toggles [data-revealed] via IntersectionObserver. */
-@utility reveal {
-  opacity: 0;
-  transform: translate3d(0, var(--reveal-y, 18px), 0) scale(var(--reveal-s, 1));
-  transition:
-    opacity 0.7s var(--ease-out-quint),
-    transform 0.7s var(--ease-out-quint);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
-
-  &[data-revealed='true'] {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -335,10 +344,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
   }
 }

@@ -1,12 +1,12 @@
 import { ShoppingCart, Trash2, X } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuote, type DeliveryMethod } from '../../context/quote-store';
+import { useQuote } from '../../context/quote-store';
 import { getBrandById } from '../../data/brands';
-import { branch } from '../../data/business';
+import { deliveryOptions } from '../../data/delivery';
 import { cn } from '../../lib/cn';
 import { lineTotal } from '../../lib/estimate';
-import { formatInteger, formatPrice } from '../../lib/format';
+import { formatPieceCount, formatPrice, formatProductCount } from '../../lib/format';
 import { productPath } from '../../lib/links';
 import { listLink } from '../../lib/list-link';
 import { savesOrders } from '../../lib/track';
@@ -21,11 +21,6 @@ import { QuantityStepper } from './QuantityStepper';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-const DELIVERY_OPTIONS: { value: DeliveryMethod; label: string }[] = [
-  { value: 'pickup', label: `Recoger en ${branch.city}` },
-  { value: 'shipping', label: 'Envío a domicilio' },
-];
 
 function OrderDetailsFields() {
   const { details, setDetails, close } = useQuote();
@@ -57,11 +52,11 @@ function OrderDetailsFields() {
         />
       </div>
 
-      <div role="radiogroup" aria-label="Entrega" className="mt-3 grid grid-cols-2 gap-2">
-        {DELIVERY_OPTIONS.map((option) => (
+      <div role="radiogroup" aria-label="Entrega" className="mt-3 flex flex-col gap-2">
+        {deliveryOptions.map((option) => (
           <label
             key={option.value}
-            className="border-line-strong text-ink-700 has-checked:border-brand-600 has-checked:bg-brand-50 has-checked:text-brand-700 has-focus-visible:outline-brand-600 flex min-h-11 cursor-pointer items-center justify-center rounded-xl border px-2 py-2 text-center text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+            className="border-line-strong has-checked:border-brand-600 has-checked:bg-brand-50 has-focus-visible:outline-brand-600 min-h-11 cursor-pointer rounded-xl border px-3.5 py-2 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
           >
             <input
               type="radio"
@@ -69,9 +64,12 @@ function OrderDetailsFields() {
               value={option.value}
               checked={details.delivery === option.value}
               onChange={() => setDetails({ delivery: option.value })}
-              className="sr-only"
+              className="peer sr-only"
             />
-            {option.label}
+            <span className="text-ink-800 peer-checked:text-brand-700 block text-sm font-medium">
+              {option.label}
+            </span>
+            <span className="text-ink-600 block text-xs">{option.detail}</span>
           </label>
         ))}
       </div>
@@ -181,7 +179,7 @@ export function QuoteDrawer() {
             <p className="text-ink-500 mt-1 text-xs">
               {itemCount === 0
                 ? 'Sin productos todavía'
-                : `${itemCount} ${itemCount === 1 ? 'producto' : 'productos'} · ${formatInteger(totalUnits)} piezas`}
+                : `${formatProductCount(itemCount)} · ${formatPieceCount(totalUnits)}`}
             </p>
           </div>
           <button
@@ -226,7 +224,7 @@ export function QuoteDrawer() {
               {lines.map(({ product, quantity }) => {
                 const total = lineTotal({ product, quantity });
                 return (
-                  <li key={product.id} className="flex gap-4 py-4">
+                  <li key={product.id} className="relative flex gap-4 py-4">
                     <ProductThumb
                       product={product}
                       className="ring-ink-900/[0.06] h-18 w-18 shrink-0 rounded-[0.875rem] p-1.5 ring-1"
@@ -237,9 +235,9 @@ export function QuoteDrawer() {
                         <Link
                           to={productPath(product)}
                           onClick={close}
-                          className="hover:text-brand-700"
+                          className="hover:text-brand-700 after:absolute after:inset-x-0 after:top-0 after:h-20"
                         >
-                          {product.name}
+                          {product.title}
                         </Link>
                       </p>
                       <p className="text-ink-500 mt-0.5 text-xs tabular-nums">
@@ -251,9 +249,9 @@ export function QuoteDrawer() {
                           Agotado por ahora
                         </p>
                       )}
-                      <div className="mt-2 flex items-center justify-between">
+                      <div className="relative mt-2 flex items-center justify-between">
                         <QuantityStepper
-                          productName={product.name}
+                          productName={product.title}
                           quantity={quantity}
                           onChange={(next) => changeQuantity(product.id, next)}
                           className="w-36"
@@ -261,7 +259,7 @@ export function QuoteDrawer() {
                         <button
                           type="button"
                           onClick={() => changeQuantity(product.id, 0)}
-                          aria-label={`Eliminar ${product.name} de mi lista`}
+                          aria-label={`Eliminar ${product.title} de mi lista`}
                           className="text-ink-500 hover:bg-danger-100 hover:text-danger-700 -mr-2 grid h-11 w-11 cursor-pointer place-items-center rounded-full transition-colors"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -273,12 +271,6 @@ export function QuoteDrawer() {
               })}
             </ul>
             <OrderDetailsFields />
-            <ShareButton
-              label="Compartir mi lista"
-              title="Mi lista de Buda Beauty"
-              url={listLink(lines)}
-              className="pb-5"
-            />
             <PastOrders />
           </div>
         )}
@@ -292,16 +284,26 @@ export function QuoteDrawer() {
 
             <OrderLink size="lg" className="mt-3 w-full px-4!" />
 
-            <button
-              type="button"
-              onClick={() => {
-                clear();
-                focusClose();
-              }}
-              className="text-ink-400 hover:text-danger-700 mx-auto mt-1 flex h-11 cursor-pointer items-center justify-center px-4 text-xs font-semibold transition-colors duration-250 ease-[var(--ease-out-quint)]"
-            >
-              Vaciar lista
-            </button>
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2">
+              <button
+                type="button"
+                onClick={() => {
+                  clear();
+                  focusClose();
+                }}
+                className="text-ink-700 hover:bg-danger-100 hover:text-danger-700 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors duration-250 ease-[var(--ease-out-quint)]"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                Vaciar lista
+              </button>
+              <ShareButton
+                iconOnly
+                label="Compartir mi lista"
+                title="Mi lista de Buda Beauty"
+                url={listLink(lines)}
+                className="contents"
+              />
+            </div>
           </div>
         )}
       </div>

@@ -1,9 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import writeExcelFile from 'write-excel-file/universal-single-thread';
-import { expect, test, whatsappFrom } from './fixtures';
+import { expect, test, whatsappFrom, withoutServerContent } from './fixtures';
 
-const BACKEND = 'http://localhost:5191';
+/** The same address as the site, as in production. */
+const BACKEND = 'http://localhost:4174';
 
 // They share one backend, so they run in order; each uses its own products.
 test.describe.configure({ mode: 'default' });
@@ -25,6 +26,7 @@ async function addProduct(page: Page, id: string, name: string) {
   await dialog.getByLabel('Nombre').fill(name);
   await dialog.getByLabel('Clave').fill(id);
   await dialog.getByLabel('Precio (MXN)').fill('129.50');
+  await dialog.getByLabel('Descripción').fill(`Descripción de ${id}.`);
   await dialog.getByRole('button', { name: 'Guardar' }).click();
   await expect(dialog).toBeHidden();
 }
@@ -32,7 +34,7 @@ async function addProduct(page: Page, id: string, name: string) {
 async function publish(page: Page) {
   await page.getByRole('button', { name: /^Publicar \(/ }).click();
   await page.getByRole('button', { name: 'Publicar ahora' }).click();
-  await expect(page.getByText('Publicado. Se verá en un par de minutos.')).toBeVisible();
+  await expect(page.getByText('Publicado. Puede tardar 5 minutos en verse.')).toBeVisible();
 }
 
 async function expectAccessible(page: Page) {
@@ -262,7 +264,9 @@ test('nothing reaches the store until it is published, and staff data never does
   expect(await published()).not.toMatch(/updatedBy|demo@local/);
 
   await page.goto('/catalogo?q=zeta+prueba+ocho');
-  await expect(page.getByRole('heading', { name: 'Zeta prueba ocho', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Zeta prueba ocho', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zeta prueba ocho');
+  await expect(page.getByText('Descripción de E2E-8.')).toBeVisible();
   await page.goto('/admin');
   await search(page, 'zeta prueba ocho');
   await list(page).first().getByRole('checkbox').check();
@@ -274,7 +278,10 @@ test('nothing reaches the store until it is published, and staff data never does
 });
 
 test('the store still works when the backend is down', async ({ page }) => {
-  await page.route(`${BACKEND}/**`, (route) => route.abort());
+  await withoutServerContent(page);
+  for (const path of ['api', 'catalog']) {
+    await page.route(`${BACKEND}/${path}/**`, (route) => route.abort());
+  }
   await page.goto('/catalogo');
   await expect(page.getByRole('button', { name: /^Añadir/ }).first()).toBeVisible();
 });
@@ -287,8 +294,7 @@ test('an order reaches WhatsApp and the panel, and its folio stays in the panel'
     page.goto('/catalogo?q=palabra+rarisima'),
   ]);
   await page.goto('/producto/5609/kuul-aceite-de-argan');
-  const product = page.getByRole('article', { name: 'KUUL ACEITE DE ARGAN' });
-  await product.getByRole('button', { name: /^Añadir/ }).click();
+  await page.getByRole('button', { name: 'Añadir Kuul Aceite de argán a mi lista' }).click();
   await page.getByRole('button', { name: /^Ver mi lista/ }).click();
   const drawer = page.getByRole('dialog', { name: 'Mi lista' });
   await expect(drawer.getByText(/guardamos tu lista y estos datos/)).toBeVisible();
@@ -330,11 +336,11 @@ test('an order reaches WhatsApp and the panel, and its folio stays in the panel'
 test('WhatsApp opens even when the order cannot be saved', async ({ page }) => {
   await page.route(`${BACKEND}/api/**`, (route) => route.abort());
   await page.goto('/producto/5609/kuul-aceite-de-argan');
-  const product = page.getByRole('article', { name: 'KUUL ACEITE DE ARGAN' });
-  await product.getByRole('button', { name: /^Añadir/ }).click();
+  await page.getByRole('button', { name: 'Añadir Kuul Aceite de argán a mi lista' }).click();
+  await page.getByRole('button', { name: /^Ver mi lista/ }).click();
   const { text } = await whatsappFrom(page, () =>
     page
-      .getByRole('region', { name: 'Mi lista' })
+      .getByRole('dialog', { name: 'Mi lista' })
       .getByRole('link', { name: 'Pedir por WhatsApp' })
       .click(),
   );

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { cn } from '../../lib/cn';
 import { unsplashSrcSet, unsplashUrl } from '../../lib/images';
 
@@ -17,8 +16,8 @@ interface SmartImageProps {
 }
 
 /**
- * Image with reserved space, a tinted placeholder and a fade-in on decode.
- * Keeps CLS at zero and avoids the grey-flash that makes catalogs feel cheap.
+ * Image with reserved space over a tinted placeholder, so nothing moves or flashes grey while it
+ * loads. It never waits for JavaScript to be visible.
  */
 export function SmartImage({
   id,
@@ -31,16 +30,11 @@ export function SmartImage({
   priority = false,
   faces = false,
 }: SmartImageProps) {
-  const [loaded, setLoaded] = useState(false);
-
   return (
     <div className={cn('bg-ink-100 relative overflow-hidden', wrapperClassName)}>
       <div
         aria-hidden="true"
-        className={cn(
-          'from-ink-100 via-ink-50 to-brand-50/60 absolute inset-0 bg-gradient-to-br transition-opacity duration-700',
-          loaded ? 'opacity-0' : 'opacity-100',
-        )}
+        className="from-ink-100 via-ink-50 to-brand-50/60 absolute inset-0 bg-gradient-to-br"
       />
       <img
         src={unsplashUrl(id, { width, height, faces })}
@@ -52,12 +46,7 @@ export function SmartImage({
         loading={priority ? 'eager' : 'lazy'}
         decoding={priority ? 'sync' : 'async'}
         fetchPriority={priority ? 'high' : 'auto'}
-        onLoad={() => setLoaded(true)}
-        className={cn(
-          'relative h-full w-full object-cover transition-opacity duration-700 ease-[var(--ease-out-quint)]',
-          loaded ? 'opacity-100' : 'opacity-0',
-          className,
-        )}
+        className={cn('relative h-full w-full object-cover', className)}
       />
     </div>
   );

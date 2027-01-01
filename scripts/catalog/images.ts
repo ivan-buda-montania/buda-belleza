@@ -14,7 +14,8 @@
  *    proposals and are recomputed each run; set them to "approved" (published), "rejected" (that
  *    image is wrong; another may be proposed next run) or "none" (never look for this product
  *    again, e.g. sachets or names too vague to identify). Only approved photos are published.
- * 4. Downloads each image once, resized to at most 800px, as WebP in public/products/.
+ * 4. Downloads each image once, resized to at most 800px, as WebP in public/products/, plus a
+ *    480px version for cards.
  */
 
 import { createHash } from 'node:crypto';
@@ -23,6 +24,7 @@ import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import sharp from 'sharp';
 import type { CatalogFile } from '../../src/types/product.ts';
+import { writeSmallPhotos } from './small-photos.ts';
 
 const CATALOG = resolve('src/data/catalog.json');
 const MAPPING = resolve('scripts/catalog/product-images.json');
@@ -529,8 +531,9 @@ async function main(): Promise<void> {
     Object.values(mapping).flatMap((e) => (hasPhoto(e) && e.file ? [e.file] : [])),
   );
   for (const file of readdirSync(OUT_DIR)) {
-    if (file.endsWith('.webp') && !used.has(file)) rmSync(resolve(OUT_DIR, file));
+    if (/^[0-9a-f]{12}\.webp$/.test(file) && !used.has(file)) rmSync(resolve(OUT_DIR, file));
   }
+  await writeSmallPhotos(OUT_DIR);
 
   const sorted = Object.fromEntries(Object.entries(mapping).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(MAPPING, `${JSON.stringify(sorted, null, 2)}\n`);

@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { structuredData } from './src/data/structured-data.ts';
 
+/** Used by the first text on every page. */
+const FONTS = ['inter-latin-wght-normal', 'playfair-display-latin-wght-normal'];
+
 /** Preloads what main.tsx is about to import, so the browser doesn't discover it in steps. */
 function preloadApp(backendUrl: string | undefined): Plugin {
   return {
@@ -19,7 +22,22 @@ function preloadApp(backendUrl: string | undefined): Plugin {
         if (bundled) scripts.add(bundled.fileName);
       }
       for (const known of [entry?.fileName ?? '', ...(entry?.imports ?? [])]) scripts.delete(known);
+      const fonts = Object.keys(bundle ?? {}).filter((file) =>
+        FONTS.some((font) => file.includes(font)),
+      );
+      if (fonts.length !== FONTS.length) throw new Error('preload-app: fonts not found');
       return [
+        ...fonts.map((file) => ({
+          tag: 'link',
+          attrs: {
+            rel: 'preload',
+            as: 'font',
+            type: 'font/woff2',
+            crossorigin: true,
+            href: `/${file}`,
+          },
+          injectTo: 'head' as const,
+        })),
         ...[...scripts].map((file) => ({
           tag: 'link',
           attrs: { rel: 'modulepreload', crossorigin: true, href: `/${file}` },
@@ -59,7 +77,12 @@ function businessData(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
-  return { plugins: [react(), tailwindcss(), businessData(), preloadApp(env.VITE_BACKEND_URL)] };
+  return {
+    plugins: [react(), tailwindcss(), businessData(), preloadApp(env.VITE_BACKEND_URL)],
+    // src/entry-server.tsx becomes one file that runs anywhere, without the site's photos.
+    ssr: { noExternal: true },
+    build: { copyPublicDir: !isSsrBuild },
+  };
 });

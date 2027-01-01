@@ -1,0 +1,28 @@
+# Buda Beauty
+
+> Tienda en línea de Distribuidora de Belleza Coco, en Ciudad Madero, Tamaulipas, México. Vende tintes, peróxidos, tratamientos capilares, shampoos y productos de barbería a salones, barberías y público en general.
+
+- Cómo se compra: se arma una lista en el sitio y se envía por WhatsApp. El precio y las existencias se confirman en el chat; el sitio no cobra en línea ni pide crear una cuenta.
+- Entrega: a domicilio en Tampico, Ciudad Madero y Altamira, o recoger en la sucursal. A otras ciudades el envío se cotiza por WhatsApp.
+- Sucursal: Benito Juárez 105A Sur, Zona Centro, 89400 Ciudad Madero, Tamaulipas.
+- Horario: lunes a sábado de 9:00 a 19:00; domingo de 12:00 a 17:00.
+- Teléfono y WhatsApp: +52 833 105 7952.
+
+## Productos
+
+- [Catálogo completo](https://buda.beauty/catalogo)
+- [Tintes y color](https://buda.beauty/categoria/tintes): tintes, decolorantes y peróxidos
+- [Tonos de tinte por número y nivel](https://buda.beauty/tonos)
+- [Tratamiento capilar](https://buda.beauty/categoria/capilar): shampoos, mascarillas, ampolletas y matizadores
+- [Barbería](https://buda.beauty/categoria/barberia)
+- [Marcas](https://buda.beauty/marcas)
+
+## Información
+
+- [Precio de mayoreo](https://buda.beauty/mayoristas)
+- [Contacto y cómo llegar](https://buda.beauty/contacto)
+- [Política de envíos](https://buda.beauty/politica-de-envios)
+
+## Optional
+
+- [Mapa del sitio](https://buda.beauty/sitemap.xml): todos los productos

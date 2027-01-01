@@ -1,4 +1,5 @@
-import { branch, SHOP_NAME, STORE_NAME } from './business';
+import { branch, LOCAL_DELIVERY, SHOP_NAME } from './business';
+import { legalPages, type LegalSlug } from './legal-pages';
 
 export interface LegalSection {
   heading: string;
@@ -6,7 +7,7 @@ export interface LegalSection {
 }
 
 export interface LegalDocument {
-  slug: string;
+  slug: LegalSlug;
   title: string;
   eyebrow: string;
   summary: string;
@@ -17,11 +18,9 @@ export interface LegalDocument {
 export const legalDocuments: LegalDocument[] = [
   {
     slug: 'aviso-de-privacidad',
-    title: 'Aviso de privacidad',
+    ...legalPages['aviso-de-privacidad'],
     eyebrow: 'Legal',
-    summary:
-      'Cómo Buda Belleza S.A. de C.V. recaba, usa y protege los datos personales de sus clientes.',
-    updated: '30 de diciembre de 2026',
+    updated: '31 de diciembre de 2026',
     sections: [
       {
         heading: 'Responsable',
@@ -36,13 +35,13 @@ export const legalDocuments: LegalDocument[] = [
           'Cuando tocas «Pedir por WhatsApp» guardamos tu pedido: los productos y, si los escribiste, tu nombre, tu ciudad y la forma de entrega. Lo conservamos 12 meses para atenderlo y darle seguimiento; después se elimina automáticamente, y unas semanas más tarde también de los respaldos. Puedes pedirnos que lo eliminemos antes. Se guarda en servidores de Amazon Web Services en Estados Unidos, que solo lo almacena por nuestra cuenta.',
           'También contamos cuántas búsquedas, productos añadidos y toques a WhatsApp hay en el sitio, y qué se busca, sin identificarte.',
           'Tu lista de productos, tus pedidos anteriores, tu nombre y tu ciudad se conservan en tu propio navegador para que no tengas que escribirlos de nuevo.',
-          'Solo si solicitas factura o crédito te pediremos RFC, datos fiscales o referencias comerciales. No recabamos datos personales sensibles.',
+          'Solo si solicitas factura te pediremos RFC y datos fiscales. No recabamos datos personales sensibles.',
         ],
       },
       {
         heading: 'Finalidades',
         body: [
-          'Finalidades primarias: responder tu mensaje, confirmar precios y existencias, entregar tu pedido, emitir facturas CFDI y evaluar solicitudes de crédito.',
+          'Finalidades primarias: responder tu mensaje, confirmar precios y existencias, entregar tu pedido y emitir facturas CFDI.',
           'Finalidades secundarias: enviarte novedades y promociones. Puedes oponerte a estas últimas en cualquier momento.',
         ],
       },
@@ -68,10 +67,9 @@ export const legalDocuments: LegalDocument[] = [
   },
   {
     slug: 'terminos-de-venta',
-    title: 'Términos de venta',
+    ...legalPages['terminos-de-venta'],
     eyebrow: 'Legal',
-    summary: `Condiciones comerciales aplicables a las compras en ${STORE_NAME}, la tienda en línea de ${SHOP_NAME}.`,
-    updated: '30 de diciembre de 2026',
+    updated: '31 de diciembre de 2026',
     sections: [
       {
         heading: 'Quién puede comprar',
@@ -87,10 +85,8 @@ export const legalDocuments: LegalDocument[] = [
         ],
       },
       {
-        heading: 'Pago y crédito',
-        body: [
-          'Las formas de pago se confirman por WhatsApp al cerrar tu pedido. Manejamos crédito a 30 días, sujeto a revisión.',
-        ],
+        heading: 'Pago',
+        body: ['Las formas de pago se confirman por WhatsApp al cerrar tu pedido.'],
       },
       {
         heading: 'Facturación',
@@ -115,21 +111,21 @@ export const legalDocuments: LegalDocument[] = [
   },
   {
     slug: 'politica-de-envios',
-    title: 'Política de envíos',
+    ...legalPages['politica-de-envios'],
     eyebrow: 'Legal',
-    summary: 'Tiempos, costos, recolección y qué hacer si tu pedido llega incompleto o dañado.',
-    updated: '30 de diciembre de 2026',
+    updated: '31 de diciembre de 2026',
     sections: [
       {
-        heading: 'Tiempos de entrega',
+        heading: 'Zona y tiempos de entrega',
         body: [
+          `Entregamos en ${LOCAL_DELIVERY}. A otras ciudades cotizamos el envío por WhatsApp.`,
           'El tiempo de entrega depende de tu ciudad y de las existencias. Te lo confirmamos por WhatsApp junto con tu pedido.',
         ],
       },
       {
         heading: 'Costos',
         body: [
-          'El envío es gratis en pedidos desde $6,000 MXN. Por debajo de ese monto te confirmamos el costo antes de que pagues.',
+          'El costo de envío depende de tu ciudad y de tu pedido. Te lo confirmamos por WhatsApp antes de que pagues.',
         ],
       },
       {

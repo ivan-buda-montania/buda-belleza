@@ -1,18 +1,27 @@
 # Panel y servidor
 
-Todo lo que necesita `/admin`, como código. Nada de esto corre en Vercel.
+Todo lo que necesita `/admin`, como código.
 
 ```
-Cliente ──► CloudFront ─┬─ /            sitio (S3)
+Cliente ──► CloudFront ─┬─ /, /categoria/… páginas (Lambda)
+                        ├─ /assets/*, *.*   archivos del sitio (S3)
                         ├─ /products/*  fotos (S3)
                         ├─ /catalog/*   catálogo publicado (S3)
-                        ├─ /producto/*  vista previa para WhatsApp y Google (Lambda)
 Personal ─► Cognito ────┴─ /api/*       API Gateway ► Lambda ► DynamoDB
 ```
 
 La tienda solo lee `catalog/catalog.json`; nunca consulta la base. Guardar en el panel cambia
 DynamoDB, y **Publicar** escribe ese archivo. Los precios y los agotados
 se publican con él.
+
+Cada página sale del servidor ya escrita, con su título, descripción y dirección oficial, y lo que no
+existe responde 404 (`src/pages.ts`; los textos, en `../src/lib/page-head.ts`). El contenido lo
+escriben los mismos componentes del sitio (`../src/entry-server.tsx`), y la página lleva dentro el
+catálogo con el que se escribió. Si algo falla al escribirla, sale vacía y la escribe el navegador.
+
+CloudFront guarda cada página 5 minutos, así que lo publicado tarda hasta eso en verse. Si el servidor
+falla, muestra la última copia hasta por un día. De la dirección solo cuentan los filtros y la búsqueda
+(`PAGE_QUERY`): los códigos de campañas no crean copias.
 
 ## Probar en esta computadora (sin AWS)
 
@@ -22,13 +31,19 @@ npm run admin                  # servidor local; datos en .local/ (no se sube)
 npm run admin:site             # en otra terminal: http://localhost:5173/admin
 ```
 
+Para ver la tienda como en producción, con las páginas escritas por el servidor:
+
+```bash
+npm run build:aws && npm run admin -- --site   # http://localhost:5190
+```
+
 Usuario `demo@local.test`, contraseña `demo-local`. Solo existen en el servidor local.
 
 ## Pruebas
 
 ```bash
 npm --prefix backend run check   # tipos
-npm --prefix backend test        # permisos, reglas del catálogo e infraestructura
+npm --prefix backend test        # permisos, catálogo, infraestructura y el paquete de Lambda
 docker run -d --rm --name bb-dynamo -p 127.0.0.1:8000:8000 amazon/dynamodb-local
 npm --prefix backend run test:dynamo
 docker stop bb-dynamo
@@ -65,8 +80,8 @@ aws cognito-idp admin-add-user-to-group --user-pool-id POOL --username CORREO --
 Quitar el acceso: `aws cognito-idp admin-disable-user --user-pool-id POOL --username CORREO`. Una
 sesión abierta puede seguir hasta una hora.
 
-Conectar el sitio de Vercel: instalar con `-c allowedOrigins=https://SITIO` (varios, separados por
-comas), definir `VITE_BACKEND_URL=https://buda.beauty` en Vercel y volver a desplegar. Sin esa variable, el sitio usa el catálogo incluido y `/admin` queda apagado.
+La copia del sitio en Vercel ya no muestra la tienda: `vercel.json` manda cada dirección a la misma en
+`https://buda.beauty` (301), para que haya una sola.
 
 ## Respaldos
 

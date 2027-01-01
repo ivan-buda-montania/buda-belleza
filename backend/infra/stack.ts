@@ -25,6 +25,7 @@ import { HttpJwtAuthorizer } from 'aws-cdk-lib/aws-apigatewayv2-authorizers';
 import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations';
 import type { Construct } from 'constructs';
 import { PUBLIC_ROUTES, STAFF_GROUP } from '../src/api.ts';
+import { PAGE_QUERY } from '../src/pages.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 
@@ -33,20 +34,13 @@ const WWW = `www.${DOMAIN}`;
 /** Marks everything we pay for, so the budget leaves out the account's other projects. */
 const PROJECT = 'buda-belleza';
 
-/**
- * Sends www to the main address; page URLs have no extension and are served by the app shell,
- * except product pages, which the backend fills in.
- */
+/** One address for the store: sends www, and the app shell's own file name, to the main one. */
 const VIEWER_REQUEST = `
 function handler(event) {
   var request = event.request;
   var host = request.headers.host ? request.headers.host.value : '';
-  if (host !== '${WWW}') {
-    if (request.uri.indexOf('.') === -1 && request.uri.indexOf('/producto/') !== 0) {
-      request.uri = '/index.html';
-    }
-    return request;
-  }
+  var uri = request.uri === '/index.html' ? '/' : request.uri;
+  if (host !== '${WWW}' && uri === request.uri) return request;
 
   var params = [];
   for (var key in request.querystring) {
@@ -54,7 +48,7 @@ function handler(event) {
     var values = entry.multiValue || [entry];
     for (var i = 0; i < values.length; i++) params.push(key + '=' + values[i].value);
   }
-  var location = 'https://${DOMAIN}' + request.uri + (params.length ? '?' + params.join('&') : '');
+  var location = 'https://${DOMAIN}' + uri + (params.length ? '?' + params.join('&') : '');
   return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: location } } };
 }
 `;
@@ -90,7 +84,7 @@ export class BudaBellezaStack extends Stack {
         { allowedMethods: [s3.HttpMethods.POST], allowedOrigins: ['*'], allowedHeaders: ['*'] },
       ],
     });
-    const apiEndpoint = this.addBackend(bucket, props);
+    const { apiEndpoint, pageRoutes } = this.addBackend(bucket, props);
 
     // ── CDN ─────────────────────────────────────────────────────────────────
     const zone = route53.HostedZone.fromHostedZoneAttributes(this, 'Zone', {
@@ -105,7 +99,7 @@ export class BudaBellezaStack extends Stack {
           eventType: cloudfront.FunctionEventType.VIEWER_REQUEST,
           function: new cloudfront.Function(this, 'RedirectWww', {
             runtime: cloudfront.FunctionRuntime.JS_2_0,
-            comment: 'Redirect www to buda.beauty and serve pages from the app shell',
+            comment: 'Redirect www and /index.html to buda.beauty',
             code: cloudfront.FunctionCode.fromInline(VIEWER_REQUEST),
           }),
         },
@@ -120,10 +114,19 @@ export class BudaBellezaStack extends Stack {
     const htmlCache = new cloudfront.CachePolicy(this, 'HtmlCachePolicy', {
       defaultTtl: Duration.minutes(5),
       minTtl: Duration.seconds(0),
-      maxTtl: Duration.hours(1),
+      // How long the last good copy of a page can stand in while the backend fails.
+      maxTtl: Duration.days(1),
+      // At most 10, the quota of a policy. Tracking codes in shared links reuse the same copy.
+      queryStringBehavior: cloudfront.CacheQueryStringBehavior.allowList(...PAGE_QUERY),
       enableAcceptEncodingBrotli: true,
       enableAcceptEncodingGzip: true,
     });
+    const page = {
+      ...site,
+      origin: api,
+      cachePolicy: htmlCache,
+      responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+    };
     const distribution = new cloudfront.Distribution(this, 'SiteDistribution', {
       comment: 'Buda Belleza website',
       domainNames: [DOMAIN, WWW],
@@ -136,25 +139,16 @@ export class BudaBellezaStack extends Stack {
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
       httpVersion: cloudfront.HttpVersion.HTTP2_AND_3,
       minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
-      defaultRootObject: 'index.html',
       // No custom error pages: they would also replace the API's own errors.
-      defaultBehavior: {
-        ...site,
-        cachePolicy: htmlCache,
-        responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
-      },
+      // The backend writes every page: its title, description and status, for WhatsApp and Google.
+      defaultBehavior: page,
       additionalBehaviors: {
         '/assets/*': site,
         '/media/*': site,
         '/products/*': shared,
         '/catalog/*': shared,
-        // The app shell plus each product's title, photo and price, for WhatsApp and Google.
-        '/producto/*': {
-          ...site,
-          origin: api,
-          cachePolicy: htmlCache,
-          responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
-        },
+        // Before the files below: product codes can have dots.
+        '/producto/*': page,
         '/api/*': {
           origin: api,
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
@@ -162,8 +156,16 @@ export class BudaBellezaStack extends Stack {
           cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
           originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
         },
+        // Page addresses have no dots; files do: robots.txt, sitemap.xml, favicon.svg…
+        '*.*': {
+          ...site,
+          cachePolicy: htmlCache,
+          responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+        },
       },
     });
+    // Visitors must not reach the backend for a page before it can answer.
+    distribution.node.addDependency(...pageRoutes);
     const target = route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution));
     new route53.ARecord(this, 'ApexAliasA', { zone, target });
     new route53.AaaaRecord(this, 'ApexAliasAaaa', { zone, target });
@@ -201,7 +203,7 @@ export class BudaBellezaStack extends Stack {
     new CfnOutput(this, 'BucketName', { value: bucket.bucketName });
   }
 
-  /** Installs the panel's services and returns the API's address. */
+  /** Installs the panel's services and returns the API's address and its public page routes. */
   private addBackend(bucket: s3.Bucket, props: BudaBellezaStackProps) {
     // ── Data ────────────────────────────────────────────────────────────────
     const table = new dynamodb.TableV2(this, 'Table', {
@@ -260,10 +262,26 @@ export class BudaBellezaStack extends Stack {
       depsLockFilePath: join(ROOT, 'backend/package-lock.json'),
       runtime: lambda.Runtime.NODEJS_22_X,
       architecture: lambda.Architecture.ARM_64,
-      memorySize: 512,
+      // It also writes the pages, and Lambda gives CPU in proportion to memory.
+      memorySize: 1024,
       timeout: Duration.seconds(15),
       environment: { TABLE_NAME: table.tableName, MEDIA_BUCKET: bucket.bucketName },
-      bundling: { minify: true, format: nodejs.OutputFormat.CJS, externalModules: [] },
+      bundling: {
+        minify: true,
+        format: nodejs.OutputFormat.CJS,
+        externalModules: [],
+        // The ES modules of each package: only what is used gets in.
+        mainFields: ['module', 'main'],
+        // The store itself, built as in `npm run build:aws`.
+        esbuildArgs: {
+          '--alias': [`site=${join(ROOT, 'src/entry-server.tsx')}`],
+          '--jsx': 'automatic',
+        },
+        define: {
+          'import.meta.env.VITE_BACKEND_URL': JSON.stringify('/'),
+          'process.env.NODE_ENV': JSON.stringify('production'),
+        },
+      },
       logGroup: new logs.LogGroup(this, 'ApiLogs', {
         retention: logs.RetentionDays.ONE_MONTH,
         removalPolicy: RemovalPolicy.DESTROY,
@@ -320,12 +338,15 @@ export class BudaBellezaStack extends Stack {
     );
     for (const route of publicRoutes) liveStage.node.addDependency(route);
 
-    // Public: product pages, built only from published files.
-    httpApi.addRoutes({
-      path: '/producto/{proxy+}',
-      methods: [apigw.HttpMethod.GET, apigw.HttpMethod.HEAD],
-      integration,
-    });
+    // Public: the store's pages, built only from published files. API Gateway picks the most
+    // specific route, so /api/ keeps its own.
+    const pageRoutes = ['/', '/{proxy+}'].flatMap((path) =>
+      httpApi.addRoutes({
+        path,
+        methods: [apigw.HttpMethod.GET, apigw.HttpMethod.HEAD],
+        integration,
+      }),
+    );
 
     // Public identifiers the panel needs to sign in. `prune: false` protects the catalog.
     new deployment.BucketDeployment(this, 'PanelConfig', {
@@ -374,6 +395,6 @@ export class BudaBellezaStack extends Stack {
     new CfnOutput(this, 'TableName', { value: table.tableName });
     new CfnOutput(this, 'UserPoolId', { value: userPool.userPoolId });
 
-    return httpApi.apiEndpoint;
+    return { apiEndpoint: httpApi.apiEndpoint, pageRoutes };
   }
 }

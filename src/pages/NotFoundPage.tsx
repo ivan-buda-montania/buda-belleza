@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { categoryIconMap } from '../components/icons/categoryIconMap';
 import { ButtonLink } from '../components/ui/Button';
 import { Eyebrow } from '../components/ui/Eyebrow';
-import { Reveal } from '../components/ui/Reveal';
 import { Section } from '../components/ui/Section';
 import { categories } from '../data/categories';
 
@@ -20,7 +19,7 @@ export function NotFoundPage() {
             404
           </span>
 
-          <Reveal className="flex flex-col items-center gap-5 pt-16 sm:pt-24" y={22}>
+          <div className="flex flex-col items-center gap-5 pt-16 sm:pt-24">
             <Eyebrow tone="muted">Página no encontrada</Eyebrow>
             <h1
               id="error-404-title"
@@ -42,9 +41,9 @@ export function NotFoundPage() {
                 <ArrowRight className="h-4 w-4 transition-transform duration-250 ease-[var(--ease-out-quint)] group-hover/btn:translate-x-1" />
               </ButtonLink>
             </div>
-          </Reveal>
+          </div>
 
-          <Reveal delay={140} className="mt-14 flex w-full flex-col items-center gap-7" y={14}>
+          <div className="mt-14 flex w-full flex-col items-center gap-7">
             <div aria-hidden="true" className="rule-fade w-full max-w-xl" />
             <p className="eyebrow text-ink-500">O entra directo a una especialidad</p>
             <nav aria-label="Categorías del catálogo" className="w-full">
@@ -78,7 +77,7 @@ export function NotFoundPage() {
               </Link>
               .
             </p>
-          </Reveal>
+          </div>
         </div>
       </div>
     </Section>

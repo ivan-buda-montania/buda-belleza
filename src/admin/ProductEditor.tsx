@@ -1,6 +1,7 @@
 import { Camera, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import {
+  MAX_DESCRIPTION,
   parseProduct,
   type AdminProduct,
   type Brand,
@@ -8,7 +9,7 @@ import {
 } from '../../backend/src/catalog';
 import { FormField } from '../components/forms/FormField';
 import { Button } from '../components/ui/Button';
-import { categoryDefinitions } from '../data/categories';
+import { categoryDefinitions } from '../data/category-definitions';
 import { mediaUrl } from '../data/source';
 import { cn } from '../lib/cn';
 import type { CategorySlug } from '../types/category';
@@ -255,6 +256,16 @@ export function ProductEditor({
             onChange={(event) => setNewBrand(event.target.value)}
           />
         )}
+        <FormField
+          id="producto-descripcion"
+          name="description"
+          label="Descripción"
+          hint={`Opcional. Qué es y para qué sirve, según el empaque. Hasta ${MAX_DESCRIPTION} letras.`}
+          value={draft.description ?? ''}
+          onChange={(event) => update({ description: event.target.value })}
+        >
+          <textarea rows={4} className="resize-y py-3" />
+        </FormField>
         <div className="grid gap-2 sm:grid-cols-2">
           <Switch
             label="Visible en la tienda"

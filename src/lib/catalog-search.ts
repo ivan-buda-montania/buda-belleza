@@ -1,19 +1,29 @@
 import { getBrandById } from '../data/brands';
 import { categories, getCategoryBySlug } from '../data/categories';
 import { products } from '../data/products';
+import { fromCatalog } from '../data/source';
 import type { Product } from '../types/product';
 import { createSearch, tokenize } from './search';
 
-/** One index shared by the search bar, the catalog and its facet counts. */
-export const searchCatalog = createSearch(
-  products.map((product) => ({
-    id: product.id,
-    name: product.name,
-    sku: product.sku,
-    brand: getBrandById(product.brandId)?.name,
-    category: getCategoryBySlug(product.categorySlug)?.name,
-  })),
-);
+const createIndex = () =>
+  createSearch(
+    products.map((product) => ({
+      id: product.id,
+      // Both spellings: "perox 20v" and "peróxido 20 vol", "8.1" and "rubio claro".
+      name: `${product.name} ${product.title}`,
+      sku: product.sku,
+      brand: getBrandById(product.brandId)?.name,
+      category: getCategoryBySlug(product.categorySlug)?.name,
+    })),
+  );
+
+let index: ReturnType<typeof createSearch> | undefined;
+fromCatalog(() => {
+  index = undefined;
+});
+
+/** One index shared by the search bar, the catalog and its facet counts, made on first use. */
+export const searchCatalog = (query: string) => (index ??= createIndex())(query);
 
 export function productMatches(product: Product, query: string) {
   return query.trim() === '' || searchCatalog(query).scores.has(product.id);

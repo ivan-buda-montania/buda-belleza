@@ -1,15 +1,13 @@
-import { ChevronRight } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useMemo } from 'react';
+import { useParams } from 'react-router-dom';
 import { CategoryLinkCard } from '../components/catalog/CategoryLinkCard';
-import { PagedProductGrid } from '../components/catalog/PagedProductGrid';
-import { SortSelect } from '../components/catalog/SortSelect';
+import { FilteredGrid } from '../components/catalog/FilteredGrid';
 import { WhatsAppIcon } from '../components/icons/SocialIcons';
+import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { ButtonAnchor, ButtonLink } from '../components/ui/Button';
 import { categories, getCategoryBySlug } from '../data/categories';
+import { publishedGuides } from '../data/guide-pages';
 import { getProductsByCategory } from '../data/products';
-import { formatProductCount } from '../lib/format';
-import { sortProducts, type SortKey } from '../lib/sort';
 import { buildWhatsappHref, categoryWhatsappMessage } from '../lib/whatsapp';
 
 function CategoryList({ exclude }: { exclude?: string }) {
@@ -47,39 +45,17 @@ function CategoryNotFound() {
 export function CategoryPage() {
   const { slug } = useParams<{ slug: string }>();
   const category = slug ? getCategoryBySlug(slug) : undefined;
-  const [sort, setSort] = useState<SortKey>('relevancia');
-
-  const sorted = useMemo(
-    () => (category ? sortProducts(getProductsByCategory(category.slug), sort) : []),
-    [category, sort],
+  const products = useMemo(
+    () => (category ? getProductsByCategory(category.slug) : []),
+    [category],
   );
-
-  useEffect(() => {
-    document.title = category
-      ? `${category.name} — Buda Beauty`
-      : 'Categoría no encontrada — Buda Beauty';
-  }, [category]);
 
   if (!category) return <CategoryNotFound />;
 
   return (
     <div className="shell flex flex-col gap-12 pt-4 pb-10 sm:pt-8">
       <section aria-labelledby="categoria-title">
-        <nav aria-label="Ruta de navegación">
-          <ol className="text-ink-500 flex items-center gap-1.5 text-xs font-medium">
-            <li>
-              <Link to="/catalogo" className="hover:text-ink-900 inline-block py-1.5">
-                Catálogo
-              </Link>
-            </li>
-            <li aria-hidden="true">
-              <ChevronRight className="h-3.5 w-3.5" />
-            </li>
-            <li aria-current="page" className="text-ink-900">
-              {category.name}
-            </li>
-          </ol>
-        </nav>
+        <Breadcrumbs />
 
         <div className="mt-1 mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
@@ -89,21 +65,36 @@ export function CategoryPage() {
             >
               {category.name}
             </h1>
-            <p className="text-ink-600 mt-1 text-sm">
-              {category.tagline} · {formatProductCount(category.productCount)}
-            </p>
+            <p className="text-ink-600 mt-1 text-sm">{category.tagline}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {category.slug === 'tintes' && (
-              <ButtonLink to="/tonos" variant="ink">
-                Elegir por tono
-              </ButtonLink>
-            )}
-            <SortSelect value={sort} onChange={setSort} />
-          </div>
+          {category.slug === 'tintes' && (
+            <ButtonLink to="/tonos" variant="ink">
+              Elegir por tono
+            </ButtonLink>
+          )}
         </div>
 
-        <PagedProductGrid products={sorted} resetKey={`${category.slug}-${sort}`} columns={4} />
+        <FilteredGrid products={products} id={category.slug} />
+      </section>
+
+      <section aria-labelledby="guia-title" className="max-w-prose">
+        <h2 id="guia-title" className="font-display text-display-md text-ink-900 font-medium">
+          Cómo elegir en {category.name}
+        </h2>
+        {category.guide.map((paragraph) => (
+          <p key={paragraph} className="text-ink-700 mt-3 leading-relaxed">
+            {paragraph}
+          </p>
+        ))}
+        <div className="mt-4 flex flex-wrap gap-2.5 empty:hidden">
+          {publishedGuides()
+            .filter((guide) => guide.category === category.slug)
+            .map((guide) => (
+              <ButtonLink key={guide.slug} to={`/guias/${guide.slug}`} variant="outline">
+                {guide.title}
+              </ButtonLink>
+            ))}
+        </div>
       </section>
 
       <section

@@ -7,34 +7,24 @@ import type { CatalogFile } from '../types/product';
 const configured = import.meta.env.VITE_BACKEND_URL as string | undefined;
 export const backendUrl = configured?.replace(/\/$/, '');
 
-const TIMEOUT_MS = 5000;
-
 let catalog: CatalogFile | undefined;
+const derived: ((catalog: CatalogFile) => void)[] = [];
 
-async function fetchPublished(url: string): Promise<CatalogFile> {
-  const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (!response.ok) throw new Error(`Catalog: HTTP ${response.status}`);
-  const published: CatalogFile = await response.json();
-  if (!published.products?.length) throw new Error('Catalog: empty');
-  return published;
+/** Must run before the first render. The server calls it again when staff publish changes. */
+export function setCatalog(next: CatalogFile) {
+  if (next === catalog) return;
+  catalog = next;
+  for (const update of derived) update(next);
 }
 
-/** Must finish before any module that reads the catalog is imported (see main.tsx). */
-export async function loadCatalog() {
-  if (backendUrl !== undefined) {
-    try {
-      catalog = await fetchPublished(`${backendUrl}/catalog/catalog.json`);
-      return;
-    } catch (error) {
-      // An older catalog beats an empty store: prices are confirmed on WhatsApp anyway.
-      console.error(error);
-    }
-  }
-  catalog = (await import('./catalog.json')).default as CatalogFile;
+/** Computes something from the catalog, and again if it changes, in the order modules load. */
+export function fromCatalog(update: (catalog: CatalogFile) => void) {
+  derived.push(update);
+  if (catalog) update(catalog);
 }
 
 export function getCatalog() {
-  if (!catalog) throw new Error('loadCatalog() must finish first');
+  if (!catalog) throw new Error('setCatalog() must run first');
   return catalog;
 }
 

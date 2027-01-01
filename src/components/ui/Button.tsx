@@ -5,7 +5,8 @@ import { cn } from '../../lib/cn';
 export type ButtonVariant =
   'primary' | 'ink' | 'gold' | 'outline' | 'outlineOnDark' | 'subtle' | 'ghost' | 'glass';
 
-export type ButtonSize = 'sm' | 'md' | 'lg';
+/** None under 44 px tall: they are pressed with a thumb. */
+export type ButtonSize = 'md' | 'lg';
 
 const base =
   'group/btn relative inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-[background-color,color,box-shadow,border-color,transform,translate,scale,rotate] duration-250 ease-[var(--ease-out-quint)] active:translate-y-px disabled:pointer-events-none disabled:opacity-45';
@@ -26,7 +27,6 @@ const variantStyles: Record<ButtonVariant, string> = {
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: 'h-9 px-4 text-[0.8125rem]',
   md: 'h-11 px-6 text-sm',
   lg: 'h-13 px-7 text-[0.9375rem]',
 };

@@ -6,10 +6,11 @@ import { PagedProductGrid } from '../components/catalog/PagedProductGrid';
 import { SortSelect } from '../components/catalog/SortSelect';
 import { WhatsAppIcon } from '../components/icons/SocialIcons';
 import { Button, ButtonAnchor } from '../components/ui/Button';
-import { brands, getBrandById } from '../data/brands';
-import { categories, getCategoryBySlug } from '../data/categories';
+import { getBrandById } from '../data/brands';
+import { getCategoryBySlug } from '../data/categories';
 import { products } from '../data/products';
 import { productMatches, searchCatalog } from '../lib/catalog-search';
+import { useChangeParams } from '../lib/change-params';
 import { cn } from '../lib/cn';
 import { formatInteger } from '../lib/format';
 import { isSortKey, sortProducts, type SortKey } from '../lib/sort';
@@ -19,8 +20,6 @@ import type { CategorySlug } from '../types/category';
 import type { ProductTag } from '../types/product';
 
 const TAG_VALUES: ProductTag[] = ['bestseller', 'new'];
-const CATEGORY_SLUGS = new Set<string>(categories.map((category) => category.slug));
-const BRAND_IDS = new Set<string>(brands.map((brand) => brand.id));
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
@@ -36,7 +35,7 @@ interface ActiveChip {
 }
 
 export function CatalogPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const sheetId = useId();
 
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -52,11 +51,12 @@ export function CatalogPage() {
   const sort: SortKey = isSortKey(sortParam) ? sortParam : 'relevancia';
 
   const selectedCategories = useMemo(
-    () => parseList(catParam).filter((slug): slug is CategorySlug => CATEGORY_SLUGS.has(slug)),
+    () =>
+      parseList(catParam).filter((slug): slug is CategorySlug => Boolean(getCategoryBySlug(slug))),
     [catParam],
   );
   const selectedBrands = useMemo(
-    () => parseList(brandParam).filter((id) => BRAND_IDS.has(id)),
+    () => parseList(brandParam).filter((id) => Boolean(getBrandById(id))),
     [brandParam],
   );
   const selectedTags = useMemo(
@@ -67,23 +67,7 @@ export function CatalogPage() {
     [tagParam],
   );
 
-  useEffect(() => {
-    document.title = 'Catálogo — Buda Beauty';
-  }, []);
-
-  const updateParams = useCallback(
-    (mutate: (next: URLSearchParams) => void) => {
-      setSearchParams(
-        (current) => {
-          const next = new URLSearchParams(current);
-          mutate(next);
-          return next;
-        },
-        { replace: true },
-      );
-    },
-    [setSearchParams],
-  );
+  const updateParams = useChangeParams();
 
   const toggleValue = useCallback(
     (key: string, value: string) => {

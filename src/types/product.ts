@@ -18,6 +18,8 @@ export interface CatalogProduct {
   salesRank?: number;
   /** Photo path, e.g. "/products/ab12cd34ef56.webp". Resolve it with `mediaUrl`. */
   image?: string;
+  /** Written by staff, in one paragraph. */
+  description?: string;
   /** Retail price in MXN; the store confirms it on WhatsApp. */
   price?: number;
   soldOut?: boolean;
@@ -31,6 +33,8 @@ export interface CatalogFile {
 }
 
 export interface Product extends CatalogProduct {
+  /** The name written for shoppers. Orders and searches by staff use `name`, as in the till. */
+  title: string;
   /** Code shown to buyers and sent in quote requests : the product id itself. */
   sku: string;
 }

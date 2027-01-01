@@ -6,7 +6,8 @@ export interface QuoteLine {
   quantity: number;
 }
 
-export type DeliveryMethod = 'pickup' | 'shipping';
+export type DeliveryMethod = 'pickup' | 'local' | 'shipping';
+export const DELIVERY_METHODS: readonly unknown[] = ['pickup', 'local', 'shipping'];
 
 /** Optional details the shopper can add to the WhatsApp message. */
 export interface OrderDetails {
@@ -30,6 +31,8 @@ export interface QuoteState {
   isOpen: boolean;
   /** Most recent first, without the one that matches the current list. */
   orders: PastOrder[];
+  /** Undefined until this browser's memory is read; null if it has never ordered. */
+  lastOrder: PastOrder | null | undefined;
   add: (product: Product) => void;
   /** Adds several products at once; the ones already listed take the new quantity. */
   addLines: (lines: QuoteLine[]) => void;

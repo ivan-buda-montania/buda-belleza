@@ -2,15 +2,16 @@
  * The whole backend on this computer, without AWS: API, sign-in, photos and published catalog.
  *   npm run admin            keeps its data in .local/
  *   npm run admin -- --fresh starts from the bundled catalog and saves nothing
+ *   npm run admin -- --site  also serves the store as in production, from `npm run build:aws`
  */
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 import type { CatalogFile } from '../../src/types/product.ts';
 import { handle, STAFF_GROUP, type Files } from './api.ts';
 import type { AdminCatalog } from './catalog.ts';
 import { createMemoryStore } from './memory.ts';
-import { renderProductPage, renderSitemap } from './pages.ts';
+import { renderPage, renderSitemap, type RenderSite } from './pages.ts';
 
 const PORT = Number(process.env.PORT ?? 5190);
 const ORIGIN = `http://localhost:${PORT}`;
@@ -18,6 +19,19 @@ const ROOT = join(import.meta.dirname, '../..');
 const DATA = join(ROOT, '.local');
 const DATABASE = join(DATA, 'catalog-admin.json');
 const fresh = process.argv.includes('--fresh');
+/** The built store and, beside it, the code that writes its pages. */
+const SITE = process.argv.includes('--site') && resolve(ROOT, process.env.SITE ?? 'dist-aws');
+const render: RenderSite = SITE
+  ? (await import(join(`${SITE}-server`, 'entry-server.js'))).render
+  : () => '';
+const TYPES: Record<string, string> = {
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+};
 
 const seed: CatalogFile = JSON.parse(readFileSync(join(ROOT, 'src/data/catalog.json'), 'utf8'));
 const saved: AdminCatalog | undefined =
@@ -85,7 +99,7 @@ const server = createServer(async (request, response) => {
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(chunk);
   const raw = Buffer.concat(chunks);
-  const path = new URL(request.url ?? '/', ORIGIN).pathname;
+  const { pathname: path, search } = new URL(request.url ?? '/', ORIGIN);
 
   const send = (status: number, body: Buffer | object | string, type = 'application/json') => {
     response.writeHead(status, {
@@ -104,11 +118,6 @@ const server = createServer(async (request, response) => {
     }
     if (path === '/catalog/catalog.json') return send(200, live);
     if (path === '/sitemap.xml') return send(200, renderSitemap(live), 'application/xml');
-    // The preview WhatsApp would read; the site itself runs on its own port.
-    if (path.startsWith('/producto/')) {
-      const page = renderProductPage(readFileSync(join(ROOT, 'index.html'), 'utf8'), live, path);
-      return send(page.status, page.html, 'text/html; charset=utf-8');
-    }
     if (path === '/cognito') {
       const target = String(request.headers['x-amz-target']).split('.')[1];
       const result = cognito(target, JSON.parse(raw.toString()));
@@ -131,6 +140,18 @@ const server = createServer(async (request, response) => {
       return photo
         ? send(200, photo, path.endsWith('.jpg') ? 'image/jpeg' : 'image/webp')
         : send(404, {});
+    }
+
+    if (!path.startsWith('/api/')) {
+      const file = SITE && join(SITE, path);
+      if (file && TYPES[extname(path)] && existsSync(file)) {
+        return send(200, readFileSync(file), TYPES[extname(path)]);
+      }
+      // Without --site, only what search engines read in the head; the site has its own port.
+      const shell = readFileSync(join(SITE || ROOT, 'index.html'), 'utf8');
+      const page = renderPage(shell, live, path + search, render);
+      if (page.location) response.setHeader('location', page.location);
+      return send(page.status, page.html, 'text/html; charset=utf-8');
     }
 
     const email = request.headers.authorization?.replace('Bearer local:', '') ?? '';

@@ -1,6 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { resolveLines } from '../data/products';
 import {
+  DELIVERY_METHODS,
   DETAILS_STORAGE_KEY,
   EMPTY_DETAILS,
   MAX_ORDERS,
@@ -62,7 +71,7 @@ function parseDetails(value: unknown): OrderDetails {
   return {
     name: typeof stored.name === 'string' ? stored.name : '',
     city: typeof stored.city === 'string' ? stored.city : '',
-    delivery: stored.delivery === 'pickup' || stored.delivery === 'shipping' ? stored.delivery : '',
+    delivery: DELIVERY_METHODS.includes(stored.delivery) ? (stored.delivery ?? '') : '',
   };
 }
 
@@ -71,20 +80,28 @@ function parseDetails(value: unknown): OrderDetails {
  * reaches the store as a WhatsApp message.
  */
 export function QuoteProvider({ children }: { children: ReactNode }) {
-  const [lines, setLines] = useState<QuoteLine[]>(() =>
-    readStorage(QUOTE_STORAGE_KEY, parseLines, []),
-  );
-  const [details, setAllDetails] = useState<OrderDetails>(() =>
-    readStorage(DETAILS_STORAGE_KEY, parseDetails, EMPTY_DETAILS),
-  );
-  const [sent, setSent] = useState<PastOrder[]>(() =>
-    readStorage(ORDERS_STORAGE_KEY, parseOrders, []),
-  );
+  // Empty at first, as the server writes it; what this browser remembers arrives right after.
+  const [lines, setLines] = useState<QuoteLine[]>([]);
+  const [details, setAllDetails] = useState<OrderDetails>(EMPTY_DETAILS);
+  const [sent, setSent] = useState<PastOrder[]>([]);
+  const [isRestored, setIsRestored] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => writeStorage(QUOTE_STORAGE_KEY, toStored(lines)), [lines]);
+  // Before the browser paints, so the list never appears to be empty.
+  useLayoutEffect(() => {
+    setLines(readStorage(QUOTE_STORAGE_KEY, parseLines, []));
+    setAllDetails(readStorage(DETAILS_STORAGE_KEY, parseDetails, EMPTY_DETAILS));
+    setSent(readStorage(ORDERS_STORAGE_KEY, parseOrders, []));
+    setIsRestored(true);
+  }, []);
 
-  useEffect(() => writeStorage(DETAILS_STORAGE_KEY, details), [details]);
+  useEffect(() => {
+    if (isRestored) writeStorage(QUOTE_STORAGE_KEY, toStored(lines));
+  }, [isRestored, lines]);
+
+  useEffect(() => {
+    if (isRestored) writeStorage(DETAILS_STORAGE_KEY, details);
+  }, [isRestored, details]);
 
   const add = useCallback((product: Product) => {
     track({ type: 'add' });
@@ -156,6 +173,7 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
       details,
       isOpen,
       orders: sent.filter((past) => signature(past.lines) !== signature(lines)),
+      lastOrder: isRestored ? (sent[0] ?? null) : undefined,
       add,
       addLines,
       placeOrder,
@@ -169,6 +187,7 @@ export function QuoteProvider({ children }: { children: ReactNode }) {
       lines,
       details,
       sent,
+      isRestored,
       isOpen,
       add,
       addLines,

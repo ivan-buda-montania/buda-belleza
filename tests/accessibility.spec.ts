@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { guidePages } from '../src/data/guide-pages';
 import { expect, test } from './fixtures';
 
 const paths = [
@@ -9,6 +10,8 @@ const paths = [
   '/producto/5609/kuul-aceite-de-argan',
   '/producto/no-existe',
   '/tonos',
+  '/tonos/kuul',
+  '/marca/kuul',
   '/lista?p=5609:2',
   '/marcas',
   '/mayoristas',
@@ -17,11 +20,12 @@ const paths = [
   '/terminos-de-venta',
   '/politica-de-envios',
   '/no-existe',
+  ...guidePages.map(({ slug }) => `/guias/${slug}`),
 ];
 
 /** Claims the owner has not confirmed, or asked to remove. */
 const banned =
-  /mínimo de \$|pedido mínimo|3,000|3,200|4,500|80 marcas|31 estados|Guadalajara|Monterrey|Insurgentes|centros? de distribución|@budabelleza\.mx/i;
+  /envío (es )?gratis|crédito|6,000|mínimo de \$|pedido mínimo|3,000|3,200|4,500|80 marcas|31 estados|Guadalajara|Monterrey|Insurgentes|centros? de distribución|@budabelleza\.mx/i;
 
 for (const path of paths) {
   test(`${path} is accessible and makes no unconfirmed claims`, async ({ page }) => {

@@ -11,7 +11,7 @@ import {
 
 const VISIBLE = 8;
 
-const collections = { bestseller: getFeatured(), new: getNewArrivals() };
+const collections = { bestseller: getFeatured, new: getNewArrivals };
 const moreHref: Record<QuickFilter, string> = {
   bestseller: '/catalogo?orden=mas-vendidos',
   new: '/catalogo?tag=new&orden=novedades',
@@ -33,7 +33,8 @@ export function FeaturedProducts() {
         className="mt-4 sm:mt-6"
       >
         <ProductGrid
-          products={collections[active].slice(0, VISIBLE)}
+          products={collections[active]().slice(0, VISIBLE)}
+          eager={2}
           emptyMessage="Pronto habrá productos nuevos aquí."
         />
       </div>

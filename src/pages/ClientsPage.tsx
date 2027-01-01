@@ -1,5 +1,4 @@
-import { CreditCard, FileText, MessageCircle, Truck } from 'lucide-react';
-import { useEffect } from 'react';
+import { FileText, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { FormField } from '../components/forms/FormField';
 import { useWhatsappForm } from '../components/forms/useWhatsappForm';
@@ -7,15 +6,11 @@ import { WhatsappHandoff } from '../components/forms/WhatsappHandoff';
 import { WhatsAppIcon } from '../components/icons/SocialIcons';
 import { Accordion } from '../components/ui/Accordion';
 import { Button } from '../components/ui/Button';
-import { CREDIT_DAYS, FREE_SHIPPING_MXN } from '../data/business';
 import { faqs } from '../data/institutional';
-import { formatPrice } from '../lib/format';
 import { wholesaleWhatsappMessage, type WholesaleRequest } from '../lib/whatsapp';
 
 const benefits = [
   { icon: MessageCircle, label: 'Precio acordado contigo por WhatsApp, según tu lista' },
-  { icon: Truck, label: `Envío gratis en pedidos desde ${formatPrice(FREE_SHIPPING_MXN)}` },
-  { icon: CreditCard, label: `Crédito a ${CREDIT_DAYS} días` },
   { icon: FileText, label: 'Factura CFDI si la necesitas' },
 ];
 
@@ -36,10 +31,6 @@ export function ClientsPage() {
     validate,
     buildMessage: wholesaleWhatsappMessage,
   });
-
-  useEffect(() => {
-    document.title = 'Precio de mayoreo — Buda Beauty';
-  }, []);
 
   return (
     <div className="flex flex-col gap-12 pt-6 pb-10 sm:gap-16 sm:pt-12">

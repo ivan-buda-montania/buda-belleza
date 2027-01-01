@@ -6,12 +6,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#171415" />
 
+    <!-- The server replaces these with each page's own (backend/src/pages.ts). -->
     <title>Buda Beauty — Productos de belleza en Ciudad Madero</title>
     <meta
       name="description"
       content="Tienda en línea de Distribuidora de Belleza Coco, en el centro de Ciudad Madero. Tintes, tratamiento capilar, barbería y accesorios. Pide por WhatsApp o visítanos."
     />
-    <link rel="canonical" href="https://buda.beauty/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_MX" />
@@ -21,15 +21,34 @@
       property="og:description"
       content="Tienda en línea de Distribuidora de Belleza Coco, en el centro de Ciudad Madero. Tintes, tratamiento capilar, barbería y accesorios. Pide por WhatsApp o visítanos."
     />
+    <meta property="og:image" content="https://buda.beauty/compartir.png" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script>
+      // Kept until the app is ready to answer: see src/lib/early.ts.
+      window.early = {
+        types: ['click', 'input', 'change', 'submit'],
+        actions: [],
+        keep: function (event) {
+          var target = event.target;
+          if (event.type !== 'submit') {
+            window.early.actions.push({ type: event.type, target: target, value: target.value });
+          } else if (!target.hasAttribute('action')) event.preventDefault();
+        },
+      };
+      window.early.types.forEach(function (type) {
+        addEventListener(type, window.early.keep, true);
+      });
+      // Leaves room for "Tu último pedido" (src/sections/LastOrder.tsx).
+      try {
+        if (localStorage.getItem('buda-belleza:orders:v1')) {
+          document.documentElement.dataset.ordered = '';
+        }
+      } catch (error) {
+        /* storage unavailable */
+      }
+    </script>
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
-    />
   </head>
   <body>
     <div id="root"></div>
