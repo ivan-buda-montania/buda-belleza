@@ -1,3 +1,4 @@
+import { WHOLESALE_MIN } from '../lib/wholesale';
 import { branch, LOCAL_DELIVERY, SHOP_NAME } from './business';
 import { legalPages, type LegalSlug } from './legal-pages';
 
@@ -69,7 +70,7 @@ export const legalDocuments: LegalDocument[] = [
     slug: 'terminos-de-venta',
     ...legalPages['terminos-de-venta'],
     eyebrow: 'Legal',
-    updated: '31 de diciembre de 2026',
+    updated: '2 de enero de 2027',
     sections: [
       {
         heading: 'Quién puede comprar',
@@ -80,8 +81,8 @@ export const legalDocuments: LegalDocument[] = [
       {
         heading: 'Precios',
         body: [
-          'Los precios del sitio son de menudeo, en pesos mexicanos, y el total de tu lista es un estimado. La lista que envías es una solicitud, no una compra: el precio, las existencias y el costo de envío son los que te confirmemos por WhatsApp.',
-          'El precio de mayoreo se acuerda en cada pedido según los productos y cantidades.',
+          'Los precios del sitio están en pesos mexicanos y son de menudeo, salvo los marcados como mayoreo, y el total de tu lista es un estimado. La lista que envías es una solicitud, no una compra: el precio, las existencias y el costo de envío son los que te confirmemos por WhatsApp.',
+          `El precio de mayoreo aplica desde ${WHOLESALE_MIN} piezas del mismo producto. Si un producto no lo muestra, pregúntanos por WhatsApp.`,
         ],
       },
       {

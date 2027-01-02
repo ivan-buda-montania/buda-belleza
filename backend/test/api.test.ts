@@ -34,10 +34,15 @@ const draft: ProductInput = {
 function setup() {
   const { store } = createMemoryStore(seed);
   const published: CatalogFile[] = [];
+  const broken = { store: false };
   const files: Files = {
     readCatalog: async () => published.at(-1) ?? seed,
     createUpload: async (path) => ({ url: 'https://upload.test', fields: { key: path } }),
-    writeCatalog: async (catalog) => void published.push(catalog),
+    updateCatalog: async (build) => {
+      if (broken.store) throw new Error('S3 is down');
+      const catalog = await build();
+      if (catalog) published.push(catalog);
+    },
   };
   const call = async (
     method: string,
@@ -56,13 +61,14 @@ function setup() {
   };
   const save = (...products: unknown[]) => call('POST', '/api/products', { products });
   const read = async (): Promise<AdminCatalog> => (await call('GET', '/api/catalog')).body;
-  return { call, save, read, published };
+  return { call, save, read, published, broken };
 }
 
 const routes: [string, string][] = [
   ['GET', '/api/catalog'],
   ['POST', '/api/products'],
   ['POST', '/api/brands'],
+  ['POST', '/api/categories'],
   ['POST', '/api/uploads'],
   ['POST', '/api/publish'],
   ['GET', '/api/activity'],
@@ -113,6 +119,9 @@ test('invalid products never reach the store', async () => {
     { price: 0 },
     { price: -5 },
     { price: '129' },
+    { wholesalePrice: 0 },
+    { wholesalePrice: '90' },
+    { wholesalePrice: 129.5 },
     { image: 'https://example.com/x.jpg' },
     { image: '/products/../secret.jpg' },
     { visible: 'yes' },
@@ -165,16 +174,14 @@ test('a used code cannot be taken, and deleting can be undone', async () => {
   assert.equal(restored?.name, draft.name);
 });
 
-test('publishing exposes only visible products, with prices and without staff data', async () => {
-  const { call, save, read, published } = setup();
+test('saving exposes only visible products, with prices and without staff data', async () => {
+  const { save, read, published } = setup();
   await save(
     draft,
     { ...draft, id: 'OCULTO', visible: false },
     { ...draft, id: 'BORRADO', deleted: true },
   );
-  assert.equal(published.length, 0);
-  const result = await call('POST', '/api/publish');
-  assert.equal(result.status, 200);
+  assert.equal(published.length, 1);
   const [catalog] = published;
   const ids = catalog.products.map((product) => product.id);
   assert.ok(ids.includes(draft.id));
@@ -184,9 +191,8 @@ test('publishing exposes only visible products, with prices and without staff da
 });
 
 test('a description is saved clean, published, and can be removed', async () => {
-  const { call, save, read, published } = setup();
+  const { save, read, published } = setup();
   await save({ ...draft, description: '  Limpia el cabello.\n Sin sal. ' });
-  await call('POST', '/api/publish');
   const find = (id: string) => published.at(-1)!.products.find((product) => product.id === id);
   assert.equal(find(draft.id)?.description, 'Limpia el cabello. Sin sal.');
   await save({ ...draft, description: '   ', rev: 1 });
@@ -219,10 +225,13 @@ test('an empty catalog is never published', async () => {
   const { products } = await read();
   for (let i = 0; i < products.length; i += 100) {
     const batch = products.slice(i, i + 100).map((product) => ({ ...product, visible: false }));
-    assert.equal((await save(...batch)).status, 200);
+    const { status, body } = await save(...batch);
+    assert.equal(status, 200);
+    // The last batch hides everything that was left.
+    assert.equal(body.published === null, i + 100 >= products.length);
   }
   assert.equal((await call('POST', '/api/publish')).status, 400);
-  assert.equal(published.length, 0);
+  assert.ok(published.at(-1)!.products.length > 0);
 });
 
 test('brands get a stable id and cannot be duplicated', async () => {
@@ -234,6 +243,46 @@ test('brands get a stable id and cannot be duplicated', async () => {
   assert.equal((await call('POST', '/api/brands', { name: 'KUUL' })).status, 409);
   assert.equal((await call('POST', '/api/brands', { name: '!!!' })).status, 400);
   assert.equal((await save({ ...draft, brandId: 'linea-nandu' })).status, 200);
+});
+
+test('added categories can be used, are published and cannot repeat one of the site', async () => {
+  const { call, save, published } = setup();
+  const add = (name: string) => call('POST', '/api/categories', { name });
+  assert.equal((await save({ ...draft, categorySlug: 'pestanas' })).status, 400);
+  assert.deepEqual((await add(' Pestañas ')).body, { slug: 'pestanas', name: 'Pestañas' });
+  for (const name of ['pestañas', 'Uñas', 'Tintes', 'Tintes y color']) {
+    assert.equal((await add(name)).status, 409, name);
+  }
+  for (const name of ['', '!!!', 'x'.repeat(41)]) assert.equal((await add(name)).status, 400);
+  assert.equal((await save({ ...draft, categorySlug: 'pestanas' })).status, 200);
+  assert.deepEqual(published.at(-1)?.categories, [{ slug: 'pestanas', name: 'Pestañas' }]);
+});
+
+test('a change stays saved when the store cannot be updated, and can be sent later', async () => {
+  const { call, save, read, published, broken } = setup();
+  broken.store = true;
+  const { status, body } = await save(draft);
+  assert.equal(status, 200);
+  assert.equal(body.published, null);
+  const saved = await read();
+  assert.ok(saved.products.find(({ id }) => id === draft.id)!.updatedAt > saved.published!.at);
+  broken.store = false;
+  assert.equal((await call('POST', '/api/publish')).status, 200);
+  assert.ok(published.at(-1)!.products.some(({ id }) => id === draft.id));
+});
+
+test('orders keep the wholesale price only from six pieces of a product', async () => {
+  const { call, save } = setup();
+  await save({ ...draft, wholesalePrice: 99.999 });
+  for (const [quantity, price] of [
+    [5, 129.5],
+    [6, 100],
+  ]) {
+    const body = orderBody({ lines: [{ id: draft.id, quantity }] });
+    await call('POST', '/api/orders', body, null);
+    const { orders } = (await call('GET', '/api/activity')).body as Activity;
+    assert.equal(orders.find(({ folio }) => folio === body.folio)?.lines[0].price, price);
+  }
 });
 
 const [first, second] = seed.products;

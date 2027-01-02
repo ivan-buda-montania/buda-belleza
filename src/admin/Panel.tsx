@@ -11,15 +11,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AdminCatalog, AdminProduct, ProductInput } from '../../backend/src/catalog';
 import { Logotype } from '../components/layout/Logotype';
 import { Button } from '../components/ui/Button';
-import { categoryDefinitions } from '../data/category-definitions';
+import { allCategories } from '../data/category-definitions';
 import { mediaUrl } from '../data/source';
 import { cn } from '../lib/cn';
 import { formatInteger, formatPrice, formatProductCount } from '../lib/format';
 import { createSearch } from '../lib/search';
-import type { CategorySlug } from '../types/category';
 import { ApiError, fetchCatalog, publish, saveProducts, uploadPhoto } from './api';
 import { SignedOutError } from './auth';
-import { Dialog, ErrorNote, errorMessage } from './Dialog';
+import { ErrorNote, errorMessage } from './Dialog';
 import { ImportDialog } from './ImportDialog';
 import { isPending, matchesFilter, toInput, type FilterKey } from './model';
 import { OrdersView } from './OrdersView';
@@ -36,15 +35,10 @@ const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'agotados', label: 'Agotados' },
   { key: 'ocultos', label: 'Ocultos' },
   { key: 'destacados', label: 'Destacados' },
-  { key: 'pendientes', label: 'Por publicar' },
   { key: 'eliminados', label: 'Eliminados' },
 ];
 
-type OpenDialog =
-  | { kind: 'new' }
-  | { kind: 'edit'; product: AdminProduct }
-  | { kind: 'excel' }
-  | { kind: 'publish' };
+type OpenDialog = { kind: 'new' } | { kind: 'edit'; product: AdminProduct } | { kind: 'excel' };
 
 interface Toast {
   message: string;
@@ -100,13 +94,17 @@ export function Panel({ onSignOut }: PanelProps) {
     latest.current = catalog;
   }, [catalog]);
 
-  /** Saves, updates the list and offers to undo. Throws so dialogs can show the reason. */
+  /**
+   * Saves, which also updates the store, and offers to undo. Throws so dialogs can show the reason.
+   */
   const save = useCallback(
     async (inputs: ProductInput[], message: string, undoable = true) => {
       const before = new Map(latest.current?.products.map((product) => [product.id, product]));
       const undo: ProductInput[] = [];
+      let live = true;
       try {
-        await saveProducts(inputs, (saved) => {
+        await saveProducts(inputs, (saved, published) => {
+          live = published !== null;
           for (const product of saved) {
             const previous = before.get(product.id);
             // Undoing an addition sends the product to Eliminados.
@@ -119,11 +117,20 @@ export function Panel({ onSignOut }: PanelProps) {
             if (!current) return current;
             const products = new Map(current.products.map((product) => [product.id, product]));
             for (const product of saved) products.set(product.id, product);
-            return { ...current, products: [...products.values()] };
+            return {
+              ...current,
+              products: [...products.values()],
+              published: published ?? current.published,
+            };
           });
         });
         setSelected(new Set());
-        setToast({ message, undo: undoable ? undo : undefined });
+        setToast({
+          message: live
+            ? `${message}. Se verá en la tienda en unos 5 minutos.`
+            : `${message}, pero la tienda no se actualizó.`,
+          undo: undoable ? undo : undefined,
+        });
       } catch (error) {
         guard(error);
         if (error instanceof ApiError && error.status === 409) void load();
@@ -171,19 +178,19 @@ export function Panel({ onSignOut }: PanelProps) {
     () => (products ?? []).filter((product) => !category || product.categorySlug === category),
     [products, category],
   );
-  const published = catalog?.published ?? null;
+  const categories = useMemo(() => allCategories(catalog?.categories), [catalog?.categories]);
   const counts = useMemo(
     () =>
       new Map(
         FILTERS.map(({ key }) => [
           key,
-          inCategory.filter((product) => matchesFilter(product, key, published)).length,
+          inCategory.filter((product) => matchesFilter(product, key)).length,
         ]),
       ),
-    [inCategory, published],
+    [inCategory],
   );
   const results = useMemo(() => {
-    const list = inCategory.filter((product) => matchesFilter(product, filter, published));
+    const list = inCategory.filter((product) => matchesFilter(product, filter));
     const byName = (a: AdminProduct, b: AdminProduct) =>
       a.name.localeCompare(b.name, 'es-MX', { numeric: true });
     if (!query.trim()) return list.sort(byName);
@@ -191,7 +198,7 @@ export function Panel({ onSignOut }: PanelProps) {
     return list
       .filter((product) => scores.has(product.id))
       .sort((a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) || byName(a, b));
-  }, [inCategory, filter, published, query, search]);
+  }, [inCategory, filter, query, search]);
 
   if (!catalog) {
     return (
@@ -215,7 +222,9 @@ export function Panel({ onSignOut }: PanelProps) {
 
   if (showsOrders) return <OrdersView onBack={() => setShowsOrders(false)} guard={guard} />;
 
-  const pending = catalog.products.filter((product) => isPending(product, published)).length;
+  const pending = catalog.products.filter((product) =>
+    isPending(product, catalog.published),
+  ).length;
   const visible = results.slice(0, page * PAGE_SIZE);
   // Only what is still on the filtered list can be changed in bulk.
   const chosen = results.filter((product) => selected.has(product.id));
@@ -260,18 +269,38 @@ export function Panel({ onSignOut }: PanelProps) {
           >
             <LogOut aria-hidden="true" className="h-5 w-5" />
           </button>
-          <Button
-            disabled={pending === 0 || busy}
-            onClick={() => setDialog({ kind: 'publish' })}
-            className="px-5!"
-          >
-            Publicar{pending > 0 && ` (${formatInteger(pending)})`}
-          </Button>
         </div>
       </header>
 
       <main className="mx-auto max-w-4xl px-4 pt-4">
         <h1 className="sr-only">Panel de productos</h1>
+        {/* Saving updates the store by itself: this only appears if that failed. */}
+        {pending > 0 && (
+          <section
+            aria-label="Cambios sin llegar a la tienda"
+            className="bg-warn-100 text-ink-900 mb-3 flex items-center justify-between gap-3 rounded-xl py-2 pr-2 pl-4 text-sm"
+          >
+            <p>
+              {pending === 1
+                ? 'Un producto con cambios aún no llega a la tienda.'
+                : `${formatInteger(pending)} productos con cambios aún no llegan a la tienda.`}
+            </p>
+            <Button
+              variant="outline"
+              className="shrink-0 px-4!"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  const published = await publish();
+                  setCatalog((now) => now && { ...now, published });
+                  setToast({ message: 'Listo. Se verá en la tienda en unos 5 minutos.' });
+                })
+              }
+            >
+              Reintentar
+            </Button>
+          </section>
+        )}
         <div className="flex gap-2">
           <label className="bg-surface ring-line focus-within:ring-brand-500 flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full px-4 ring-1 focus-within:ring-2">
             <Search aria-hidden="true" className="text-ink-500 h-4 w-4 shrink-0" />
@@ -330,7 +359,7 @@ export function Panel({ onSignOut }: PanelProps) {
             className="border-line-strong bg-surface text-ink-800 h-11 min-w-0 rounded-full border px-4 text-sm font-medium"
           >
             <option value="">Todas las categorías</option>
-            {categoryDefinitions.map((item) => (
+            {categories.map((item) => (
               <option key={item.slug} value={item.slug}>
                 {item.name}
               </option>
@@ -412,12 +441,11 @@ export function Panel({ onSignOut }: PanelProps) {
                     </span>
                     <span className="text-ink-600 mt-0.5 block text-xs tabular-nums">
                       {product.price === undefined ? 'Sin precio' : formatPrice(product.price)}
+                      {product.wholesalePrice !== undefined &&
+                        ` · Mayoreo ${formatPrice(product.wholesalePrice)}`}
                       {product.soldOut && ' · Agotado'}
                       {!product.visible && ' · Oculto'}
                       {product.featured && ' · Destacado'}
-                      {isPending(product, published) && (
-                        <span className="text-brand-700 font-semibold"> · Por publicar</span>
-                      )}
                     </span>
                   </span>
                 </button>
@@ -553,18 +581,15 @@ export function Panel({ onSignOut }: PanelProps) {
                 value=""
                 disabled={busy}
                 onChange={(event) => {
-                  const target = categoryDefinitions.find((c) => c.slug === event.target.value);
+                  const target = categories.find((c) => c.slug === event.target.value);
                   if (target) {
-                    changeSelected(
-                      { categorySlug: target.slug as CategorySlug },
-                      `en ${target.name}`,
-                    );
+                    changeSelected({ categorySlug: target.slug }, `en ${target.name}`);
                   }
                 }}
                 className="bg-ink-100 text-ink-800 col-span-2 h-11 rounded-full px-4 text-sm font-semibold"
               >
                 <option value="">Mover a categoría…</option>
-                {categoryDefinitions.map((item) => (
+                {categories.map((item) => (
                   <option key={item.slug} value={item.slug}>
                     {item.name}
                   </option>
@@ -589,8 +614,12 @@ export function Panel({ onSignOut }: PanelProps) {
         <ProductEditor
           product={dialog.kind === 'edit' ? dialog.product : undefined}
           brands={catalog.brands}
+          categories={categories}
           onBrandCreated={(brand) =>
             setCatalog((now) => now && { ...now, brands: [...now.brands, brand] })
+          }
+          onCategoryCreated={(added) =>
+            setCatalog((now) => now && { ...now, categories: [...now.categories, added] })
           }
           onSave={async (input, message) => {
             await save([input], message);
@@ -603,40 +632,13 @@ export function Panel({ onSignOut }: PanelProps) {
         <ImportDialog
           products={catalog.products}
           brands={catalog.brands}
+          categories={categories}
           onSave={async (inputs, message) => {
             await save(inputs, message);
             setDialog(undefined);
           }}
           onClose={() => setDialog(undefined)}
         />
-      )}
-      {dialog?.kind === 'publish' && (
-        <Dialog title="Publicar cambios" onClose={() => setDialog(undefined)} busy={busy}>
-          <p className="text-ink-700 text-sm leading-relaxed">
-            {pending === 1
-              ? 'Un producto con cambios se verá en la tienda'
-              : `${formatInteger(pending)} productos con cambios se verán en la tienda`}{' '}
-            en unos 5 minutos, con sus precios y los que estén agotados.
-          </p>
-          <div className="mt-4 empty:hidden">
-            <ErrorNote>{actionError}</ErrorNote>
-          </div>
-          <Button
-            size="lg"
-            className="mt-5 w-full"
-            disabled={busy}
-            onClick={() =>
-              void run(async () => {
-                const publication = await publish();
-                setCatalog((now) => now && { ...now, published: publication });
-                setDialog(undefined);
-                setToast({ message: 'Publicado. Puede tardar 5 minutos en verse.' });
-              })
-            }
-          >
-            {busy ? 'Publicando…' : 'Publicar ahora'}
-          </Button>
-        </Dialog>
       )}
     </div>
   );

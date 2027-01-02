@@ -2,7 +2,7 @@
 import { readSheet } from 'read-excel-file/universal-single-thread';
 import writeExcelFile from 'write-excel-file/universal-single-thread';
 import type { AdminProduct, Brand } from '../../backend/src/catalog';
-import { categoryDefinitions } from '../data/category-definitions';
+import type { CustomCategory } from '../types/category';
 import { COLUMNS } from './excel-plan';
 
 export async function readRows(file: File): Promise<unknown[][]> {
@@ -15,9 +15,14 @@ export async function readRows(file: File): Promise<unknown[][]> {
   }
 }
 
-export async function downloadCatalog(products: AdminProduct[], brands: Brand[]) {
+export async function downloadCatalog(
+  products: AdminProduct[],
+  brands: Brand[],
+  categories: CustomCategory[],
+) {
   const brandNames = new Map(brands.map((brand) => [brand.id, brand.name]));
-  const categoryNames = new Map(categoryDefinitions.map((c) => [c.slug, c.name]));
+  const categoryNames = new Map(categories.map((c) => [c.slug, c.name]));
+  const number = (value?: number) => (value === undefined ? null : { type: Number, value });
   const string = (value: string) => ({ type: String, value });
   const blob = await writeExcelFile(
     [
@@ -30,7 +35,8 @@ export async function downloadCatalog(products: AdminProduct[], brands: Brand[])
           string(product.name),
           string(brandNames.get(product.brandId ?? '') ?? ''),
           string(categoryNames.get(product.categorySlug) ?? ''),
-          product.price === undefined ? null : { type: Number, value: product.price },
+          number(product.price),
+          number(product.wholesalePrice),
           string(product.soldOut ? 'Sí' : 'No'),
           string(product.visible ? 'Sí' : 'No'),
           string(product.featured ? 'Sí' : 'No'),
@@ -40,7 +46,7 @@ export async function downloadCatalog(products: AdminProduct[], brands: Brand[])
     {
       sheet: 'Productos',
       stickyRowsCount: 1,
-      columns: [16, 52, 14, 22, 10, 9, 9, 11, 80].map((width) => ({ width })),
+      columns: [16, 52, 14, 22, 10, 18, 9, 9, 11, 80].map((width) => ({ width })),
     },
   ).toBlob();
   const link = document.createElement('a');

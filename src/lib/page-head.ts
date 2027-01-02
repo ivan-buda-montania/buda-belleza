@@ -4,7 +4,7 @@
  * Loaded by the backend too: no catalog modules, only the catalog it receives.
  */
 import { branch, SHOP_NAME, STORE_NAME } from '../data/business.ts';
-import { categoryDefinitions } from '../data/category-definitions.ts';
+import { allCategories, categoryDefinitions } from '../data/category-definitions.ts';
 import { publishedGuides } from '../data/guide-pages.ts';
 import { legalPages, type LegalSlug } from '../data/legal-pages.ts';
 import type { CatalogFile, CatalogProduct } from '../types/product.ts';
@@ -70,7 +70,7 @@ function shorten(text: string, most: number) {
 const pieces = (count: number) => (count === 1 ? '1 producto' : `${count} productos`);
 
 function categoryHead(slug: string, catalog: CatalogFile): PageHead {
-  const category = categoryDefinitions.find((definition) => definition.slug === slug);
+  const category = allCategories(catalog.categories).find((known) => known.slug === slug);
   const products = catalog.products.filter((product) => product.categorySlug === slug);
   if (!category || products.length === 0) return missing('Categoría no encontrada');
   const brands = brandNames(catalog, products);
@@ -139,7 +139,9 @@ function productHead(id: string, catalog: CatalogFile): PageHead {
   const product = catalog.products.find((candidate) => candidate.id === id);
   if (!product) return missing('Producto no encontrado');
   const brand = catalog.brands.find((candidate) => candidate.id === product.brandId);
-  const category = categoryDefinitions.find(({ slug }) => slug === product.categorySlug);
+  const category = allCategories(catalog.categories).find(
+    ({ slug }) => slug === product.categorySlug,
+  );
   const name = displayName(product);
   // The POS repeats a few names; the code tells those pages apart.
   const repeated = catalog.products.some(
@@ -257,7 +259,7 @@ export function publicPaths(catalog: CatalogFile) {
   return [
     '/',
     '/catalogo',
-    ...categoryDefinitions
+    ...allCategories(catalog.categories)
       .filter(({ slug }) => used.has(slug))
       .map(({ slug }) => `/categoria/${slug}`),
     '/tonos',

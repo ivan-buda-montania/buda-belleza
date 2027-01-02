@@ -10,6 +10,7 @@ export function toInput(product: AdminProduct): ProductInput {
     image,
     description,
     price,
+    wholesalePrice,
     soldOut,
     visible,
     featured,
@@ -24,6 +25,7 @@ export function toInput(product: AdminProduct): ProductInput {
     image,
     description,
     price,
+    wholesalePrice,
     soldOut,
     visible,
     featured,
@@ -33,26 +35,15 @@ export function toInput(product: AdminProduct): ProductInput {
 }
 
 export type FilterKey =
-  | 'todos'
-  | 'sin-foto'
-  | 'sin-precio'
-  | 'agotados'
-  | 'ocultos'
-  | 'destacados'
-  | 'pendientes'
-  | 'eliminados';
+  'todos' | 'sin-foto' | 'sin-precio' | 'agotados' | 'ocultos' | 'destacados' | 'eliminados';
 
+/** Saved, but the store could not be updated with it. */
 export function isPending(product: AdminProduct, published: AdminCatalog['published']) {
   return !published || product.updatedAt > published.at;
 }
 
-export function matchesFilter(
-  product: AdminProduct,
-  filter: FilterKey,
-  published: AdminCatalog['published'],
-) {
+export function matchesFilter(product: AdminProduct, filter: FilterKey) {
   if (filter === 'eliminados') return product.deleted;
-  if (filter === 'pendientes') return isPending(product, published);
   if (product.deleted) return false;
   switch (filter) {
     case 'sin-foto':

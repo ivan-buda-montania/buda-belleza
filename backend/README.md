@@ -11,15 +11,16 @@ Personal ─► Cognito ────┴─ /api/*       API Gateway ► Lambda �
 ```
 
 La tienda solo lee `catalog/catalog.json`; nunca consulta la base. Guardar en el panel cambia
-DynamoDB, y **Publicar** escribe ese archivo. Los precios y los agotados
-se publican con él.
+DynamoDB y, enseguida, vuelve a escribir ese archivo: no hay que publicar aparte. Si esa escritura falla, el
+cambio queda guardado y el panel avisa y ofrece reintentar. El precio a mayoreo aplica desde 6 piezas del
+mismo producto (`WHOLESALE_MIN`, en `../src/lib/wholesale.ts`).
 
 Cada página sale del servidor ya escrita, con su título, descripción y dirección oficial, y lo que no
 existe responde 404 (`src/pages.ts`; los textos, en `../src/lib/page-head.ts`). El contenido lo
 escriben los mismos componentes del sitio (`../src/entry-server.tsx`), y la página lleva dentro el
 catálogo con el que se escribió. Si algo falla al escribirla, sale vacía y la escribe el navegador.
 
-CloudFront guarda cada página 5 minutos, así que lo publicado tarda hasta eso en verse. Si el servidor
+CloudFront guarda cada página 5 minutos, así que lo guardado tarda hasta eso en verse. Si el servidor
 falla, muestra la última copia hasta por un día. De la dirección solo cuentan los filtros y la búsqueda
 (`PAGE_QUERY`): los códigos de campañas no crean copias.
 

@@ -97,6 +97,17 @@ test('a description reaches search engines, shortened where they cut it', () => 
   );
 });
 
+test('a category added in the panel has its own page, also in the sitemap', () => {
+  const product = { id: 'P-9', name: 'Pestaña', categorySlug: 'pestanas' };
+  const categories = [{ slug: 'pestanas', name: 'Pestañas' }];
+  const added = { ...catalog, categories, products: [...catalog.products, product] };
+  const { status, html } = renderPage(shell, added, '/categoria/pestanas', render);
+  assert.equal(status, 200);
+  assert.match(html, /<title>Pestañas en Ciudad Madero/);
+  assert.ok(renderSitemap(added).includes('/categoria/pestanas<'));
+  assert.equal(page('/categoria/pestanas').status, 404);
+});
+
 test('names cannot inject markup', () => {
   const { html } = page(PRODUCT);
   assert.equal(count(html, '<b>'), 0);

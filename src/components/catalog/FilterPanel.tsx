@@ -6,7 +6,6 @@ import { products } from '../../data/products';
 import { cn } from '../../lib/cn';
 import { productMatches } from '../../lib/catalog-search';
 import { formatInteger } from '../../lib/format';
-import type { CategorySlug } from '../../types/category';
 import type { Product, ProductTag } from '../../types/product';
 import { Button } from '../ui/Button';
 
@@ -103,8 +102,8 @@ function CheckboxRow({ checked, onChange, label, trailing, dimmed = false }: Che
 }
 
 export interface FilterPanelProps {
-  selectedCategories: CategorySlug[];
-  onToggleCategory: (slug: CategorySlug) => void;
+  selectedCategories: string[];
+  onToggleCategory: (slug: string) => void;
   selectedBrands: string[];
   onToggleBrand: (id: string) => void;
   selectedTags: ProductTag[];
