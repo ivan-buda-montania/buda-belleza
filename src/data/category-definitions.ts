@@ -1,7 +1,7 @@
 import { IMG } from '../lib/images.ts';
-import type { Category } from '../types/category.ts';
+import type { Category, CustomCategory } from '../types/category.ts';
 
-/** Every category staff can use. No catalog data, so the backend can read it too. */
+/** The categories the site comes with. No catalog data, so the backend can read them too. */
 export const categoryDefinitions: Omit<Category, 'productCount'>[] = [
   {
     slug: 'tintes',
@@ -74,3 +74,20 @@ export const categoryDefinitions: Omit<Category, 'productCount'>[] = [
     imageId: IMG.warehouseLineup,
   },
 ];
+
+/** Those and the ones staff added, which go before «Otros productos». */
+export function allCategories(custom: CustomCategory[] = []) {
+  const others = categoryDefinitions.filter(({ slug }) => slug === 'otros');
+  return [
+    ...categoryDefinitions.filter(({ slug }) => slug !== 'otros'),
+    ...custom.map(({ slug, name }): Omit<Category, 'productCount'> => ({
+      slug,
+      name,
+      tagline: `Productos de ${name}`,
+      guide: [],
+      icon: 'Package',
+      imageId: IMG.warehouseLineup,
+    })),
+    ...others,
+  ];
+}

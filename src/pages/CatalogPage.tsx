@@ -16,7 +16,6 @@ import { formatInteger } from '../lib/format';
 import { isSortKey, sortProducts, type SortKey } from '../lib/sort';
 import { buildWhatsappHref, missingProductWhatsappMessage } from '../lib/whatsapp';
 import { trackSearch } from '../lib/track';
-import type { CategorySlug } from '../types/category';
 import type { ProductTag } from '../types/product';
 
 const TAG_VALUES: ProductTag[] = ['bestseller', 'new'];
@@ -51,8 +50,7 @@ export function CatalogPage() {
   const sort: SortKey = isSortKey(sortParam) ? sortParam : 'relevancia';
 
   const selectedCategories = useMemo(
-    () =>
-      parseList(catParam).filter((slug): slug is CategorySlug => Boolean(getCategoryBySlug(slug))),
+    () => parseList(catParam).filter((slug) => Boolean(getCategoryBySlug(slug))),
     [catParam],
   );
   const selectedBrands = useMemo(
@@ -84,7 +82,7 @@ export function CatalogPage() {
   );
 
   const handleToggleCategory = useCallback(
-    (slug: CategorySlug) => toggleValue('cat', slug),
+    (slug: string) => toggleValue('cat', slug),
     [toggleValue],
   );
   const handleToggleBrand = useCallback((id: string) => toggleValue('marca', id), [toggleValue]);

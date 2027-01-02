@@ -5,6 +5,7 @@ import type { Product } from '../types/product';
 import type { SocialLink } from '../types/social';
 import { estimateTotal, excludedNote, lineTotal } from './estimate';
 import { formatPrice } from './format';
+import { isWholesale } from './wholesale';
 
 const whatsappBase =
   socialLinks.find((link) => link.id === 'whatsapp')?.href ?? 'https://wa.me/528331057952';
@@ -51,7 +52,7 @@ function orderLine(line: QuoteLine) {
     ? ' · aparece agotado'
     : total === null
       ? ''
-      : ` · ${formatPrice(total)}`;
+      : ` · ${formatPrice(total)}${isWholesale(product, quantity) ? ' (mayoreo)' : ''}`;
   return `• ${quantity} × ${product.name} (clave ${product.sku})${note}`;
 }
 

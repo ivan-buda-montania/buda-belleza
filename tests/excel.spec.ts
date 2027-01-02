@@ -74,6 +74,17 @@ test('descriptions arrive by spreadsheet too', () => {
   expect(rows[0].changes).toEqual(['Descripción: Limpia el cabello.']);
 });
 
+test('wholesale prices arrive by spreadsheet, below the normal one', () => {
+  const sheet = (price: unknown) => [
+    ['Clave', 'Precio a mayoreo'],
+    ['750', price],
+  ];
+  const { rows } = planImport(sheet('$80.50'), [base], brands, categories);
+  expect(rows[0].input.wholesalePrice).toBe(80.5);
+  expect(rows[0].changes).toEqual(['Precio a mayoreo: sin precio → 80.5']);
+  expect(planImport(sheet(100), [base], brands, categories).errors).toHaveLength(1);
+});
+
 test('needs the Clave column', () => {
   expect(planImport([['Nombre']], [base], brands, categories).errors).toHaveLength(1);
 });

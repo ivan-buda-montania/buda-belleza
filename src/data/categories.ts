@@ -1,12 +1,12 @@
 import type { Category } from '../types/category';
-import { categoryDefinitions } from './category-definitions';
+import { allCategories } from './category-definitions';
 import { getProductsByCategory } from './products';
 import { fromCatalog } from './source';
 
 /** Only categories with published products, counted from the catalog. */
 export let categories: Category[] = [];
-fromCatalog(() => {
-  categories = categoryDefinitions
+fromCatalog((catalog) => {
+  categories = allCategories(catalog.categories)
     .map((category) => ({ ...category, productCount: getProductsByCategory(category.slug).length }))
     .filter((category) => category.productCount > 0);
 });

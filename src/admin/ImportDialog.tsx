@@ -2,7 +2,7 @@ import { Download, FileSpreadsheet } from 'lucide-react';
 import { useState } from 'react';
 import type { AdminProduct, Brand, ProductInput } from '../../backend/src/catalog';
 import { Button } from '../components/ui/Button';
-import { categoryDefinitions } from '../data/category-definitions';
+import type { CustomCategory } from '../types/category';
 import { Dialog, ErrorNote, errorMessage } from './Dialog';
 import { planImport, type ImportPlan } from './excel-plan';
 
@@ -11,11 +11,12 @@ const PREVIEW_LIMIT = 100;
 interface ImportDialogProps {
   products: AdminProduct[];
   brands: Brand[];
+  categories: CustomCategory[];
   onSave: (inputs: ProductInput[], message: string) => Promise<void>;
   onClose: () => void;
 }
 
-export function ImportDialog({ products, brands, onSave, onClose }: ImportDialogProps) {
+export function ImportDialog({ products, brands, categories, onSave, onClose }: ImportDialogProps) {
   const [plan, setPlan] = useState<ImportPlan>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -37,7 +38,7 @@ export function ImportDialog({ products, brands, onSave, onClose }: ImportDialog
     setPlan(undefined);
     void run(async () => {
       const { readRows } = await import('./excel');
-      setPlan(planImport(await readRows(file), products, brands, categoryDefinitions));
+      setPlan(planImport(await readRows(file), products, brands, categories));
     });
   };
 
@@ -59,7 +60,7 @@ export function ImportDialog({ products, brands, onSave, onClose }: ImportDialog
             onClick={() =>
               void run(async () => {
                 const { downloadCatalog } = await import('./excel');
-                await downloadCatalog(products, brands);
+                await downloadCatalog(products, brands, categories);
               })
             }
           >

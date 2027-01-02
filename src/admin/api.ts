@@ -5,6 +5,7 @@ import type {
   ProductInput,
   Publication,
 } from '../../backend/src/catalog';
+import type { CustomCategory } from '../types/category';
 import type { Activity } from '../../backend/src/orders';
 import { MAX_BATCH } from '../../backend/src/catalog';
 import { backendUrl } from '../data/source';
@@ -44,20 +45,25 @@ async function request<T>(method: 'GET' | 'POST', path: string, body?: object): 
 
 export const fetchCatalog = () => request<AdminCatalog>('GET', 'catalog');
 export const createBrand = (name: string) => request<Brand>('POST', 'brands', { name });
+export const createCategory = (name: string) =>
+  request<CustomCategory>('POST', 'categories', { name });
 export const fetchActivity = () => request<Activity>('GET', 'activity');
 export const deleteOrder = (folio: string) => request<object>('POST', 'orders/delete', { folio });
+/** Saving already does this; only for when it could not. */
 export const publish = () => request<Publication>('POST', 'publish');
 
 /** Saves in batches and reports each one, so a failure midway keeps what was already saved. */
 export async function saveProducts(
   inputs: ProductInput[],
-  onSaved: (products: AdminProduct[]) => void,
+  /** `published` is null when the store could not be updated. */
+  onSaved: (products: AdminProduct[], published: Publication | null) => void,
 ) {
   for (let index = 0; index < inputs.length; index += MAX_BATCH) {
-    const { products } = await request<{ products: AdminProduct[] }>('POST', 'products', {
-      products: inputs.slice(index, index + MAX_BATCH),
-    });
-    onSaved(products);
+    const { products, published } = await request<{
+      products: AdminProduct[];
+      published: Publication | null;
+    }>('POST', 'products', { products: inputs.slice(index, index + MAX_BATCH) });
+    onSaved(products, published);
   }
 }
 

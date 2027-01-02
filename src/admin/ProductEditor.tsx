@@ -9,22 +9,25 @@ import {
 } from '../../backend/src/catalog';
 import { FormField } from '../components/forms/FormField';
 import { Button } from '../components/ui/Button';
-import { categoryDefinitions } from '../data/category-definitions';
 import { mediaUrl } from '../data/source';
 import { cn } from '../lib/cn';
-import type { CategorySlug } from '../types/category';
-import { createBrand, uploadPhoto } from './api';
+import { WHOLESALE_MIN } from '../lib/wholesale';
+import type { CustomCategory } from '../types/category';
+import { createBrand, createCategory, uploadPhoto } from './api';
 import { Dialog, ErrorNote, errorMessage } from './Dialog';
 import { toInput } from './model';
 import { preparePhoto } from './photo';
 
-const NEW_BRAND = '__new';
+/** The last option of each list. */
+const NEW = '__new';
 
 interface ProductEditorProps {
   /** Omit to create a product. */
   product?: AdminProduct;
   brands: Brand[];
+  categories: CustomCategory[];
   onBrandCreated: (brand: Brand) => void;
+  onCategoryCreated: (category: CustomCategory) => void;
   /** Rejects with a readable message when it cannot be saved. */
   onSave: (input: ProductInput, message: string) => Promise<void>;
   onClose: () => void;
@@ -67,15 +70,25 @@ function Switch({
   );
 }
 
+const parseAmount = (text: string) => {
+  const amount = text.trim().replace(/,/g, '');
+  return amount ? Number(amount) : undefined;
+};
+
 export function ProductEditor({
   product,
   brands,
+  categories,
   onBrandCreated,
+  onCategoryCreated,
   onSave,
   onClose,
 }: ProductEditorProps) {
   const [draft, setDraft] = useState<ProductInput>(product ? toInput(product) : emptyProduct);
   const [price, setPrice] = useState(product?.price?.toString() ?? '');
+  const [wholesalePrice, setWholesalePrice] = useState(product?.wholesalePrice?.toString() ?? '');
+  const [categoryChoice, setCategoryChoice] = useState(draft.categorySlug);
+  const [newCategory, setNewCategory] = useState('');
   const [brandChoice, setBrandChoice] = useState(product?.brandId ?? '');
   const [newBrand, setNewBrand] = useState('');
   const [photo, setPhoto] = useState<{ blob: Blob; preview: string }>();
@@ -109,18 +122,26 @@ export function ProductEditor({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void run(async () => {
-      const amount = price.trim().replace(/,/g, '');
       const input: ProductInput = {
         ...draft,
         id: draft.id.trim(),
-        price: amount ? Number(amount) : undefined,
+        price: parseAmount(price),
+        wholesalePrice: parseAmount(wholesalePrice),
         brandId: undefined,
+        // A new one does not exist yet; any other stands in for the check below.
+        categorySlug: categoryChoice === NEW ? emptyProduct.categorySlug : categoryChoice,
       };
-      // Checked before creating the brand or uploading, so a typo leaves nothing behind.
-      const problem = parseProduct(input, new Set());
+      // Checked before creating anything or uploading, so a typo leaves nothing behind.
+      const problem = parseProduct(input, new Set(), new Set(categories.map(({ slug }) => slug)));
       if (typeof problem === 'string') throw new Error(problem);
 
-      if (brandChoice === NEW_BRAND) {
+      if (categoryChoice === NEW) {
+        const category = await createCategory(newCategory);
+        onCategoryCreated(category);
+        setCategoryChoice(category.slug);
+        input.categorySlug = category.slug;
+      }
+      if (brandChoice === NEW) {
         const brand = await createBrand(newBrand);
         onBrandCreated(brand);
         setBrandChoice(brand.id);
@@ -189,7 +210,7 @@ export function ProductEditor({
         />
         <div className="grid grid-cols-2 gap-3">
           {product ? (
-            <div className="flex flex-col gap-2 text-sm">
+            <div className="col-span-2 flex flex-col gap-2 text-sm">
               <span className="text-ink-800 font-semibold">Clave</span>
               <span className="text-ink-600 flex h-12 items-center wrap-anywhere tabular-nums">
                 {product.id}
@@ -200,6 +221,7 @@ export function ProductEditor({
               id="producto-clave"
               name="id"
               label="Clave"
+              className="col-span-2"
               required
               value={draft.id}
               onChange={(event) => update({ id: event.target.value })}
@@ -214,18 +236,28 @@ export function ProductEditor({
             onChange={(event) => setPrice(event.target.value)}
           />
           <FormField
+            id="producto-mayoreo"
+            name="wholesalePrice"
+            label="Precio a mayoreo"
+            hint={`Por pieza, desde ${WHOLESALE_MIN} del mismo producto.`}
+            inputMode="decimal"
+            value={wholesalePrice}
+            onChange={(event) => setWholesalePrice(event.target.value)}
+          />
+          <FormField
             id="producto-categoria"
             name="category"
             label="Categoría"
-            value={draft.categorySlug}
-            onChange={(event) => update({ categorySlug: event.target.value as CategorySlug })}
+            value={categoryChoice}
+            onChange={(event) => setCategoryChoice(event.target.value)}
           >
             <select className="h-12 appearance-none pr-9">
-              {categoryDefinitions.map((category) => (
+              {categories.map((category) => (
                 <option key={category.slug} value={category.slug}>
                   {category.name}
                 </option>
               ))}
+              <option value={NEW}>+ Agregar categoría</option>
             </select>
           </FormField>
           <FormField
@@ -242,11 +274,21 @@ export function ProductEditor({
                   {brand.name}
                 </option>
               ))}
-              <option value={NEW_BRAND}>+ Agregar marca</option>
+              <option value={NEW}>+ Agregar marca</option>
             </select>
           </FormField>
         </div>
-        {brandChoice === NEW_BRAND && (
+        {categoryChoice === NEW && (
+          <FormField
+            id="producto-categoria-nueva"
+            name="newCategory"
+            label="Nombre de la categoría nueva"
+            required
+            value={newCategory}
+            onChange={(event) => setNewCategory(event.target.value)}
+          />
+        )}
+        {brandChoice === NEW && (
           <FormField
             id="producto-marca-nueva"
             name="newBrand"

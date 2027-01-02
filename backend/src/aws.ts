@@ -1,10 +1,16 @@
-/** DynamoDB and S3 implementations. One table: PRODUCT, BRAND and META partitions. */
+/** DynamoDB and S3 implementations. One table: PRODUCT, BRAND, CATEGORY and META partitions. */
 import {
   ConditionalCheckFailedException,
   DynamoDBClient,
   TransactionCanceledException,
 } from '@aws-sdk/client-dynamodb';
-import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  GetObjectCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  S3Client,
+  S3ServiceException,
+} from '@aws-sdk/client-s3';
 import {
   BatchGetCommand,
   DeleteCommand,
@@ -17,7 +23,9 @@ import {
   UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
+import type { CustomCategory } from '../../src/types/category.ts';
 import { ConflictError, type Files, type Store } from './api.ts';
+import type { CatalogFile } from '../../src/types/product.ts';
 import type { AdminProduct, Brand, Publication } from './catalog.ts';
 import {
   expiresAt,
@@ -32,6 +40,7 @@ import { renderSitemap } from './pages.ts';
 
 const MAX_PHOTO_BYTES = 3_000_000;
 const MAX_ORDERS_SHOWN = 200;
+const CATALOG_KEY = 'catalog/catalog.json';
 const PUBLICATION_KEY = { pk: 'META', sk: 'PUBLICATION' };
 
 /** Removes the table keys before data leaves the store. */
@@ -101,17 +110,36 @@ export function createDynamoStore(table: string): Store {
     );
 
   const readBrands = () => readPartition<Brand>('BRAND');
+  const readCategories = () => readPartition<CustomCategory>('CATEGORY');
+
+  /** Writes only what is not there yet; otherwise throws ConflictError. */
+  async function addNew(pk: string, sk: string, item: object) {
+    try {
+      await db.send(
+        new PutCommand({
+          TableName: table,
+          Item: { pk, sk, ...item },
+          ConditionExpression: 'attribute_not_exists(pk)',
+        }),
+      );
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) throw new ConflictError([sk]);
+      throw error;
+    }
+  }
 
   return {
     readBrands,
+    readCategories,
     async readCatalog() {
-      const [products, brands, publication] = await Promise.all([
+      const [products, brands, categories, publication] = await Promise.all([
         readPartition<AdminProduct>('PRODUCT'),
         readBrands(),
+        readCategories(),
         db.send(new GetCommand({ TableName: table, Key: PUBLICATION_KEY, ConsistentRead: true })),
       ]);
       const published = publication.Item ? strip<Publication>(publication.Item) : null;
-      return { products, brands, published };
+      return { products, brands, categories, published };
     },
     async readProducts(ids) {
       let pending: Record<string, unknown>[] | undefined = ids.map((sk) => ({ pk: 'PRODUCT', sk }));
@@ -158,24 +186,22 @@ export function createDynamoStore(table: string): Store {
         throw new ConflictError(lost.map((product) => product.id));
       }
     },
-    async addBrand(brand) {
+    addBrand: (brand) => addNew('BRAND', brand.id, brand),
+    addCategory: (category) => addNew('CATEGORY', category.slug, category),
+    async writePublication(publication) {
       try {
         await db.send(
           new PutCommand({
             TableName: table,
-            Item: { pk: 'BRAND', sk: brand.id, ...brand },
-            ConditionExpression: 'attribute_not_exists(pk)',
+            Item: { ...PUBLICATION_KEY, ...publication },
+            ConditionExpression: 'attribute_not_exists(pk) OR #at < :at',
+            ExpressionAttributeNames: { '#at': 'at' },
+            ExpressionAttributeValues: { ':at': publication.at },
           }),
         );
       } catch (error) {
-        if (error instanceof ConditionalCheckFailedException) throw new ConflictError([brand.id]);
-        throw error;
+        if (!(error instanceof ConditionalCheckFailedException)) throw error;
       }
-    },
-    async writePublication(publication) {
-      await db.send(
-        new PutCommand({ TableName: table, Item: { ...PUBLICATION_KEY, ...publication } }),
-      );
     },
     async addOrder(order, now) {
       try {
@@ -236,8 +262,17 @@ export function createDynamoStore(table: string): Store {
 export function createS3Files(bucket: string): Files {
   const s3 = new S3Client({});
   const readFile = createFileReader(bucket);
+  /** Undefined if the file does not exist yet. */
+  const readETag = (key: string) =>
+    s3.send(new HeadObjectCommand({ Bucket: bucket, Key: key })).then(
+      (object) => object.ETag,
+      (error: unknown) => {
+        if (error instanceof S3ServiceException && error.$metadata.httpStatusCode === 404) return;
+        throw error;
+      },
+    );
   return {
-    readCatalog: async () => JSON.parse(await readFile('catalog/catalog.json')),
+    readCatalog: async () => JSON.parse(await readFile(CATALOG_KEY)),
     createUpload(path) {
       const CacheControl = 'public, max-age=31536000, immutable';
       return createPresignedPost(s3, {
@@ -248,16 +283,34 @@ export function createS3Files(bucket: string): Files {
         Conditions: [['content-length-range', 1, MAX_PHOTO_BYTES]],
       });
     },
-    async writeCatalog(catalog) {
-      await s3.send(
-        new PutObjectCommand({
-          Bucket: bucket,
-          Key: 'catalog/catalog.json',
-          Body: JSON.stringify(catalog),
-          ContentType: 'application/json; charset=utf-8',
-          CacheControl: 'public, max-age=60, stale-while-revalidate=600',
-        }),
-      );
+    async updateCatalog(build) {
+      let catalog: CatalogFile | null = null;
+      for (let attempt = 0; ; attempt += 1) {
+        // Before building: if the file changes from here on, what we built may lack something.
+        const known = await readETag(CATALOG_KEY);
+        catalog = await build();
+        if (!catalog) return;
+        try {
+          await s3.send(
+            new PutObjectCommand({
+              Bucket: bucket,
+              Key: CATALOG_KEY,
+              Body: JSON.stringify(catalog),
+              ContentType: 'application/json; charset=utf-8',
+              CacheControl: 'public, max-age=60, stale-while-revalidate=600',
+              ...(known ? { IfMatch: known } : { IfNoneMatch: '*' }),
+            }),
+          );
+          break;
+        } catch (error) {
+          // 412: someone else published first; 409: they are doing it right now.
+          const lost =
+            error instanceof S3ServiceException &&
+            [409, 412].includes(error.$metadata.httpStatusCode ?? 0);
+          if (!lost || attempt === 4) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 50 * 2 ** attempt * Math.random()));
+        }
+      }
       await s3.send(
         new PutObjectCommand({
           Bucket: bucket,

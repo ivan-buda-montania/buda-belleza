@@ -10,6 +10,7 @@ import { formatPieceCount, formatPrice, formatProductCount } from '../../lib/for
 import { productPath } from '../../lib/links';
 import { listLink } from '../../lib/list-link';
 import { savesOrders } from '../../lib/track';
+import { isWholesale, WHOLESALE_MIN } from '../../lib/wholesale';
 import { FormField } from '../forms/FormField';
 import { ProductThumb } from '../product/ProductThumb';
 import { ButtonLink } from '../ui/Button';
@@ -244,6 +245,13 @@ export function QuoteDrawer() {
                         Clave {product.sku}
                         {total !== null && ` · ${formatPrice(total)}`}
                       </p>
+                      {product.wholesalePrice !== undefined && !product.soldOut && (
+                        <p className="text-brand-700 mt-0.5 text-xs font-medium tabular-nums">
+                          {isWholesale(product, quantity)
+                            ? `Precio de mayoreo: ${formatPrice(product.wholesalePrice)} c/u`
+                            : `Desde ${WHOLESALE_MIN} piezas: ${formatPrice(product.wholesalePrice)} c/u`}
+                        </p>
+                      )}
                       {product.soldOut && (
                         <p className="text-danger-700 mt-0.5 text-xs font-semibold">
                           Agotado por ahora

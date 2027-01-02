@@ -31,12 +31,6 @@ async function addProduct(page: Page, id: string, name: string) {
   await expect(dialog).toBeHidden();
 }
 
-async function publish(page: Page) {
-  await page.getByRole('button', { name: /^Publicar \(/ }).click();
-  await page.getByRole('button', { name: 'Publicar ahora' }).click();
-  await expect(page.getByText('Publicado. Puede tardar 5 minutos en verse.')).toBeVisible();
-}
-
 async function expectAccessible(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([]);
@@ -52,7 +46,7 @@ test('only staff get in', async ({ page, request }) => {
   await signIn(page, 'cliente@local.test');
   await expect(page.getByRole('alert')).toContainText('no tiene permiso');
   await expect(list(page)).toHaveCount(0);
-  for (const path of ['products', 'publish', 'uploads', 'brands', 'orders/delete']) {
+  for (const path of ['products', 'publish', 'uploads', 'brands', 'categories', 'orders/delete']) {
     expect((await request.post(`${BACKEND}/api/${path}`, { data: {} })).status()).toBe(401);
   }
   for (const path of ['catalog', 'activity']) {
@@ -249,16 +243,15 @@ test('Excel: download, preview and save', async ({ page }) => {
   await expect(list(page).filter({ hasText: 'Zeta prueba seis' })).toContainText('$45');
 });
 
-test('nothing reaches the store until it is published, and staff data never does', async ({
+test('saving updates the store by itself, and staff data never gets there', async ({
   page,
   request,
 }) => {
   const published = async () => (await request.get(`${BACKEND}/catalog/catalog.json`)).text();
   await signIn(page);
   await addProduct(page, 'E2E-8', 'Zeta prueba ocho');
-  expect(await published()).not.toContain('Zeta prueba ocho');
-  await publish(page);
-  await expect(page.getByRole('button', { name: 'Publicar', exact: true })).toBeDisabled();
+  await expect(page.getByText(/^Producto agregado\. Se verá en la tienda/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Publicar|Reintentar/ })).toHaveCount(0);
   expect(await published()).toContain('Zeta prueba ocho');
   expect(await published()).toContain('"price":129.5');
   expect(await published()).not.toMatch(/updatedBy|demo@local/);
@@ -271,10 +264,58 @@ test('nothing reaches the store until it is published, and staff data never does
   await search(page, 'zeta prueba ocho');
   await list(page).first().getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Ocultar' }).click();
-  await publish(page);
+  await expect(list(page).first()).toContainText('Oculto');
   await page.goto('/catalogo?q=zeta+prueba+ocho');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Zeta prueba ocho', exact: true })).toHaveCount(0);
+});
+
+test('when the store cannot be updated the panel says so and tries again', async ({ page }) => {
+  await signIn(page);
+  await expect(list(page).first()).toBeVisible();
+  await page.route(`${BACKEND}/api/products`, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), published: null } });
+  });
+  await addProduct(page, 'E2E-9', 'Zeta prueba nueve');
+  await expect(page.getByText('Producto agregado, pero la tienda no se actualizó.')).toBeVisible();
+  const notice = page.getByRole('region', { name: 'Cambios sin llegar a la tienda' });
+  await expect(notice).toContainText('Un producto con cambios');
+  await expectAccessible(page);
+  await notice.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(notice).toHaveCount(0);
+});
+
+test('a new category and a wholesale price reach the store', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('button', { name: 'Nuevo producto' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Nuevo producto' });
+  await dialog.getByLabel('Nombre').fill('Zeta prueba diez');
+  await dialog.getByLabel('Clave').fill('E2E-10');
+  await dialog.getByLabel('Precio (MXN)').fill('100');
+  await dialog.getByLabel('Precio a mayoreo').fill('120');
+  await dialog.getByLabel('Categoría').selectOption('+ Agregar categoría');
+  const name = dialog.getByLabel('Nombre de la categoría nueva');
+  await name.fill('Uñas');
+  await expectAccessible(page);
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('menor que el precio normal');
+  await dialog.getByLabel('Precio a mayoreo').fill('80');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('Esa categoría ya existe');
+  await name.fill('Pestañas postizas');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.getByLabel('Categoría').selectOption('Pestañas postizas');
+  await expect(list(page)).toHaveCount(1);
+  await expect(list(page).first()).toContainText('$100 · Mayoreo $80');
+
+  await page.goto('/categoria/pestanas-postizas');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pestañas postizas');
+  await expect(page.getByRole('heading', { name: /^Cómo elegir/ })).toHaveCount(0);
+  await expect(page.getByRole('article')).toContainText('Mayoreo $80 c/u desde 6 piezas');
+  await expectAccessible(page);
 });
 
 test('the store still works when the backend is down', async ({ page }) => {

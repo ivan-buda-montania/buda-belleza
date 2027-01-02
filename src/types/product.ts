@@ -1,5 +1,5 @@
 // Explicit extension: this file is also type-checked from scripts/ under Node's resolution.
-import type { CategorySlug } from './category.ts';
+import type { CustomCategory } from './category.ts';
 
 /** `bestseller` marks featured products; `new`, those added in the last 90 days. */
 export type ProductTag = 'bestseller' | 'new';
@@ -10,7 +10,7 @@ export interface CatalogProduct {
   id: string;
   name: string;
   brandId?: string;
-  categorySlug: CategorySlug;
+  categorySlug: string;
   tags?: ProductTag[];
   /** Date the product was added (YYYY-MM-DD). */
   firstSeen?: string;
@@ -22,6 +22,8 @@ export interface CatalogProduct {
   description?: string;
   /** Retail price in MXN; the store confirms it on WhatsApp. */
   price?: number;
+  /** Per piece in MXN, from WHOLESALE_MIN pieces of this same product. */
+  wholesalePrice?: number;
   soldOut?: boolean;
 }
 
@@ -29,6 +31,8 @@ export interface CatalogFile {
   /** Only in catalogs built from the POS. */
   source?: { lastMovementAt: string };
   brands: { id: string; name: string }[];
+  /** Only the ones staff added; the rest come with the site. */
+  categories?: CustomCategory[];
   products: CatalogProduct[];
 }
 

@@ -2,8 +2,9 @@
  * Catalog rules shared by the Lambda, the local server, the seed script and the admin panel.
  * Imports only what runs everywhere, so every one of them can load it.
  */
-import type { CategorySlug } from '../../src/types/category.ts';
+import type { CustomCategory } from '../../src/types/category.ts';
 import type { CatalogFile, CatalogProduct, ProductTag } from '../../src/types/product.ts';
+import { categoryDefinitions } from '../../src/data/category-definitions.ts';
 import { slugify } from '../../src/lib/links.ts';
 
 export { slugify };
@@ -17,13 +18,15 @@ export interface Brand {
 export interface ProductInput {
   id: string;
   name: string;
-  categorySlug: CategorySlug;
+  categorySlug: string;
   brandId?: string;
   image?: string;
   /** What it is and what it is for. Products saved before this existed lack it. */
   description?: string;
-  /** Retail price in MXN. Public once published. */
+  /** Retail price in MXN. Public. */
   price?: number;
+  /** Per piece in MXN, from WHOLESALE_MIN pieces. Public. */
+  wholesalePrice?: number;
   /** Stays in the store, marked "Agotado". Products saved before this existed lack it. */
   soldOut?: boolean;
   visible: boolean;
@@ -53,18 +56,16 @@ export interface Publication {
 export interface AdminCatalog {
   products: AdminProduct[];
   brands: Brand[];
+  /** Only the ones staff added. */
+  categories: CustomCategory[];
   published: Publication | null;
 }
 
-export const CATEGORY_SLUGS: readonly CategorySlug[] = [
-  'tintes',
-  'capilar',
-  'barberia',
-  'unas',
-  'accesorios',
-  'cosmeticos',
-  'otros',
-];
+/** Addresses and names a new category cannot take. */
+export const TAKEN_CATEGORIES: ReadonlySet<string> = new Set(
+  categoryDefinitions.flatMap(({ slug, name }) => [slug, slugify(name)]),
+);
+const SITE_CATEGORIES: ReadonlySet<string> = new Set(categoryDefinitions.map(({ slug }) => slug));
 
 /** DynamoDB accepts at most 100 items per transaction. */
 export const MAX_BATCH = 100;
@@ -76,11 +77,32 @@ export const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/;
 const IMAGE_PATTERN = /^\/products\/[A-Za-z0-9-]+\.(webp|jpg)$/;
 const NEW_FOR_DAYS = 90;
 
+const isPrice = (value: unknown): value is number =>
+  typeof value === 'number' && value > 0 && value <= MAX_PRICE;
+const toCents = (amount: number) => Math.round(amount * 100) / 100;
+
 /** Returns the clean product, or the reason (in Spanish, shown to staff) it is not valid. */
-export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): ProductInput | string {
+export function parseProduct(
+  value: unknown,
+  brandIds: ReadonlySet<string>,
+  /** The categories staff added. */
+  customSlugs: ReadonlySet<string>,
+): ProductInput | string {
   if (typeof value !== 'object' || value === null) return 'Producto no válido.';
   const raw = value as Record<string, unknown>;
-  const { id, categorySlug, brandId, image, price, soldOut, visible, featured, deleted, rev } = raw;
+  const {
+    id,
+    categorySlug,
+    brandId,
+    image,
+    price,
+    wholesalePrice,
+    soldOut,
+    visible,
+    featured,
+    deleted,
+    rev,
+  } = raw;
   const clean = (text: unknown) =>
     typeof text === 'string' ? text.trim().replace(/\s+/g, ' ') : '';
   const name = clean(raw.name);
@@ -91,7 +113,12 @@ export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): Pro
   }
   if (!name || name.length > MAX_NAME)
     return `El nombre es obligatorio (máximo ${MAX_NAME} letras).`;
-  if (!CATEGORY_SLUGS.includes(categorySlug as CategorySlug)) return 'Elige una categoría válida.';
+  if (
+    typeof categorySlug !== 'string' ||
+    !(SITE_CATEGORIES.has(categorySlug) || customSlugs.has(categorySlug))
+  ) {
+    return 'Elige una categoría válida.';
+  }
   if (brandId !== undefined && (typeof brandId !== 'string' || !brandIds.has(brandId))) {
     return 'Esa marca no existe.';
   }
@@ -104,8 +131,12 @@ export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): Pro
   if (description.length > MAX_DESCRIPTION) {
     return `La descripción puede tener hasta ${MAX_DESCRIPTION} letras.`;
   }
-  if (price !== undefined && (typeof price !== 'number' || !(price > 0 && price <= MAX_PRICE))) {
-    return 'El precio debe ser mayor que cero.';
+  if (price !== undefined && !isPrice(price)) return 'El precio debe ser mayor que cero.';
+  if (wholesalePrice !== undefined && !isPrice(wholesalePrice)) {
+    return 'El precio de mayoreo debe ser mayor que cero.';
+  }
+  if (price !== undefined && wholesalePrice !== undefined && wholesalePrice >= price) {
+    return 'El precio de mayoreo debe ser menor que el precio normal.';
   }
   if (
     (soldOut !== undefined && typeof soldOut !== 'boolean') ||
@@ -121,11 +152,12 @@ export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): Pro
   return {
     id,
     name,
-    categorySlug: categorySlug as CategorySlug,
+    categorySlug,
     ...(brandId !== undefined && { brandId }),
     ...(image !== undefined && { image }),
     ...(description && { description }),
-    ...(price !== undefined && { price: Math.round(price * 100) / 100 }),
+    ...(price !== undefined && { price: toCents(price) }),
+    ...(wholesalePrice !== undefined && { wholesalePrice: toCents(wholesalePrice) }),
     ...(soldOut === true && { soldOut }),
     visible,
     featured,
@@ -138,6 +170,7 @@ export function parseProduct(value: unknown, brandIds: ReadonlySet<string>): Pro
 export function toPublishedCatalog(
   products: AdminProduct[],
   brands: Brand[],
+  categories: CustomCategory[],
   now: Date,
 ): CatalogFile {
   const newSince = new Date(now.getTime() - NEW_FOR_DAYS * 86_400_000).toISOString().slice(0, 10);
@@ -153,6 +186,9 @@ export function toPublishedCatalog(
 
   return {
     brands: brands.map(({ id, name }) => ({ id, name })),
+    ...(categories.length > 0 && {
+      categories: categories.map(({ slug, name }) => ({ slug, name })),
+    }),
     products: live.map((product): CatalogProduct => {
       const salesRank = ranks.get(product.id);
       const tags: ProductTag[] = [
@@ -168,6 +204,7 @@ export function toPublishedCatalog(
         ...(product.image && { image: product.image }),
         ...(product.description && { description: product.description }),
         ...(product.price !== undefined && { price: product.price }),
+        ...(product.wholesalePrice !== undefined && { wholesalePrice: product.wholesalePrice }),
         ...(product.soldOut && { soldOut: true }),
         ...(salesRank && { salesRank }),
         ...(tags.length > 0 && { tags }),
@@ -186,6 +223,7 @@ export function fromPublishedCatalog(catalog: CatalogFile, now: Date): AdminProd
     ...(product.image && { image: product.image }),
     ...(product.description && { description: product.description }),
     ...(product.price !== undefined && { price: product.price }),
+    ...(product.wholesalePrice !== undefined && { wholesalePrice: product.wholesalePrice }),
     ...(product.soldOut && { soldOut: true }),
     visible: true,
     featured: product.salesRank !== undefined,

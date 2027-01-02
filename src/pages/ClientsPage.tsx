@@ -1,4 +1,4 @@
-import { FileText, MessageCircle } from 'lucide-react';
+import { FileText, MessageCircle, Tag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { FormField } from '../components/forms/FormField';
 import { useWhatsappForm } from '../components/forms/useWhatsappForm';
@@ -8,9 +8,11 @@ import { Accordion } from '../components/ui/Accordion';
 import { Button } from '../components/ui/Button';
 import { faqs } from '../data/institutional';
 import { wholesaleWhatsappMessage, type WholesaleRequest } from '../lib/whatsapp';
+import { WHOLESALE_MIN } from '../lib/wholesale';
 
 const benefits = [
-  { icon: MessageCircle, label: 'Precio acordado contigo por WhatsApp, según tu lista' },
+  { icon: Tag, label: `Precio de mayoreo desde ${WHOLESALE_MIN} piezas del mismo producto` },
+  { icon: MessageCircle, label: 'Confirmas tu pedido con nosotros por WhatsApp' },
   { icon: FileText, label: 'Factura CFDI si la necesitas' },
 ];
 

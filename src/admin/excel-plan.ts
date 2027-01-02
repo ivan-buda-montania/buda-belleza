@@ -6,7 +6,7 @@ import {
   type Brand,
   type ProductInput,
 } from '../../backend/src/catalog';
-import type { CategorySlug } from '../types/category';
+import type { CustomCategory } from '../types/category';
 import { toInput } from './model';
 
 export const COLUMNS = [
@@ -15,6 +15,7 @@ export const COLUMNS = [
   'Marca',
   'Categoría',
   'Precio',
+  'Precio a mayoreo',
   'Agotado',
   'Visible',
   'Destacado',
@@ -33,11 +34,6 @@ export interface ImportPlan {
   rows: ImportRow[];
   errors: { row: number; message: string }[];
   unchanged: number;
-}
-
-interface Category {
-  slug: CategorySlug;
-  name: string;
 }
 
 const text = (cell: unknown) => (cell === null || cell === undefined ? '' : String(cell).trim());
@@ -61,7 +57,8 @@ export function planImport(
   sheet: unknown[][],
   products: AdminProduct[],
   brands: Brand[],
-  categories: Category[],
+  /** All of them, the site's and the ones staff added. */
+  categories: CustomCategory[],
 ): ImportPlan {
   const plan: ImportPlan = { rows: [], errors: [], unchanged: 0 };
   const headers = (sheet[0] ?? []).map((cell) => slugify(text(cell)));
@@ -77,6 +74,7 @@ export function planImport(
 
   const byId = new Map(products.map((product) => [product.id, product]));
   const brandIds = new Set(brands.map((brand) => brand.id));
+  const categorySlugs = new Set(categories.map((category) => category.slug));
   const findBrand = (name: string) => brands.find((b) => slugify(b.name) === slugify(name));
   const findCategory = (name: string) =>
     categories.find((c) => slugify(c.name) === slugify(name) || c.slug === slugify(name));
@@ -102,7 +100,7 @@ export function planImport(
       : {
           id,
           name: '',
-          categorySlug: '' as CategorySlug,
+          categorySlug: '',
           visible: true,
           featured: false,
           deleted: false,
@@ -122,13 +120,19 @@ export function planImport(
     const categoryName = text(cell('Categoría'));
     if (categoryName) {
       const category = findCategory(categoryName);
-      if (!category) return reject(`La categoría «${categoryName}» no existe.`);
+      if (!category) {
+        return reject(`La categoría «${categoryName}» no existe. Agrégala primero en el panel.`);
+      }
       input.categorySlug = category.slug;
     }
-    if (text(cell('Precio'))) {
-      const price = parsePrice(cell('Precio'));
-      if (Number.isNaN(price)) return reject(`El precio «${text(cell('Precio'))}» no es válido.`);
-      input.price = price;
+    for (const [column, key] of [
+      ['Precio', 'price'],
+      ['Precio a mayoreo', 'wholesalePrice'],
+    ] as const) {
+      if (!text(cell(column))) continue;
+      const price = parsePrice(cell(column));
+      if (Number.isNaN(price)) return reject(`El precio «${text(cell(column))}» no es válido.`);
+      input[key] = price;
     }
     const description = text(cell('Descripción'));
     if (description) input.description = description;
@@ -143,7 +147,7 @@ export function planImport(
       input[key] = value;
     }
 
-    const parsed = parseProduct(input, brandIds);
+    const parsed = parseProduct(input, brandIds, categorySlugs);
     if (typeof parsed === 'string') return reject(parsed);
 
     if (!previous) {
@@ -158,6 +162,11 @@ export function planImport(
       ['Marca', brandLabel(previous.brandId), brandLabel(parsed.brandId)],
       ['Categoría', categoryLabel(previous.categorySlug), categoryLabel(parsed.categorySlug)],
       ['Precio', previous.price ?? 'sin precio', parsed.price ?? 'sin precio'],
+      [
+        'Precio a mayoreo',
+        previous.wholesalePrice ?? 'sin precio',
+        parsed.wholesalePrice ?? 'sin precio',
+      ],
       ['Agotado', yesNo(previous.soldOut), yesNo(parsed.soldOut)],
       ['Visible', yesNo(previous.visible), yesNo(parsed.visible)],
       ['Destacado', yesNo(previous.featured), yesNo(parsed.featured)],

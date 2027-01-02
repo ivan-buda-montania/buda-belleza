@@ -1,6 +1,5 @@
 import { MAX_QUANTITY, type QuoteLine } from '../context/quote-store';
 import { displayName } from '../lib/display-name';
-import type { CategorySlug } from '../types/category';
 import type { CatalogFile, Product } from '../types/product';
 import { fromCatalog } from './source';
 
@@ -17,7 +16,9 @@ fromCatalog((catalog) => {
     sku: product.id,
     title: displayName(product),
   }));
-  showsPrices = products.some((product) => product.price !== undefined);
+  showsPrices = products.some(
+    (product) => product.price !== undefined || product.wholesalePrice !== undefined,
+  );
   byId = new Map(products.map((product) => [product.id, product]));
 });
 
@@ -49,6 +50,6 @@ export function getNewArrivals() {
     .sort((a, b) => (b.firstSeen ?? '').localeCompare(a.firstSeen ?? ''));
 }
 
-export function getProductsByCategory(categorySlug: CategorySlug) {
+export function getProductsByCategory(categorySlug: string) {
   return products.filter((product) => product.categorySlug === categorySlug);
 }

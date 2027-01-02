@@ -1,3 +1,4 @@
+import { WHOLESALE_MIN } from '../lib/wholesale';
 import type { Faq, Testimonial } from '../types/institutional';
 import { branch, branchHoursShort, SHOP_NAME, STORE_NAME } from './business';
 
@@ -34,8 +35,7 @@ export const faqs: Faq[] = [
   {
     id: 'faq-mayoreo',
     question: '¿Cómo consigo precio de mayoreo?',
-    answer:
-      'Envíanos tu lista por WhatsApp con las cantidades que necesitas. El precio de mayoreo se acuerda contigo en el mismo chat.',
+    answer: `Aplica desde ${WHOLESALE_MIN} piezas del mismo producto. Si el producto ya muestra su precio de mayoreo, tu lista lo aplica sola al llegar a esa cantidad; si no, pregúntanos por WhatsApp.`,
   },
   {
     id: 'faq-envio',

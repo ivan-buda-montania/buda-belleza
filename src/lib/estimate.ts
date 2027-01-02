@@ -1,9 +1,11 @@
 import type { QuoteLine } from '../context/quote-store';
+import { unitPrice } from './wholesale';
 
 /** Null when the price is unknown or the product is sold out: neither can be added up. */
 export function lineTotal({ product, quantity }: QuoteLine) {
-  if (product.price === undefined || product.soldOut) return null;
-  return Math.round(product.price * 100 * quantity) / 100;
+  const price = unitPrice(product, quantity);
+  if (price === undefined || product.soldOut) return null;
+  return Math.round(price * 100 * quantity) / 100;
 }
 
 export interface Estimate {

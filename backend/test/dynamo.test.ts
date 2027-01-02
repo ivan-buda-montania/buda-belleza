@@ -70,9 +70,13 @@ test('DynamoDB store keeps the same promises as the local one', { skip: !local }
   const publication = { at: '2026-01-01T00:00:00.000Z', by: 'test', count: 100 };
   assert.equal((await store.readCatalog()).published, null);
   await store.writePublication(publication);
+  await store.writePublication({ ...publication, at: '2025-01-01T00:00:00.000Z' });
+  await store.addCategory({ slug: 'pestanas', name: 'Pestañas' });
+  await assert.rejects(store.addCategory({ slug: 'pestanas', name: 'X' }), lost(['pestanas']));
   const catalog = await store.readCatalog();
   assert.deepEqual(catalog.published, publication);
   assert.deepEqual(catalog.brands, [{ id: 'kuul', name: 'Kuul' }]);
+  assert.deepEqual(catalog.categories, [{ slug: 'pestanas', name: 'Pestañas' }]);
   assert.equal(catalog.products.length, 100);
 
   const now = new Date();

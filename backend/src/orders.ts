@@ -1,5 +1,6 @@
 /** Orders sent on WhatsApp and anonymous counters. The only things shoppers can write. */
 import { FOLIO_PATTERN, storeDate } from '../../src/lib/folio.ts';
+import { unitPrice } from '../../src/lib/wholesale.ts';
 import type { CatalogFile } from '../../src/types/product.ts';
 import { ID_PATTERN } from './catalog.ts';
 
@@ -7,7 +8,7 @@ export interface OrderLine {
   id: string;
   name: string;
   quantity: number;
-  /** Published when the order was sent. */
+  /** Per piece, published when the order was sent; the wholesale one if it applied. */
   price?: number;
 }
 
@@ -112,11 +113,12 @@ export function parseOrder(
     if (quantity < 1 || quantity > 9999) return null;
     const product = products.get(id);
     if (!product) continue;
+    const price = product.soldOut ? undefined : unitPrice(product, quantity);
     clean.set(id, {
       id,
       name: product.name,
       quantity,
-      ...(product.price !== undefined && !product.soldOut && { price: product.price }),
+      ...(price !== undefined && { price }),
     });
   }
   if (clean.size === 0) return null;

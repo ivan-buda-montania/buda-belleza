@@ -10,10 +10,13 @@ export function createMemoryStore(seed: CatalogFile, saved?: AdminCatalog) {
   const catalog: AdminCatalog = saved ?? {
     products: fromPublishedCatalog(seed, now),
     brands: seed.brands,
+    categories: seed.categories ?? [],
     published: { at: now.toISOString(), by: 'carga inicial', count: seed.products.length },
   };
   const products = new Map(catalog.products.map((product) => [product.id, product]));
   const brands = new Map(catalog.brands.map((brand) => [brand.id, brand]));
+  // Data saved on this computer before categories could be added lacks them.
+  const categories = new Map((catalog.categories ?? []).map((item) => [item.slug, item]));
   let published = catalog.published;
   const orders = new Map<string, Order>();
   const days = new Map<string, DayCounts>();
@@ -22,12 +25,14 @@ export function createMemoryStore(seed: CatalogFile, saved?: AdminCatalog) {
   const snapshot = (): AdminCatalog => ({
     products: [...products.values()],
     brands: [...brands.values()],
+    categories: [...categories.values()],
     published,
   });
 
   const store: Store = {
     readCatalog: async () => snapshot(),
     readBrands: async () => [...brands.values()],
+    readCategories: async () => [...categories.values()],
     readProducts: async (ids) => ids.flatMap((id) => products.get(id) ?? []),
     async writeProducts(next) {
       const lost = next.filter((item) => (products.get(item.id)?.rev ?? 0) !== item.rev - 1);
@@ -38,8 +43,12 @@ export function createMemoryStore(seed: CatalogFile, saved?: AdminCatalog) {
       if (brands.has(brand.id)) throw new ConflictError([brand.id]);
       brands.set(brand.id, brand);
     },
+    async addCategory(category) {
+      if (categories.has(category.slug)) throw new ConflictError([category.slug]);
+      categories.set(category.slug, category);
+    },
     async writePublication(next) {
-      published = next;
+      if (!published || published.at < next.at) published = next;
     },
     async addOrder(order) {
       if (!orders.has(order.folio)) orders.set(order.folio, order);

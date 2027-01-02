@@ -52,6 +52,8 @@ export function CategoryPage() {
 
   if (!category) return <CategoryNotFound />;
 
+  const guides = publishedGuides().filter((guide) => guide.category === category.slug);
+
   return (
     <div className="shell flex flex-col gap-12 pt-4 pb-10 sm:pt-8">
       <section aria-labelledby="categoria-title">
@@ -77,25 +79,26 @@ export function CategoryPage() {
         <FilteredGrid products={products} id={category.slug} />
       </section>
 
-      <section aria-labelledby="guia-title" className="max-w-prose">
-        <h2 id="guia-title" className="font-display text-display-md text-ink-900 font-medium">
-          Cómo elegir en {category.name}
-        </h2>
-        {category.guide.map((paragraph) => (
-          <p key={paragraph} className="text-ink-700 mt-3 leading-relaxed">
-            {paragraph}
-          </p>
-        ))}
-        <div className="mt-4 flex flex-wrap gap-2.5 empty:hidden">
-          {publishedGuides()
-            .filter((guide) => guide.category === category.slug)
-            .map((guide) => (
+      {/* Categories added in the panel have no guide. */}
+      {category.guide.length + guides.length > 0 && (
+        <section aria-labelledby="guia-title" className="max-w-prose">
+          <h2 id="guia-title" className="font-display text-display-md text-ink-900 font-medium">
+            Cómo elegir en {category.name}
+          </h2>
+          {category.guide.map((paragraph) => (
+            <p key={paragraph} className="text-ink-700 mt-3 leading-relaxed">
+              {paragraph}
+            </p>
+          ))}
+          <div className="mt-4 flex flex-wrap gap-2.5 empty:hidden">
+            {guides.map((guide) => (
               <ButtonLink key={guide.slug} to={`/guias/${guide.slug}`} variant="outline">
                 {guide.title}
               </ButtonLink>
             ))}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       <section
         aria-labelledby="ayuda-title"
